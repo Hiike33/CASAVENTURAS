@@ -34,7 +34,7 @@ jobs:
       NEXT_PUBLIC_BOKUN_PRODUCT_SALSA: '680641'
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node
         uses: actions/setup-node@v6
