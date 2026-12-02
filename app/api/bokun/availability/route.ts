@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { bokunFetch, BokunConfigError } from '@/lib/bokun/client'
+import { extractClientSafeDetail } from '@/lib/bokun/checkout-payload'
+import { serializeErr } from '@/lib/security/log-sanitize'
+import { assertSameOrigin } from '@/lib/security/same-origin'
+import { isAllowedProductId } from '@/lib/bokun/product-allowlist.runtime'
 import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/types'
 
 // GET /api/bokun/availability?productId=448405&start=2026-05-15&end=2026-05-22
@@ -9,6 +13,11 @@ import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/t
 // call is the only place BOKUN_SECRET_KEY is read.
 
 export async function GET(req: NextRequest): Promise<NextResponse<BokunAvailabilityResponse>> {
+  // CSRF / quota-burn guard: same-origin browser GETs (no Origin header) pass;
+  // a cross-origin caller enumerating products is refused. Mirrors starting-price.
+  const csrfDeny = assertSameOrigin(req)
+  if (csrfDeny) return csrfDeny as NextResponse<BokunAvailabilityResponse>
+
   const params = req.nextUrl.searchParams
   const productId = params.get('productId')
   const start = params.get('start')
@@ -17,6 +26,14 @@ export async function GET(req: NextRequest): Promise<NextResponse<BokunAvailabil
   if (!productId || !/^\d+$/.test(productId)) {
     return NextResponse.json(
       { ok: false, error: 'productId is required and must be numeric' },
+      { status: 400 },
+    )
+  }
+  // Bound to the site's real Bokun products BEFORE any upstream call — a
+  // scripted attacker can no longer force uncached fan-out via random ids.
+  if (!isAllowedProductId(Number(productId))) {
+    return NextResponse.json(
+      { ok: false, error: 'unknown product' },
       { status: 400 },
     )
   }
@@ -40,7 +57,16 @@ export async function GET(req: NextRequest): Promise<NextResponse<BokunAvailabil
     if (!res.ok) {
       const detail = await res.text().catch(() => '')
       return NextResponse.json(
-        { ok: false, error: 'Bokun upstream error', status: res.status, detail },
+        {
+          ok: false,
+          error: 'Bokun upstream error',
+          status: res.status,
+          // D-048: sanitize raw Bokun envelope before client response.
+          // extractClientSafeDetail returns { message: string } | undefined,
+          // strips Java FQNs ("foo.bar.SomethingException - real reason" → "real reason").
+          // Aligned with checkout/submit:172/229/242 pattern.
+          detail: extractClientSafeDetail(detail),
+        },
         { status: 502 },
       )
     }
@@ -51,7 +77,8 @@ export async function GET(req: NextRequest): Promise<NextResponse<BokunAvailabil
     if (err instanceof BokunConfigError) {
       return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
     }
-    console.error('[bokun/availability] fetch failed', err)
+    // D-045: structured payload via serializeErr (no raw err with stack noise).
+    console.error('[bokun/availability] fetch failed', { err: serializeErr(err) })
     const msg = err instanceof Error ? err.message : 'unknown'
     return NextResponse.json(
       { ok: false, error: `Failed to reach Bokun API: ${msg}` },

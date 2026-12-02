@@ -5,6 +5,8 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Tour } from '../../types/cms.ts'
 import { tours } from './tours.en.ts'
+import { tours as toursEs } from './tours.es.ts'
+import { tours as toursFr } from './tours.fr.ts'
 import {
   enrichToursWithSnapshot,
   formatStartTime,
@@ -171,6 +173,55 @@ test('every tour with a live snapshot entry renders a display time (post-enrich)
     assert.ok(
       dt && dt.length > 0,
       `tour "${t.slug}" has a live Bokun startTime but getDisplayTime returned falsy`,
+    )
+  }
+})
+
+
+// ─── maxOccupancy invariants (P0-3 — catamaran $2000 class prevention) ────
+//
+// Background: a private charter (catamaran, occupancy 12) was historically
+// over-billed when the UI let users pick "13 guests" while the Bokun rate
+// stayed flat-fee. The fix has two layers:
+//   1. Data — every tour declares its hard maxOccupancy here. The UI reads
+//      tour.maxOccupancy to cap the <input max=...> attribute.
+//   2. UI — BookingSidebar.tsx + HomeBookingForm.tsx cap via HTML5.
+// These assertions are the data half (the only half testable under
+// node --test without React renderer).
+
+test('catamaran tour declares maxOccupancy=12 (matches 40-ft Bali boat capacity)', () => {
+  for (const [locale, list] of [['en', tours], ['es', toursEs], ['fr', toursFr]] as const) {
+    const catamaran = list.find(t => t.slug === 'catamaran')
+    assert.ok(catamaran, `catamaran missing in tours.${locale}.ts`)
+    assert.equal(
+      catamaran.maxOccupancy,
+      12,
+      `catamaran in tours.${locale}.ts must declare maxOccupancy=12 (private charter capacity)`,
+    )
+  }
+})
+
+test('el-yunque tour declares maxOccupancy=13 (matches ≤13 group size)', () => {
+  for (const [locale, list] of [['en', tours], ['es', toursEs], ['fr', toursFr]] as const) {
+    const el = list.find(t => t.slug === 'el-yunque')
+    assert.ok(el, `el-yunque missing in tours.${locale}.ts`)
+    assert.equal(
+      el.maxOccupancy,
+      13,
+      `el-yunque in tours.${locale}.ts must declare maxOccupancy=13`,
+    )
+  }
+})
+
+test('catamaran flat-fee invariant: pricedPerPerson === false (defense-in-depth)', () => {
+  // Without this, even a correctly-capped UI can be bypassed via devtools
+  // and getBookingTotal would still multiply. Both must hold.
+  for (const [locale, list] of [['en', tours], ['es', toursEs], ['fr', toursFr]] as const) {
+    const catamaran = list.find(t => t.slug === 'catamaran')
+    assert.equal(
+      catamaran?.pricedPerPerson,
+      false,
+      `catamaran in tours.${locale}.ts must declare pricedPerPerson=false`,
     )
   }
 })

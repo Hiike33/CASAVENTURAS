@@ -1,4 +1,4 @@
-// Honeypot anti-abuse for public form endpoints (/api/contact, /api/booking).
+// Honeypot anti-abuse for public form endpoints (/api/contact).
 //
 // Strategy : add an invisible <input name="website"> to the rendered form.
 // Real users never see it (hidden via off-screen positioning + tabindex=-1
@@ -7,7 +7,7 @@
 //
 // Server-side, when this function returns true, the route should respond
 // with the same `2xx ok` envelope it would emit for a real human — but
-// without calling the upstream (Resend / N8N). This "silent success"
+// without calling the upstream (Resend). This "silent success"
 // pattern denies bots the signal they need to retry, so they treat the
 // request as a successful spam delivery and move on.
 //

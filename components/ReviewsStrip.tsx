@@ -16,6 +16,10 @@ export default function ReviewsStrip({ reviews, filterTour, className = '' }: Pr
     ? reviews.filter(r => r.tour.toLowerCase().includes(filterTour.toLowerCase()))
     : reviews
 
+  // Guard: never render an empty strip (e.g. a filterTour with no matching
+  // reviews). Callers should show alternative social proof instead.
+  const isEmpty = list.length === 0
+
   useEffect(() => {
     const el = stripRef.current
     if (!el) return
@@ -38,6 +42,8 @@ export default function ReviewsStrip({ reviews, filterTour, className = '' }: Pr
     el.scrollLeft = drag.scrollLeft - (x - drag.startX) * 1.5
   }
   const onMouseUp = () => setDrag(null)
+
+  if (isEmpty) return null
 
   return (
     <div

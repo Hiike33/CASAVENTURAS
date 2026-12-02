@@ -45,6 +45,13 @@ export type CheckoutSubmitRequest = {
     email: string
     phone?: string
   }
+  /**
+   * ISO 3166-1 alpha-2 country (lowercase, e.g. 'fr', 'es', 'us') used as
+   * the default country when normalising `phone` to E.164. Set from the
+   * next-intl locale at the call site — `/fr/` → 'fr', `/es/` → 'es',
+   * else 'us'. Optional for backward-compat; absent ⇒ 'us'. See D-031.
+   */
+  phoneCountry?: PhoneCountry
   /** Map of Bókun bookingQuestion id → answer. */
   answers?: Record<number | string, string>
   specialRequests?: string
@@ -52,6 +59,20 @@ export type CheckoutSubmitRequest = {
   paymentToken: { token: string }
   currency?: string
   promoCode?: string
+  /**
+   * Total the UI showed the user (post-promo if validated). Forwarded to
+   * the server route which compares against Bokun's confirmed.booking.totalPrice
+   * to log drift via Cloudflare Worker logs — durable observability vs the
+   * client-side console.error that vanishes when the tab closes (D-039).
+   * Optional for back-compat with older clients.
+   */
+  clientPreview?: { total: number; currency: string }
+  /**
+   * GDPR Art 7 explicit consent — must be literal `true`. Required from the
+   * /api/bokun/checkout/submit route validate() so DevTools cannot bypass
+   * the CheckoutPanel checkbox. Audit /audit-privacy-policy 2026-05-29 Fix #5.
+   */
+  privacyConsent: boolean
 }
 
 export type AnswerDto = {
@@ -94,35 +115,74 @@ export type BokunCheckoutRequest = {
   directBooking: BokunDirectBooking
 }
 
+import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/max'
+
+/**
+ * Country code (ISO 3166-1 alpha-2, lowercase) used as the default for
+ * interpreting national-format inputs. Lowercase here to match the
+ * next-intl locale convention — we upper-case before passing to
+ * libphonenumber-js, which expects uppercase ISO codes.
+ */
+export type PhoneCountry = 'us' | 'fr' | 'es' | 'gb' | 'de' | 'it' | 'be' | 'nl' | 'pt' | 'ch' | 'ie' | 'at'
+
 /**
  * Normalises a phone string to E.164 (no spaces, single leading `+`).
  * Bokun rejects "+1 929 555 1234" with `InvalidAnswersException - Not a
  * valid phone number` (verified live, 2026-04-26 logs). E.164 = `+`
  * followed by digits only, country code first.
+ *
+ * Powered by libphonenumber-js (Google libphonenumber JS port). Covers
+ * ~250 countries with national-format inputs interpreted via the
+ * `defaultCountry` parameter. The legacy hand-rolled implementation
+ * assumed every 10-digit number was US/PR — wrong on a tri-locale
+ * site: a French "06 75 81 61 69" became "+10675816169" (US fantasy
+ * number), Bokun rejected as invalid (audit 2026-05-26, Coach Eli
+ * incident). See D-031 for full context.
+ *
+ * Default `'us'` preserves backward-compat for callers that don't pass it.
+ * Empty/whitespace input → empty string. Invalid number → empty string
+ * (lets the caller skip the phoneNumber answer rather than send junk
+ * that Bokun would reject).
  */
-export function normalizePhoneE164(raw: string): string {
-  const cleaned = raw.replace(/[^\d+]/g, '')
-  if (!cleaned) return ''
-  if (cleaned.startsWith('+')) return '+' + cleaned.slice(1).replace(/\+/g, '')
-  if (cleaned.startsWith('00')) return '+' + cleaned.slice(2)
-  if (cleaned.length === 10) return '+1' + cleaned
-  if (cleaned.length === 11 && cleaned.startsWith('1')) return '+' + cleaned
-  return '+' + cleaned
+export function normalizePhoneE164(
+  raw: string,
+  defaultCountry: PhoneCountry = 'us',
+): string {
+  if (!raw || !raw.trim()) return ''
+  // Pre-process the international `00` prefix → `+` so libphonenumber-js
+  // recognises it consistently regardless of `defaultCountry`. Without
+  // this, `"0033 6 12 34 56 78"` with default `US` is parsed as a US
+  // number and fails isValid().
+  const preprocessed = raw.trim().replace(/^00/, '+')
+  try {
+    const phone = parsePhoneNumberFromString(
+      preprocessed,
+      defaultCountry.toUpperCase() as CountryCode,
+    )
+    if (phone && phone.isValid()) {
+      return phone.format('E.164')
+    }
+    return ''
+  } catch {
+    return ''
+  }
 }
 
 function buildMainContactDetails(
   c: CheckoutSubmitRequest['mainContactDetails'],
+  defaultCountry: PhoneCountry = 'us',
 ): AnswerDto[] {
   // Always send firstName/lastName/email (required in input). Send
   // title and phoneNumber only when populated. Phone is normalised to
   // E.164 because Bokun rejects formatted strings with spaces/parens.
+  // `defaultCountry` lets FR/ES national-format inputs work (D-031).
   const out: AnswerDto[] = []
   if (c.title) out.push({ questionId: 'title', values: [c.title] })
   out.push({ questionId: 'firstName', values: [c.firstName] })
   out.push({ questionId: 'lastName', values: [c.lastName] })
   out.push({ questionId: 'email', values: [c.email] })
   if (c.phone) {
-    const normalized = normalizePhoneE164(c.phone)
+    const normalized = normalizePhoneE164(c.phone, defaultCountry)
     if (normalized) out.push({ questionId: 'phoneNumber', values: [normalized] })
   }
   return out
@@ -222,7 +282,7 @@ export function buildBokunOptionsRequest(
 ): BokunDirectBooking {
   const trimmedPromo = b.promoCode?.trim()
   return {
-    mainContactDetails: buildMainContactDetails(b.mainContactDetails),
+    mainContactDetails: buildMainContactDetails(b.mainContactDetails, b.phoneCountry),
     activityBookings: [buildActivityBooking(b)],
     ...(trimmedPromo ? { promoCode: trimmedPromo } : {}),
   }
@@ -371,6 +431,30 @@ function stripJavaNoise(msg: string): string {
   // Java FQN before " - " (e.g. "msclients.payments.PaymentException - ")
   m = m.replace(/^[a-z][\w$]*(?:\.[\w$]+)*\.[A-Z]\w*(?:Exception|Error)\s+-\s+/, '')
   return m.trim()
+}
+
+/**
+ * Extract a client-safe subset of a Bokun upstream error envelope, intended
+ * for forwarding to the browser. ONLY the cleaned user-facing message is
+ * kept — every other field of the raw envelope is dropped, including
+ * accountId, internal stack traces, Java class names, partial payload
+ * echoes, and any nested objects. This prevents the upstream error blob
+ * from becoming a fingerprinting / info-leak channel for an attacker
+ * probing the checkout endpoint.
+ *
+ * Returns `undefined` when no usable message can be derived — the route
+ * should then omit the `detail` field entirely.
+ *
+ * Used by /api/bokun/checkout/submit before sending the response back to
+ * the client (the raw envelope is still logged server-side via
+ * `buildSubmitLogContext` for ops debugging).
+ */
+export function extractClientSafeDetail(raw: unknown): { message: string } | undefined {
+  const msg = readDetailMessage(raw)
+  if (!msg) return undefined
+  const cleaned = stripJavaNoise(msg)
+  if (!cleaned) return undefined
+  return { message: cleaned }
 }
 
 // Structured context for /api/bokun/checkout/submit failure logs. Lets

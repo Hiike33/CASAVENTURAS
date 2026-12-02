@@ -26,13 +26,35 @@ export const STORAGE_KEY = 'cv-analytics-consent'
 const VALID = new Set<ConsentState>(['pending', 'granted', 'denied'])
 
 /**
+ * Check browser opt-out signals : DNT (legacy) + GPC (CCPA-recognized).
+ * SSR-safe — returns false when navigator is undefined.
+ *
+ * Precedent : Sephora 2022 CCPA settlement ($1.2M, Cal AG) — declaring
+ * DNT/GPC honored without enforcing = FTC §5 deceptive practice.
+ * legal.en.ts:98 promises DNT honored ; legal.en.ts:340 (cookies §6)
+ * promises GPC honored as CCPA-recognized opt-out (Cal §1798.135(b)).
+ */
+export function hasOptOutSignal(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean })
+    .globalPrivacyControl === true
+  const dnt = navigator.doNotTrack === '1'
+  return gpc || dnt
+}
+
+/**
  * Read the persisted consent decision. Returns 'pending' on:
  *   • SSR (no window)
  *   • localStorage access denied (incognito strict mode, etc.)
  *   • absent or malformed value
+ *
+ * Opt-out signals (DNT/GPC) override any persisted decision — consent
+ * can be withdrawn at any time per Cal §1798.135(b) ; a later GPC
+ * activation invalidates a prior Accept click silently.
  */
 export function readConsent(): ConsentState {
   if (typeof window === 'undefined') return 'pending'
+  if (hasOptOutSignal()) return 'denied'
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (raw && VALID.has(raw as ConsentState) && raw !== 'pending') {

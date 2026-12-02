@@ -3,6 +3,42 @@ const createNextIntlPlugin = require('next-intl/plugin')
 // next-intl resolves messages per locale via i18n/request.ts at the path below.
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
+// Legacy Weebly domain migration (D-024).
+// Any request arriving on (www.)?micasaventuras.com is 308-redirected to the
+// new Next.js site on casaventuras.com. Specific paths map to their new
+// equivalent to preserve Google page-level authority; decommissioned tours
+// (D-022 — surf + rum) fall back to the homepage; any unknown path also
+// falls back to homepage. This pattern ships both `.html` and extensionless
+// variants because some backlinks omit the extension.
+const LEGACY_HOST = '(www\\.)?micasaventuras\\.com'
+const NEW_SITE = 'https://casaventuras.com'
+
+const legacyPathMap = [
+  { from: 'el-yunque-rainforest-adventure',      to: '/tours/el-yunque' },
+  { from: 'private-catamaran-to-vieques',        to: '/tours/catamaran' },
+  { from: 'sunset-salsa-initiation-on-rooftop',  to: '/tours/salsa'     },
+  // D-022: tours décommissionnés → homepage (scenario A validé 2026-04-23)
+  { from: 'learn-to-surf-in-san-juan',           to: '/' },
+  { from: 'ron-pepon-distillery',                to: '/' },
+  { from: 'local-puerto-rican-rum-distillery-tour-ron-pepon', to: '/' },
+]
+
+const legacyRedirects = [
+  // Home variants
+  { source: '/',           has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}/`, permanent: true },
+  { source: '/index.html', has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}/`, permanent: true },
+
+  // Specific page mappings, `.html` and extensionless
+  ...legacyPathMap.flatMap(({ from, to }) => [
+    { source: `/${from}.html`, has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}${to}`, permanent: true },
+    { source: `/${from}`,      has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}${to}`, permanent: true },
+  ]),
+
+  // Catch-all: any other path on the legacy domain → homepage.
+  // Must be LAST so specific mappings take precedence.
+  { source: '/:path*', has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}/`, permanent: true },
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -14,6 +50,9 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
     ],
+  },
+  async redirects() {
+    return legacyRedirects
   },
 }
 

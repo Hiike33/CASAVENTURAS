@@ -3,6 +3,8 @@
 **Status:** Phase 1 shipped (commit `c321e59`) — Phase 2 (UI wiring) pending user GO
 **Related:** [bokun-setup-client.md](./bokun-setup-client.md) — guide client (côté Bókun dashboard)
 
+> **⚠️ Mise à jour 2026-05-29 (D-054)** : les mentions n8n dans ce plan sont **obsolètes**. L'intégration n8n a été retirée (code DORMANT jamais activé en prod). Les confirmations de booking sont gérées par les emails natifs Bókun. Ce plan reste comme archive historique des décisions ; ne plus s'appuyer dessus pour de nouvelles implémentations.
+
 ---
 
 ## 1. Widget vs Button — deux approches officielles Bókun

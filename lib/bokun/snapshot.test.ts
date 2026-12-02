@@ -186,6 +186,59 @@ test('getBookingTotal: guard clamps guests to >=1', () => {
   assert.equal(getBookingTotal(t, Number.NaN), 80)
 })
 
+// ─── D-036 — upper bound clamp via tour.maxOccupancy ─────────────────────
+//
+// Defense against paste/JS bypass on the BookingSidebar + HomeBookingForm
+// guests input (HTML max attribute only blocks +/- arrows, NOT paste).
+// getBookingTotal is the single source of truth — clamping here protects
+// both callers at once. See decisions.md D-036.
+
+test('getBookingTotal: per-person tour clamps guests to tour.maxOccupancy', () => {
+  const t = tour({ slug: 'el-yunque', price: 80, maxOccupancy: 13 })
+  // Paste 99 in the input → display total must reflect cap=13, not 99.
+  assert.equal(getBookingTotal(t, 99), 80 * 13)
+  assert.equal(getBookingTotal(t, 20), 80 * 13)
+  assert.equal(getBookingTotal(t, 13), 80 * 13, 'at cap is allowed')
+  assert.equal(getBookingTotal(t, 12), 80 * 12, 'below cap is unchanged')
+})
+
+test('getBookingTotal: per-person tour with smaller cap (12)', () => {
+  const t = tour({ slug: 'catamaran', price: 100, maxOccupancy: 12 })
+  assert.equal(getBookingTotal(t, 20), 100 * 12, 'paste 20 clamped to 12')
+  assert.equal(getBookingTotal(t, 12), 100 * 12)
+})
+
+test('getBookingTotal: maxOccupancy undefined → fallback 13 (matches UI fallback)', () => {
+  // Aligns with BookingSidebar:161 + HomeBookingForm:203 `?? 13` fallback.
+  // Tours without explicit maxOccupancy (e.g. salsa) get the same default cap.
+  const t = tour({ slug: 'salsa', price: 65 })
+  assert.equal(getBookingTotal(t, 99), 65 * 13)
+  assert.equal(getBookingTotal(t, 13), 65 * 13)
+  assert.equal(getBookingTotal(t, 5), 65 * 5)
+})
+
+test('getBookingTotal: defensive against NaN/Infinity/negative maxOccupancy', () => {
+  // Bad CMS data shouldn't crash the total — fallback to 13.
+  const tNaN = tour({ slug: 'x', price: 10, maxOccupancy: Number.NaN })
+  const tInf = tour({ slug: 'x', price: 10, maxOccupancy: Number.POSITIVE_INFINITY })
+  const tNeg = tour({ slug: 'x', price: 10, maxOccupancy: -1 })
+  const tZero = tour({ slug: 'x', price: 10, maxOccupancy: 0 })
+  assert.equal(getBookingTotal(tNaN, 99), 10 * 13)
+  assert.equal(getBookingTotal(tInf, 99), 10 * 13)
+  assert.equal(getBookingTotal(tNeg, 99), 10 * 13)
+  assert.equal(getBookingTotal(tZero, 99), 10 * 13)
+})
+
+test('getBookingTotal: flat-fee tour ignores upper bound (price stays flat)', () => {
+  // For per-booking tours (private charter), guests > cap should still
+  // return the flat price — the cap matters for the manifest, not the bill.
+  // The per-booking branch short-circuits BEFORE the multiply, so the cap
+  // is irrelevant to the return value.
+  const t: Tour = { ...tour({ slug: 'catamaran', price: 1650, maxOccupancy: 12 }), pricedPerPerson: false }
+  assert.equal(getBookingTotal(t, 99), 1650, 'flat fee regardless of cap')
+  assert.equal(getBookingTotal(t, 1), 1650)
+})
+
 // ─── deriveCancellationHours ──────────────────────────────────────────────
 
 test('deriveCancellationHours: single non-zero charge rule → returns its cutoff', () => {

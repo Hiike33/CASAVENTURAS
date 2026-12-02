@@ -8,8 +8,8 @@ import type { Tour } from '@/lib/types/cms'
  * de imágenes). Solo el texto visible cambia.
  *
  * Aplicación del contrato docs/i18n-translation-contract.md :
- *  - Cero em-dashes (,).
- *  - Forma "tú" (directa, tono de bienvenida caribeña).
+ *  - Cero em-dashes.
+ *  - Forma "usted" (registro formal, coherente con los artículos del blog).
  *  - Nombres propios conservados (El Yunque, Vieques, Casa Santurce, Zoe).
  *  - Precios en USD conservados tal cual.
  */
@@ -35,25 +35,28 @@ const rawTours: Tour[] = [
     tagColor: '#72D4A0',
     thumbBg: '#111E14',
     price: 89,
+    maxOccupancy: 13,
     priceNote: 'por persona, transporte incluido',
     duration: '6–7h',
     groupSize: '≤ 13',
     level: 'Moderado',
-    description: 'Toboganes naturales, saltos desde acantilados de 5 a 20 pies, lianas sobre el río y senderos de selva fangosa. Tu guía local te abre la puerta a los rincones escondidos del bosque, con historia y cultura incluidas. Transporte desde tu hotel incluido.',
+    pickup: 'Recogida en el hotel incluida desde cualquier hotel del área de San Juan',
+    description: 'Toboganes naturales, pozas profundas del río, lianas y senderos fangosos en selva. Su guía local abre rincones escondidos. Transporte desde su hotel incluido.',
+    seoDescription: 'Tour El Yunque desde San Juan — cascadas naturales, pozas de río, senderismo guiado en selva tropical. Guía local, transporte desde su hotel. Desde $89.',
     highlights: [
       'Tobogán natural tallado en el río del bosque',
-      'Saltos desde acantilados de 5, 10–15 y 20 pies al agua cristalina',
-      'Liana sobre el río para balancearte',
+      'Pozas profundas en agua cristalina para nadar bajo la canopea',
+      'Liana sobre el río para balancearse',
       'Caminata guiada por la selva con comentario ecológico',
-      'Transporte de regreso a tu hotel en San Juan',
-      'Fotos del día compartidas por tu guía al final del tour',
+      'Transporte de regreso a su hotel en San Juan',
+      'Fotos del día compartidas por su guía al final del tour',
     ],
     whatToBring: [
       'Zapatillas de agua o tenis viejos (se van a mojar y embarrar)',
       'Ropa de cambio y una bolsa seca',
       'Funda impermeable para el teléfono (para fotos en el agua)',
       'Protector solar, agua y algo para picar',
-      'Hay chalecos salvavidas si no eres nadador seguro',
+      'Hay chalecos salvavidas disponibles si usted no es nadador seguro',
     ],
     heroTag: 'Selva · Bosque Nacional El Yunque',
     photos: [
@@ -76,6 +79,7 @@ const rawTours: Tour[] = [
     ],
     video: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
     tripAdvisorProductUrl: 'https://www.tripadvisor.com/Attraction_Review-g147320-d21156167-Reviews-Casa_Venturas-San_Juan_Puerto_Rico.html',
+    viatorUrl: 'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
   },
   {
     slug: 'catamaran',
@@ -86,12 +90,15 @@ const rawTours: Tour[] = [
     thumbBg: '#0A141E',
     price: 249,
     pricedPerPerson: false,
+    maxOccupancy: 12,
     priceNote: 'para hasta 12 personas',
     duration: 'Día completo',
     groupSize: '≤ 12',
     level: undefined,
+    pickup: 'Recogida desde San Juan bajo petición (la marina está a 1h en Humacao)',
     includes: 'Chárter privado',
-    description: 'Sube a bordo de un catamarán Bali de 40 pies y disfruta de una experiencia privada inolvidable por las aguas cristalinas de Vieques. Diseñado para tu comodidad, amplitud y estilo, reservado solo para tu grupo.',
+    description: 'Catamarán Bali de 40 pies privado hasta Vieques. Navegue a Punta Arena, snorkel y regreso al atardecer. Reservado solo para su grupo, máximo 12 personas.',
+    seoDescription: 'Catamarán privado a Vieques desde San Juan — Bali 40 pies, snorkel, regreso al atardecer. Hasta 12 personas, precio fijo de chárter. Reserva el barco entero.',
     highlights: [
       'Chárter privado de día completo en catamarán Bali de 40 pies',
       'Navegación a Punta Arena, una de las playas más escondidas de Vieques',
@@ -141,18 +148,20 @@ const rawTours: Tour[] = [
     duration: '2–3h',
     groupSize: 'Abierto',
     level: 'Principiante',
+    pickup: 'Acceso libre en la azotea Casa Santurce, San Juan',
     includes: 'Piña colada',
-    description: 'La instructora Zoe enseña los primeros pasos de salsa en la azotea de Casa Santurce al atardecer. Ambiente social y divertido, piña colada gratis, vista panorámica de la ciudad. Todo suena mejor con salsa.',
+    description: 'La instructora Zoe enseña los primeros pasos de salsa en la azotea de Casa Santurce al atardecer. Piña colada gratis y vista panorámica de San Juan.',
+    seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Piña colada gratis. Desde $65 por persona.',
     highlights: [
       'Iniciación a la salsa de 2–3h con la instructora Zoe',
       'Piña colada gratis al final de la clase',
       'Atardecer desde la azotea de Casa Santurce',
-      'Ambiente social, conoce otros viajeros',
+      'Ambiente social, conozca a otros viajeros',
       'No se necesita experiencia previa',
     ],
     whatToBring: [
-      'Zapatos cómodos para moverte',
-      'Llega 10 minutos antes',
+      'Zapatos cómodos para moverse',
+      'Llegue 10 minutos antes',
     ],
     address: '1050 Calle Marianna, 00907 San Juan, Casa Santurce Rooftop',
     heroTag: 'Baile · Casa Santurce Rooftop',

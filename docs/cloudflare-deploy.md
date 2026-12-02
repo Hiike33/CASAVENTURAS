@@ -4,7 +4,7 @@
 **Cloudflare account**: `Elie.belkheir@gmail.com`
 **Cloudflare account ID**: `42f1ff5c412f53c54404943fa9d8cdd3`
 **Workers subdomain**: `elie-belkheir.workers.dev`
-**Repo**: https://github.com/VictoHughes/casaventuras
+**Repo**: https://github.com/KWSAISTUDIO/casaventuras
 **Stack**: Next.js 15 App Router · OpenNext for Cloudflare (Workers Builds)
 
 > ⚠️ **ANY deploy MUST target the Elie account** (ID `42f1ff5c…`). Never push to
@@ -56,7 +56,7 @@ Add `wrangler.jsonc` at repo root (created by `opennextjs init`).
 ### 1. Connect GitHub to Cloudflare Pages
 
 1. Dashboard → **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git**
-2. Authorize Cloudflare on the GitHub account that owns `VictoHughes/casaventuras`
+2. Authorize Cloudflare on the GitHub account that owns `KWSAISTUDIO/casaventuras`
 3. Select the repo
 4. Production branch: `main`
 

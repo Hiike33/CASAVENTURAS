@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { tours as toursEn } from './tours.en.ts'
+import { tours as toursEs } from './tours.es.ts'
 import { tours as toursFr } from './tours.fr.ts'
 import { generalFaqs as faqsGenEn, tourFaqs as faqsTourEn, faqById as faqByIdEn } from './faqs.en.ts'
 import { generalFaqs as faqsGenFr, tourFaqs as faqsTourFr, faqById as faqByIdFr } from './faqs.fr.ts'
@@ -263,5 +264,96 @@ test('legal.fr.ts preserves inline HTML tags and URLs', () => {
     const joined = allLegalFrStrings(page).join(' ')
     assert.ok(joined.includes('micasaventuras@gmail.com'), 'email lost in FR')
     assert.ok(joined.includes('+1 929 372 4529'), 'phone lost in FR')
+  }
+})
+
+// ─── tours.{en,es,fr}.description: SEO length enforcement ────────────
+//
+// Google truncates SERP description snippets around 155-160 chars. The
+// metaDescription test in articles.test.ts already enforces [100, 170]
+// for blog meta — the same SERP physics applies to tour descriptions
+// (rendered into og:description / Twitter card description / page meta
+// on /tours/* pages). Without this guard, descriptions silently drift
+// long again (audit 2026-05-30 caught 9/9 overshoot at 174-244 chars
+// after months of edits).
+
+test('tours.{en,es,fr}.description within SEO length bounds [100,170]', () => {
+  for (const [loc, arr] of [['en', toursEn], ['es', toursEs], ['fr', toursFr]] as const) {
+    for (const t of arr) {
+      const len = t.description.length
+      assert.ok(
+        len >= 100 && len <= 170,
+        `${t.slug} ${loc}: description length ${len} out of [100,170]`,
+      )
+    }
+  }
+})
+
+// ─── tours.es: translated content + ES forma usted contract ──────────
+//
+// Symmetrical to the tours.fr block above: ES content must differ from
+// EN (catches silent fallback to EN) and respect the formal "usted"
+// register documented in lib/cms/data/tours.es.ts:11-14 (matches the
+// translation contract used by tours.fr/legal.fr).
+
+test('tours.es has the same number of entries as tours.en', () => {
+  assert.equal(toursEs.length, toursEn.length)
+})
+
+test('tours.es preserves structural parity (slug, price, photos)', () => {
+  for (let i = 0; i < toursEn.length; i++) {
+    assert.equal(toursEs[i].slug, toursEn[i].slug, `slug mismatch at index ${i}`)
+    assert.equal(toursEs[i].price, toursEn[i].price, `price mismatch at ${toursEn[i].slug}`)
+    assert.deepEqual(toursEs[i].photos, toursEn[i].photos, `photos mismatch at ${toursEn[i].slug}`)
+  }
+})
+
+test('tours.es has visible fields translated (distinct from EN)', () => {
+  for (let i = 0; i < toursEn.length; i++) {
+    for (const field of TOUR_FIELDS_MUST_DIFFER) {
+      assert.notEqual(
+        toursEs[i][field],
+        toursEn[i][field],
+        `${toursEn[i].slug}.${field} is still EN (no ES translation)`,
+      )
+    }
+  }
+})
+
+// ─── tours.seoDescription: SEO meta contract ─────────────────────────
+//
+// seoDescription is a dedicated meta field consumed only by generateMetadata()
+// on /tours/* pages. Distinct from description (narrative, used in TourCard +
+// Schema.org JSON-LD). Contract: present for all tours × all locales,
+// length ∈ [100,160] chars, primary keyword + location signal front-loaded.
+// Added 2026-06-01 (SEO near-query cluster audit).
+
+test('tours.seoDescription: present, length [100,160], keyword + location coverage', () => {
+  const KEYWORDS: Record<string, RegExp> = {
+    'el-yunque': /el yunque/i,
+    catamaran: /catamar[aá]n/i,
+    salsa: /salsa/i,
+  }
+  const LOCATION = /san juan|vieques/i
+  for (const [loc, arr] of [['en', toursEn], ['es', toursEs], ['fr', toursFr]] as const) {
+    for (const t of arr) {
+      assert.ok(
+        t.seoDescription !== undefined,
+        `${t.slug} ${loc}: seoDescription is missing`,
+      )
+      const len = t.seoDescription!.length
+      assert.ok(
+        len >= 100 && len <= 160,
+        `${t.slug} ${loc}: seoDescription length ${len} out of [100,160]`,
+      )
+      assert.ok(
+        KEYWORDS[t.slug]?.test(t.seoDescription!),
+        `${t.slug} ${loc}: seoDescription missing primary keyword`,
+      )
+      assert.ok(
+        LOCATION.test(t.seoDescription!),
+        `${t.slug} ${loc}: seoDescription missing location (San Juan or Vieques)`,
+      )
+    }
   }
 })

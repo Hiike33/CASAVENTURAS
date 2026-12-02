@@ -18,6 +18,14 @@
     "readLabel": "Lire",
     "relatedTourEyebrow": "Prêt·e à réserver ?"
   },
+  "Hero": {
+    "estLabel": "Est. 2018",
+    "h1Suffix": "· Expériences à Porto Rico",
+    "subtitle": "Expériences en petits groupes à Porto Rico : forêt tropicale, voile, salsa.",
+    "tagline": "Le vrai Porto Rico. Petits groupes. Guides locaux.",
+    "cta": "Trouvez votre expérience",
+    "reviewsLabel": "avis"
+  },
   "Footer": {
     "craftedBy": "Site par KWS Studio",
     "privacy": "Confidentialité",
@@ -44,7 +52,9 @@
     "spots": "places",
     "guest": "personne",
     "guests": "personnes",
-    "perPerson": "par personne"
+    "perPerson": "par personne",
+    "privacyConsentLabel": "J'ai lu et j'accepte la <link>Politique de confidentialité</link>",
+    "alcoholAgeGate18Plus": "Je certifie avoir 18 ans ou plus. De l'alcool est servi lors de cette expérience."
   },
   "StickyCTA": {
     "from": "À partir de",
@@ -52,6 +62,9 @@
     "bookNow": "Réserver"
   },
   "HomeBookingForm": {
+    "clampNotice": "Ce créneau a {count, plural, =1 {1 place} other {# places}} restantes, vos invités ont été ajustés.",
+    "privateCharterNotice": "Affrètement privé : ${price} fixe pour 1 à {max} personnes",
+    "slotUpdatedNotice": "Le créneau a été mis à jour, vérifiez la disponibilité avant de réessayer.",
     "title": "Formulaire de réservation",
     "selectExperience": "Choisissez une expérience",
     "date": "Date",
@@ -99,6 +112,8 @@
   "CheckoutPanel": {
     "secureCheckout": "Paiement sécurisé",
     "guests": "Personnes",
+    "qtyDecrease": "Diminuer",
+    "qtyIncrease": "Augmenter",
     "guestDetails": "Coordonnées",
     "firstName": "Prénom",
     "lastName": "Nom",
@@ -147,6 +162,11 @@
     "cardNotFound": "Champ de carte introuvable.",
     "paymentLibraryNotReady": "Le moteur de paiement n'est pas prêt. Réessayez dans un instant.",
     "networkError": "Erreur réseau.",
+    "ctxErrorTitle": "Le paiement n'a pas pu se charger.",
+    "ctxErrorBody": "Nous n'avons pas pu joindre notre système de réservation. Veuillez réessayer, ou nous contacter si le problème persiste.",
+    "ctxErrorRetry": "Réessayer",
+    "priceMismatchTitle": "Le montant facturé diffère de l'aperçu",
+    "priceMismatchBody": "Nous avons facturé ${bokun} — votre aperçu indiquait ${preview}. La différence peut provenir d'un frais vendeur ou d'un délai de code promo. Contactez-nous si cela vous semble anormal.",
     "closeCheckout": "Fermer le paiement",
     "subtotal": "Sous-total",
     "promoLabel": "Code promo (facultatif)",
@@ -161,7 +181,8 @@
       "min_not_met": "Le total de la commande est trop bas pour ce code.",
       "usage_limit": "Ce code a atteint sa limite d'utilisation.",
       "product_not_eligible": "Ce code ne s'applique pas à cette expérience.",
-      "network": "Impossible de vérifier le code. Réessayez."
+      "network": "Impossible de vérifier le code. Réessayez.",
+      "rate_limited": "Trop d'essais. Patientez une minute, puis réessayez."
     }
   },
   "ContactPage": {
@@ -216,5 +237,48 @@
     "learnMore": "En savoir plus",
     "accept": "Accepter",
     "decline": "Refuser"
+  },
+  "ChatWidget": {
+    "initial": "Hola ! Je suis Cavi. Choisissez un sujet ci-dessous — je vous réponds tout de suite.",
+    "badge": "Cavi, guide de Casa Venturas",
+    "instant": "Instantané · 24/7",
+    "pickTopic": "Choisissez un sujet :",
+    "backToMenu": "← Retour aux sujets",
+    "typing": "Cavi écrit"
+  },
+  "AvailabilityCalendar": {
+    "errorLoadFailed": "Impossible de charger la disponibilité",
+    "triggerPlaceholder": "Choisissez une date",
+    "dialogLabel": "Calendrier de disponibilité",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "cellAvailable": "disponible",
+    "cellSelected": "sélectionné",
+    "loadingAvailability": "Chargement de la disponibilité…"
+  },
+  "BookingSidebar": {
+    "clampNotice": "Ce créneau a {count, plural, =1 {1 place} other {# places}} restantes, vos invités ont été ajustés.",
+    "privateCharterNotice": "Affrètement privé : ${price} fixe pour 1 à {max} personnes",
+    "slotUpdatedNotice": "Le créneau a été mis à jour, vérifiez la disponibilité avant de réessayer.",
+    "startingFrom": "À partir de",
+    "preferredDate": "Date préférée",
+    "guests": "Personnes",
+    "total": "Total",
+    "pickDateToContinue": "Choisissez une date pour continuer",
+    "soldOutPickAnother": "Complet — choisissez une autre date",
+    "confirmBookingAmount": "Confirmer la réservation — {amount}$",
+    "bookByEmailAmount": "Réserver par email — {amount}$",
+    "mailtoSubject": "Demande de réservation, {tour}",
+    "freeCancellationHours": "Annulation gratuite jusqu'à {hours}h avant · Confirmation instantanée",
+    "freeCancellationDefault": "Annulation gratuite jusqu'à 24h avant · Confirmation instantanée",
+    "pickupTime": "Heure de départ",
+    "soldOutShort": "Complet",
+    "pickDateSeeAvail": "Choisissez une date pour voir la disponibilité.",
+    "checking": "Vérification de la disponibilité…",
+    "soldOutDate": "Complet à cette date",
+    "noAvailability": "Aucune disponibilité à cette date",
+    "availabilityError": "Impossible de vérifier la disponibilité",
+    "spotsShort": "{count, plural, one {# place} other {# places}}",
+    "spotsAvailable": "{count, plural, one {# place disponible} other {# places disponibles}}"
   }
 }

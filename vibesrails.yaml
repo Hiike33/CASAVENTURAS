@@ -1,0 +1,32 @@
+# vibesrails.yaml - Configuration generee par Smart Setup
+# Modifiez selon vos besoins
+
+version: "1.0"
+
+extends: "@vibesrails/security-pack"
+
+# AI Coding Safety (auto-enabled in Claude Code)
+guardian:
+  enabled: true
+  auto_detect: true
+  warnings_as_blocking: false
+
+# Semgrep Integration (AST-based analysis)
+# Auto-installs on first run
+semgrep:
+  enabled: true
+  preset: "auto"  # auto | strict | minimal
+  exclude_rules: []  # Optional: rules to exclude
+
+# Project-specific patterns
+blocking:
+  - id: env_file_content
+    name: "Env File Content"
+    regex: "^[A-Z_]+=.{10,}"
+    scope: [".env*"]
+    message: "Do not commit .env files"
+
+# Quality settings
+complexity:
+  max_file_lines: 300
+  max_function_lines: 50

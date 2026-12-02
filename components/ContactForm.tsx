@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { toursFor, siteConfigFor } from '@/lib/cms/client'
 import { HONEYPOT_FIELD } from '@/lib/security/honeypot'
@@ -7,10 +8,12 @@ import type { Locale } from '@/i18n/routing'
 
 export default function ContactForm() {
   const t = useTranslations('ContactForm')
+  const tCommon = useTranslations('Common')
   const locale = useLocale() as Locale
   const tours = toursFor(locale)
   const siteConfig = siteConfigFor(locale)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [privacyConsent, setPrivacyConsent] = useState(false)
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -23,12 +26,13 @@ export default function ContactForm() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!privacyConsent) return // GDPR Art 7 client-side guard ; server enforces too
     setStatus('sending')
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, privacyConsent }),
       })
       setStatus(res.ok ? 'sent' : 'error')
     } catch {
@@ -133,9 +137,29 @@ export default function ContactForm() {
           />
         </div>
 
+        <label className="flex items-start gap-2.5 pt-1">
+          <input
+            type="checkbox"
+            required
+            checked={privacyConsent}
+            onChange={e => setPrivacyConsent(e.target.checked)}
+            className="mt-0.5 accent-[#248D6C] cursor-pointer flex-shrink-0"
+            data-test="contact-privacy-consent"
+          />
+          <span className="text-[12px] font-light text-[#717170] leading-[1.5]">
+            {tCommon.rich('privacyConsentLabel', {
+              link: chunks => (
+                <Link href="/privacy" className="text-[#248D6C] underline-offset-2 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </span>
+        </label>
+
         <button
           type="submit"
-          disabled={status === 'sending'}
+          disabled={status === 'sending' || !privacyConsent}
           className="cta-breathe cta-smoke text-white text-[10.5px] font-semibold tracking-[0.16em] uppercase px-9 py-3.5 mt-2 disabled:opacity-60"
         >
           {status === 'sending' ? t('sending') : status === 'sent' ? t('sent') : t('send')}

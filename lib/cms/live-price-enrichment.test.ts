@@ -123,3 +123,90 @@ test('Returns a NEW array (no input mutation)', async () => {
   assert.equal(input[0].price, 89, 'input element not mutated')
   assert.equal(out[0].price, 77)
 })
+
+// ─── Observability : structured logging on fetcher failure ────────────────
+
+test('Bokun fetch throws → console.error called with structured context', async () => {
+  type LogCall = { msg: unknown; ctx: unknown }
+  const calls: LogCall[] = []
+  const original = console.error
+  console.error = (...args: unknown[]) => {
+    calls.push({ msg: args[0], ctx: args[1] })
+  }
+  try {
+    const fetcher = async () => {
+      throw new Error('bokun unreachable')
+    }
+    await enrichWithLivePrices([tour({ slug: 'el-yunque', price: 89, bokunProductId: 448405 })], fetcher)
+  } finally {
+    console.error = original
+  }
+  assert.equal(calls.length, 1, 'exactly one error log per failed fetch')
+  assert.match(String(calls[0].msg), /live-price.*failed/i)
+  const ctx = calls[0].ctx as { productId: unknown; slug: unknown; err: unknown }
+  assert.equal(ctx.productId, 448405)
+  assert.equal(ctx.slug, 'el-yunque')
+  // err is serialized as {name, message} object (not raw Error) so structured
+  // log aggregators (Workers Observability) can index name/message fields.
+  assert.deepEqual(ctx.err, { name: 'Error', message: 'bokun unreachable' })
+})
+
+test('Multiple tours fail independently → one log per failure', async () => {
+  const calls: unknown[] = []
+  const original = console.error
+  console.error = (...args: unknown[]) => calls.push(args)
+  try {
+    const fetcher = async (id: number) => {
+      if (id === 448405) throw new Error('el-yunque down')
+      if (id === 1134501) return 250
+      throw new Error('unknown')
+    }
+    await enrichWithLivePrices(
+      [
+        tour({ slug: 'el-yunque', bokunProductId: 448405, price: 89 }),
+        tour({ slug: 'catamaran', bokunProductId: 1134501, price: 249 }),
+      ],
+      fetcher,
+    )
+  } finally {
+    console.error = original
+  }
+  assert.equal(calls.length, 1, 'only the failing fetch logs')
+})
+
+test('Bokun fetch returns null → no console.error (null is a normal fallback)', async () => {
+  const calls: unknown[] = []
+  const original = console.error
+  console.error = (...args: unknown[]) => calls.push(args)
+  try {
+    const fetcher = async () => null
+    await enrichWithLivePrices([tour({ price: 89 })], fetcher)
+  } finally {
+    console.error = original
+  }
+  assert.equal(calls.length, 0, 'null return is not an error, no log expected')
+})
+
+test('BokunConfigError (deploy / CI without creds) → still logged for observability', async () => {
+  type LogCall = { msg: unknown; ctx: unknown }
+  const calls: LogCall[] = []
+  const original = console.error
+  console.error = (...args: unknown[]) => {
+    calls.push({ msg: args[0], ctx: args[1] })
+  }
+  try {
+    const fetcher = async () => {
+      const err = new Error('BOKUN_ACCESS_KEY / BOKUN_SECRET_KEY not set')
+      ;(err as Error & { name: string }).name = 'BokunConfigError'
+      throw err
+    }
+    await enrichWithLivePrices([tour({ price: 89 })], fetcher)
+  } finally {
+    console.error = original
+  }
+  // CI builds DO log this — that's intentional. If you redeploy and creds
+  // are missing in prod, you want to know.
+  assert.equal(calls.length, 1)
+  const ctx = calls[0].ctx as { err: { name: string } }
+  assert.equal(ctx.err.name, 'BokunConfigError')
+})

@@ -5,6 +5,7 @@ import {
   buildBokunPayload,
   buildSubmitLogContext,
   coerceMainContactDetails,
+  extractClientSafeDetail,
   extractMainContactQuestions,
   extractStripeUti,
   formatCheckoutErrorMessage,
@@ -34,6 +35,7 @@ function fixture(
     },
     paymentToken: { token: 'tok_visa_test' },
     currency: 'USD',
+    privacyConsent: true,
     ...overrides,
   }
 }
@@ -758,7 +760,11 @@ test('buildSubmitLogContext: lists mainContact questionIds (not values, no PII)'
       firstName: 'Alice',
       lastName: 'Smith',
       email: 'alice@private.example',
-      phone: '+15555550101',
+      // Casa Venturas published phone (already public in CLAUDE.md and
+      // siteConfig). libphonenumber-js rejects "555" Hollywood fakes
+      // via isValid(), which would drop phoneNumber from the answers
+      // list and silently break this PII-shape assertion.
+      phone: '+19293724529',
     },
   })
   const bokun = buildBokunPayload(payload, 'uti')
@@ -777,7 +783,7 @@ test('buildSubmitLogContext: lists mainContact questionIds (not values, no PII)'
   assert.ok(!serialized.includes('alice@private.example'), 'no email value')
   assert.ok(!serialized.includes('Alice'), 'no first name value')
   assert.ok(!serialized.includes('Smith'), 'no last name value')
-  assert.ok(!serialized.includes('+15555550101'), 'no phone value')
+  assert.ok(!serialized.includes('+19293724529'), 'no phone value')
 })
 
 test('buildSubmitLogContext: answersKeys empty when answers undefined', () => {
@@ -873,6 +879,101 @@ test('normalizePhoneE164: empty string returns empty string', () => {
   assert.equal(normalizePhoneE164('   '), '')
 })
 
+// ─── normalizePhoneE164 — locale-aware national formats (D-031, audit 2026-05-26)
+// The previous version assumed every 10-digit number was US (the "marché
+// initial" hypothesis from when Casa Venturas only served Puerto Rico).
+// Tri-locale expansion (D-018) broke that hypothesis for FR/ES customers:
+// "06 75 81 61 69" became "+10675816169" (US fantasy), Bokun rejected
+// with "Invalid or missing answers for the booking" (Coach Eli incident).
+// Audit ran the function on 14 international inputs: 8 in bug across
+// FR/ES/IT/UK/DE/BE. Fix scope here: FR + ES (markets actively served
+// via /fr/ and /es/). Others fall through to the default US branch and
+// require explicit E.164 (`+39`, `+44`, …) until tri-locale expands.
+
+test('normalizePhoneE164 FR: mobile national 06... and 07... → +336.../+337...', () => {
+  // The Eli incident input — direct reproduction.
+  assert.equal(normalizePhoneE164('06 75 81 61 69', 'fr'), '+33675816169')
+  assert.equal(normalizePhoneE164('0675816169', 'fr'), '+33675816169')
+  // 07 5X is the mobile prefix range actually allocated by ARCEP.
+  // (07 1X-4X were not historically allocated to mobile — libphonenumber-js
+  // catches this and would reject as invalid, which is the right behaviour.)
+  assert.equal(normalizePhoneE164('07 56 12 34 56', 'fr'), '+33756123456')
+})
+
+test('normalizePhoneE164 FR: fixed line 01...09 → +331..339', () => {
+  // FR landline keeps the same 10-digit-with-leading-0 shape.
+  assert.equal(normalizePhoneE164('01 42 65 12 34', 'fr'), '+33142651234')
+  assert.equal(normalizePhoneE164('04 91 23 45 67', 'fr'), '+33491234567')
+  assert.equal(normalizePhoneE164('09 70 80 90 00', 'fr'), '+33970809000')
+})
+
+test('normalizePhoneE164 FR: explicit +33 preserved unchanged', () => {
+  // Already E.164 — locale shouldn't double-process.
+  assert.equal(normalizePhoneE164('+33 6 75 81 61 69', 'fr'), '+33675816169')
+  assert.equal(normalizePhoneE164('+33675816169', 'fr'), '+33675816169')
+})
+
+test('normalizePhoneE164 FR: international 00-prefix preserved', () => {
+  // 00 → + branch fires before locale rules.
+  assert.equal(normalizePhoneE164('0033 6 75 81 61 69', 'fr'), '+33675816169')
+})
+
+test('normalizePhoneE164 ES: mobile 9-digit → +34...', () => {
+  // ES mobile (6/7) and fixed (9) numbers are 9 digits without
+  // a leading 0, unlike FR.
+  assert.equal(normalizePhoneE164('675 81 61 69', 'es'), '+34675816169')
+  assert.equal(normalizePhoneE164('675816169', 'es'), '+34675816169')
+  assert.equal(normalizePhoneE164('912 345 678', 'es'), '+34912345678')
+})
+
+test('normalizePhoneE164 ES: explicit +34 preserved unchanged', () => {
+  assert.equal(normalizePhoneE164('+34 675 81 61 69', 'es'), '+34675816169')
+  assert.equal(normalizePhoneE164('+34675816169', 'es'), '+34675816169')
+})
+
+test('normalizePhoneE164: defaultCountry omitted falls back to US (backward compat)', () => {
+  // Existing US/PR callers that don't pass defaultCountry keep working
+  // exactly as before — the regression net for the 5 pre-existing tests.
+  assert.equal(normalizePhoneE164('9293724529'), '+19293724529')
+  assert.equal(normalizePhoneE164('9293724529', 'us'), '+19293724529')
+  assert.equal(normalizePhoneE164('+1 929 372 4529', 'us'), '+19293724529')
+})
+
+test('normalizePhoneE164 FR: 10-digit without leading 0 is rejected (no silent +1 fallback)', () => {
+  // libphonenumber-js is strict: "9293724529" with defaultCountry='fr' is
+  // NOT a valid FR number (no leading 0), so it returns invalid → empty
+  // string. This is STRICTER and CORRECTER than the legacy hand-rolled
+  // logic, which silently prefixed +1 (US fantasy → Bokun rejection, the
+  // exact bug D-031 fixes). Users who want a US number must type "+1 …"
+  // explicitly when on /fr/.
+  assert.equal(normalizePhoneE164('9293724529', 'fr'), '')
+})
+
+// ─── Extension multi-pays via libphonenumber-js — preuve de couverture
+// Le bug D-031 ne touchait pas que FR/ES : audit [HYP-1] a montré que
+// IT/UK/DE/BE étaient aussi cassés (8/14 cas). libphonenumber-js fix
+// les 4 d'un coup. Tests ci-dessous prouvent l'extension de couverture.
+
+test('normalizePhoneE164 IT: mobile national → +39...', () => {
+  // IT mobile preffix 3XX, 10 digits, no leading 0.
+  assert.equal(normalizePhoneE164('366 1234 567', 'it'), '+393661234567')
+})
+
+test('normalizePhoneE164 GB: mobile national 07911... → +447...', () => {
+  // UK mobile 07xxx, 11 digits with leading 0. E.164: drop the 0.
+  assert.equal(normalizePhoneE164('07911 123456', 'gb'), '+447911123456')
+})
+
+test('normalizePhoneE164 DE: mobile national 0151... → +4915...', () => {
+  // DE mobile 015X, 11 digits with leading 0.
+  assert.equal(normalizePhoneE164('0151 12345678', 'de'), '+4915112345678')
+})
+
+test('normalizePhoneE164 BE: mobile national 0470... → +32470...', () => {
+  // BE mobile 04XX, 10 digits with leading 0.
+  assert.equal(normalizePhoneE164('0470 12 34 56', 'be'), '+32470123456')
+})
+
 test('mainContactDetails: phone is normalised to E.164 when shipped', () => {
   // Integration: end-to-end that the formatted UI input becomes
   // what Bokun expects in the payload.
@@ -906,4 +1007,93 @@ test('buildSubmitLogContext: paymentToken never appears in log', () => {
     !serialized.includes('tok_secret_xyz_42'),
     'payment token must never be logged',
   )
+})
+
+// ─── extractClientSafeDetail (P1-4 — scrub upstream Bokun detail leak) ────
+//
+// The /api/bokun/checkout/submit route used to return `detail: <raw Bokun
+// envelope>` to the client on upstream failure. Bokun envelopes can include
+// Java class names, account-level hints, partial payload echoes — a finger-
+// printing channel for an attacker probing checkout. This helper extracts
+// only the user-actionable message and drops everything else, so the UI
+// keeps its "Card declined" UX while the client never sees the rest.
+
+test('extractClientSafeDetail: null / undefined → undefined', () => {
+  assert.equal(extractClientSafeDetail(null), undefined)
+  assert.equal(extractClientSafeDetail(undefined), undefined)
+})
+
+test('extractClientSafeDetail: empty object → undefined (no message field)', () => {
+  assert.equal(extractClientSafeDetail({}), undefined)
+})
+
+test('extractClientSafeDetail: whitespace-only message → undefined', () => {
+  assert.equal(extractClientSafeDetail({ message: '   ' }), undefined)
+})
+
+test('extractClientSafeDetail: string detail → { message: string }', () => {
+  assert.deepEqual(
+    extractClientSafeDetail('Card declined'),
+    { message: 'Card declined' },
+  )
+})
+
+test('extractClientSafeDetail: { message } passthrough', () => {
+  assert.deepEqual(
+    extractClientSafeDetail({ message: 'Invalid token' }),
+    { message: 'Invalid token' },
+  )
+})
+
+test('extractClientSafeDetail: strips Java FQN noise from message', () => {
+  assert.deepEqual(
+    extractClientSafeDetail({
+      message: 'msclients.payments.PaymentException - Card declined by issuer',
+    }),
+    { message: 'Card declined by issuer' },
+  )
+})
+
+test('extractClientSafeDetail: strips "Error occurred:" prefix', () => {
+  assert.deepEqual(
+    extractClientSafeDetail({ message: 'Error occurred: Invalid date' }),
+    { message: 'Invalid date' },
+  )
+})
+
+test('extractClientSafeDetail: SECURITY — drops every field except message', () => {
+  // This is the actual security fix : Bokun envelope contains many fields
+  // (accountId, internal stack trace, partial payload echo, etc.). Only
+  // `message` reaches the client.
+  const bokunEnvelope = {
+    message: 'Card declined',
+    accountId: 'sensitive-internal-id',
+    errorClass: 'msclients.payments.PaymentException',
+    stackTrace: ['at com.bokun.foo(Foo.java:42)', 'at com.bokun.bar(Bar.java:99)'],
+    requestPayload: { secretInternalKey: 'leak-me-please' },
+    partialResponse: { customerEmail: 'other-customer@example.com' },
+  }
+  const result = extractClientSafeDetail(bokunEnvelope)
+  assert.deepEqual(result, { message: 'Card declined' })
+  // Defensive: the returned object MUST NOT contain any other key.
+  assert.deepEqual(Object.keys(result ?? {}), ['message'])
+})
+
+test('extractClientSafeDetail: array detail → undefined (unknown shape)', () => {
+  assert.equal(extractClientSafeDetail([{ message: 'x' }]), undefined)
+})
+
+test('extractClientSafeDetail: numeric / boolean detail → undefined', () => {
+  assert.equal(extractClientSafeDetail(42), undefined)
+  assert.equal(extractClientSafeDetail(true), undefined)
+})
+
+test('extractClientSafeDetail: idempotent (output can be fed back in)', () => {
+  // Important: the route returns the safe detail, then UI passes it back
+  // through formatCheckoutErrorMessage which calls readDetailMessage again.
+  // The output of extractClientSafeDetail must itself be a valid input.
+  const safe = extractClientSafeDetail({
+    message: 'msclients.foo.BarException - real reason',
+  })
+  assert.deepEqual(extractClientSafeDetail(safe), { message: 'real reason' })
 })

@@ -1,6 +1,7 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  hasOptOutSignal,
   parseConsentValue,
   readConsent,
   writeConsent,
@@ -59,10 +60,31 @@ function makeMemoryStorage(): MinimalStorage {
 }
 
 type WindowStub = { localStorage: MinimalStorage }
-const g = globalThis as unknown as { window?: WindowStub }
+type NavigatorStub = {
+  globalPrivacyControl?: boolean
+  doNotTrack?: string | null
+}
+const g = globalThis as unknown as { window?: WindowStub; navigator?: NavigatorStub }
+
+/**
+ * Install a navigator stub on globalThis. Node 21+ exposes
+ * globalThis.navigator as a getter-only property, so direct assignment
+ * throws TypeError — Object.defineProperty bypasses that.
+ */
+function setNavigator(stub: NavigatorStub | undefined): void {
+  Object.defineProperty(globalThis, 'navigator', {
+    value: stub,
+    configurable: true,
+    writable: true,
+  })
+}
 
 beforeEach(() => {
   g.window = { localStorage: makeMemoryStorage() }
+  // Default navigator stub : neither DNT nor GPC active. Individual tests
+  // mutate the fields (allowed because the object itself is plain) to
+  // exercise the opt-out paths.
+  setNavigator({ doNotTrack: null })
 })
 
 // ─── readConsent ─────────────────────────────────────────────────────────
@@ -123,4 +145,46 @@ test('writeConsent: silent when localStorage throws', () => {
   }
   // Must not throw to the caller — banner button handler needs to be safe
   assert.doesNotThrow(() => writeConsent('denied'))
+})
+
+// ─── hasOptOutSignal — DNT + GPC honoring (FTC §5 + CCPA §1798.135(b)) ───
+// Sephora 2022 CCPA settlement ($1.2M, Cal AG) — declaring DNT/GPC honored
+// without enforcing = FTC §5 deceptive practice. legal.en.ts:98 declares
+// DNT honored; cookies.en.ts:340 declares GPC honored. These tests guard
+// the implementation that fulfills those promises.
+
+test('hasOptOutSignal: returns false when navigator undefined (SSR)', () => {
+  setNavigator(undefined)
+  assert.equal(hasOptOutSignal(), false)
+})
+
+test('hasOptOutSignal: returns true when GPC enabled', () => {
+  g.navigator!.globalPrivacyControl = true
+  assert.equal(hasOptOutSignal(), true)
+})
+
+test('hasOptOutSignal: returns true when DNT=1', () => {
+  g.navigator!.doNotTrack = '1'
+  assert.equal(hasOptOutSignal(), true)
+})
+
+test('hasOptOutSignal: returns false when neither signal active', () => {
+  // beforeEach already sets neither — explicit assertion of the baseline
+  assert.equal(hasOptOutSignal(), false)
+})
+
+test('readConsent: returns denied when GPC active (overrides stored granted)', () => {
+  writeConsent('granted')
+  g.navigator!.globalPrivacyControl = true
+  // GPC is a CCPA-recognized opt-out signal — a previous Accept click does
+  // not survive a later GPC activation. Cal Civ Code §1798.135(b).
+  assert.equal(readConsent(), 'denied')
+})
+
+test('readConsent: returns denied when DNT=1 (overrides stored granted)', () => {
+  writeConsent('granted')
+  g.navigator!.doNotTrack = '1'
+  // Privacy policy line 98 promises "We honor Do Not Track browser signals"
+  // — this guard prevents silent regression that re-opens FTC §5 exposure.
+  assert.equal(readConsent(), 'denied')
 })

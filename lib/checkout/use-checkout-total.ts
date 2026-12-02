@@ -23,7 +23,7 @@ import {
   resolveCheckoutPriceMap,
   type RuntimeRatePrice,
 } from '@/lib/bokun/checkout-prices'
-import { computeTotal, computeTotalGuests } from './checkout-totals'
+import { computeTotal, computeTotalGuests, resolveRate } from './checkout-totals'
 import type { CheckoutContext } from '@/app/api/bokun/checkout-context/route'
 import type { Tour } from '@/lib/types/cms'
 
@@ -68,8 +68,23 @@ export function useCheckoutTotal({
     [ctx, qty, tour, priceByCategory],
   )
 
-  const rateFor = (categoryId: number): number =>
-    priceByCategory.get(categoryId) ?? tour.price
+  // D-038: SSOT via resolveRate + observability log on fallback. Behaviour
+  // for the user is unchanged (still returns tour.price when category
+  // missing), but ops sees `[checkout-prices] missing rate` in Cloudflare
+  // Worker logs — signal of snapshot/runtime drift or, worse, a Bokun
+  // category added without a matching pricePerCategoryUnit (silent
+  // overbilling risk). Pattern aligned with D-033/D-035/D-037 logging style.
+  const rateFor = (categoryId: number): number => {
+    const { rate, isFallback } = resolveRate(priceByCategory, categoryId, tour.price)
+    if (isFallback) {
+      console.error('[checkout-prices] missing rate, fallback to tour.price', {
+        categoryId,
+        tourPrice: tour.price,
+        tourSlug: tour.slug,
+      })
+    }
+    return rate
+  }
 
   return { total, totalGuests, rateFor }
 }

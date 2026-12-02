@@ -51,7 +51,7 @@ All the remaining things we need from you before flipping the website's new inli
 5. **Configure webhooks Bókun → your automation (if any)**
    - Settings → Notifications → Webhooks → Add URL
    - Events: `BOOKING_CONFIRMED`, `BOOKING_CANCELLED`, `BOOKING_UPDATED`
-   - Target URL: your n8n / Zapier / Make webhook (if you have one)
+   - Target URL: your Zapier / Make / custom webhook (if you have one)
    - If you don't use automation: skip — Bókun's built-in confirmation emails are enough.
 
 ### 🟢 Nice-to-have
@@ -117,7 +117,7 @@ All the remaining things we need from you before flipping the website's new inli
 
 13. **Decide the guide-to-tour assignment rule**
     *Example: "Eliu handles all El Yunque, Juelz is backup", "Zoe always does Salsa".*
-    *Used by automation if we wire n8n later. Not blocking today.*
+    *Used by automation if we wire it later. Not blocking today.*
 
 ---
 

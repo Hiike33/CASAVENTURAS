@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/types'
 import {
   buildAvailabilityMap,
@@ -50,6 +50,7 @@ export default function AvailabilityCalendar({
   className,
 }: AvailabilityCalendarProps) {
   const locale = useLocale()
+  const t = useTranslations('AvailabilityCalendar')
   const [open, setOpen] = useState(false)
   const [visibleMonth, setVisibleMonth] = useState<Date>(() => {
     // Seed with the selected date's month if present, else today. Computed
@@ -122,10 +123,10 @@ export default function AvailabilityCalendar({
       })
       .catch(err => {
         if (err?.name === 'AbortError') return
-        setState({ kind: 'error', message: 'Could not load availability' })
+        setState({ kind: 'error', message: t('errorLoadFailed') })
       })
     return () => ctrl.abort()
-  }, [open, productId, visibleMonth])
+  }, [open, productId, visibleMonth, t])
 
   // Close on outside click / Escape for a minimal popover UX. Full keyboard
   // grid navigation (arrow keys) is deliberately omitted in v1 per scope.
@@ -171,7 +172,7 @@ export default function AvailabilityCalendar({
 
   const triggerLabel = selected
     ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(selected + 'T00:00:00Z'))
-    : 'Pick a date'
+    : t('triggerPlaceholder')
 
   return (
     <div className={`relative ${className ?? ''}`}>
@@ -195,7 +196,7 @@ export default function AvailabilityCalendar({
         <div
           ref={popoverRef}
           role="dialog"
-          aria-label="Availability calendar"
+          aria-label={t('dialogLabel')}
           style={{
             position: 'fixed',
             top: popoverPos.top,
@@ -209,7 +210,7 @@ export default function AvailabilityCalendar({
             <button
               type="button"
               onClick={goPrevMonth}
-              aria-label="Previous month"
+              aria-label={t('prevMonth')}
               className="w-7 h-7 inline-flex items-center justify-center text-[#4F4F4E] hover:text-[#111] transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
@@ -220,7 +221,7 @@ export default function AvailabilityCalendar({
             <button
               type="button"
               onClick={goNextMonth}
-              aria-label="Next month"
+              aria-label={t('nextMonth')}
               className="w-7 h-7 inline-flex items-center justify-center text-[#4F4F4E] hover:text-[#111] transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
@@ -254,7 +255,7 @@ export default function AvailabilityCalendar({
                   role="gridcell"
                   disabled={disabled}
                   onClick={() => pickDate(cell.ymd)}
-                  aria-label={`${cell.day} ${monthLabel}${available ? ', available' : ''}${isSelected ? ', selected' : ''}`}
+                  aria-label={`${cell.day} ${monthLabel}${available ? `, ${t('cellAvailable')}` : ''}${isSelected ? `, ${t('cellSelected')}` : ''}`}
                   data-test={`calendar-cell-${cell.ymd}`}
                   data-available={available}
                   data-selected={isSelected}
@@ -279,7 +280,7 @@ export default function AvailabilityCalendar({
           </div>
 
           {state.kind === 'loading' && (
-            <p className="text-[10px] font-light text-[#888] mt-2 text-center">Loading availability…</p>
+            <p className="text-[10px] font-light text-[#888] mt-2 text-center">{t('loadingAvailability')}</p>
           )}
           {state.kind === 'error' && (
             <p className="text-[10px] font-light text-red-600 mt-2 text-center">{state.message}</p>

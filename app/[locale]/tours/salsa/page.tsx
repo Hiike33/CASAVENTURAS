@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
-import ReviewsStrip from '@/components/ReviewsStrip'
 import TourGallery from '@/components/TourGallery'
 import BookingSidebar from '@/components/BookingSidebar'
 import SchemaOrg from '@/components/SchemaOrg'
@@ -37,7 +36,7 @@ const COPY = {
     aboutHeading: 'Dance. Laugh.\nSip. Repeat.',
     aboutP1: "Even if you've never danced before, our professional instructor Zoe will have you moving to the rhythm in no time. Have a blast, get some exercise, meet new people, and gain confidence with the power of Latin dance.",
     aboutP2: 'Zoe loves teaching beginners because she knows the first impression salsa makes stays forever. She has the skills to make that first impression memorable, enjoyable, and fun, in a social atmosphere that feels nothing like a formal class.',
-    aboutP3: "The class takes place on the rooftop of Casa Santurce at sunset: city panorama, warm breeze, golden light. At the end you enjoy a free Piña Colada while the sun dips into the San Juan skyline.",
+    aboutP3: "The class takes place on the rooftop of Casa Santurce in San Juan, Puerto Rico, at sunset: city panorama, warm breeze, golden light. At the end you enjoy a free Piña Colada while the sun dips into the San Juan skyline.",
     includedHeader: "What's included",
     gettingThereHeader: 'Getting there',
     uberNote: '20-min Uber or taxi from Old San Juan.',
@@ -47,6 +46,8 @@ const COPY = {
     planCavi: 'Plan with Cavi →',
     whatTravelersSay: 'What travelers say',
     reviewsHeader: 'Casa Venturas reviews',
+    reviewsLabel: 'reviews',
+    tripAdvisorCta: 'Read on TripAdvisor',
     otherEyebrow: 'Other experiences',
     otherHeading: 'Explore more adventures',
     viewAll: 'View all →',
@@ -54,8 +55,8 @@ const COPY = {
     book: 'Book',
   },
   es: {
-    heroIntro: 'Todo suena mejor con salsa, aunque nunca hayas bailado antes.',
-    bookThis: 'Reserva este tour',
+    heroIntro: 'Todo suena mejor con salsa, aunque nunca haya bailado antes.',
+    bookThis: 'Reserve este tour',
     allExperiences: '← Todas las experiencias',
     perPerson: 'Por persona',
     durationLabel: 'Duración',
@@ -63,27 +64,29 @@ const COPY = {
     beginner: 'Principiante',
     noExperience: 'Sin experiencia',
     aboutEyebrow: 'Sobre esta experiencia',
-    aboutHeading: 'Baila. Ríe.\nBrinda. Repite.',
-    aboutP1: 'Aunque nunca hayas bailado, nuestra instructora profesional Zoe te tiene moviéndote al ritmo en un ratito. Diviértete, haz algo de ejercicio, conoce gente nueva y gana confianza con la fuerza del baile latino.',
+    aboutHeading: 'Baile. Ría.\nBrinde. Repita.',
+    aboutP1: 'Aunque nunca haya bailado, nuestra instructora profesional Zoe le tiene moviéndose al ritmo en un ratito. Diviértase, haga algo de ejercicio, conozca gente nueva y gane confianza con la fuerza del baile latino.',
     aboutP2: 'A Zoe le encanta enseñar a principiantes porque sabe que la primera impresión que deja la salsa se queda para siempre. Tiene el toque para que esa primera impresión sea inolvidable, divertida y ligera, en un ambiente social que no tiene nada que ver con una clase formal de estudio.',
-    aboutP3: 'La clase es en la azotea de Casa Santurce al atardecer: panorama urbano, brisa cálida, luz dorada. Al final, te tomas una piña colada gratis mientras el sol se mete por el skyline de San Juan.',
+    aboutP3: 'La clase es en la azotea de Casa Santurce en San Juan, Puerto Rico, al atardecer: panorama urbano, brisa cálida, luz dorada. Al final, disfruta de una piña colada gratis mientras el sol se mete por el skyline de San Juan.',
     includedHeader: 'Qué está incluido',
     gettingThereHeader: 'Cómo llegar',
     uberNote: 'Uber o taxi de 20 minutos desde el Viejo San Juan.',
-    afterBooking: 'Después de reservar, ve directo a 1050 Calle Marianna, 00907 San Juan, Casa Santurce Rooftop. Zoe te espera a las 5 PM.',
-    fullDayEyebrow: 'Haz un día completo',
-    fullDayBody: 'Combínalo con un tour de El Yunque en la mañana: de vuelta a las 3 PM, salsa a las 5 PM. Cavi te arma el plan completo.',
-    planCavi: 'Arma el plan con Cavi →',
+    afterBooking: 'Después de reservar, vaya directamente a 1050 Calle Marianna, 00907 San Juan, Casa Santurce Rooftop. Zoe le espera a las 5 PM.',
+    fullDayEyebrow: 'Convierta el día en una jornada completa',
+    fullDayBody: 'Combínelo con un tour de El Yunque en la mañana: de vuelta a las 3 PM, salsa a las 5 PM. Cavi le organiza el plan completo.',
+    planCavi: 'Organice el plan con Cavi →',
     whatTravelersSay: 'Lo que dicen los viajeros',
     reviewsHeader: 'Reseñas de Casa Venturas',
+    reviewsLabel: 'reseñas',
+    tripAdvisorCta: 'Ver en Tripadvisor',
     otherEyebrow: 'Otras experiencias',
-    otherHeading: 'Explora más aventuras',
+    otherHeading: 'Explore más aventuras',
     viewAll: 'Ver todas →',
     fromPrice: 'Desde ${price}',
-    book: 'Reserva',
+    book: 'Reservar',
   },
   fr: {
-    heroIntro: "Todo suena mejor con salsa. Même si tu n'as jamais dansé.",
+    heroIntro: "Todo suena mejor con salsa. Même si vous n'avez jamais dansé.",
     bookThis: 'Réserver ce tour',
     allExperiences: '← Toutes les expériences',
     perPerson: 'Par personne',
@@ -92,24 +95,26 @@ const COPY = {
     beginner: 'Débutant',
     noExperience: 'Aucune expérience',
     aboutEyebrow: 'À propos de cette expérience',
-    aboutHeading: 'Danse. Ris.\nSirote. Recommence.',
-    aboutP1: "Même si tu n'as jamais dansé, notre instructrice pro Zoe te fait bouger sur le rythme en un rien de temps. Amuse-toi, bouge un peu, rencontre du monde, et prends confiance avec la force de la danse latine.",
+    aboutHeading: 'Dansez. Riez.\nSavourez. Recommencez.',
+    aboutP1: "Même si vous n'avez jamais dansé, notre instructrice pro Zoe vous fait bouger sur le rythme en un rien de temps. Amusez-vous, bougez un peu, rencontrez du monde, et prenez confiance avec la force de la danse latine.",
     aboutP2: "Zoe adore enseigner aux débutants parce qu'elle sait que la première impression que la salsa laisse reste pour toujours. Elle a le tact pour rendre cette première impression mémorable, agréable et décontractée, dans une ambiance sociale qui n'a rien d'un cours de studio formel.",
-    aboutP3: "Le cours se passe sur le rooftop de Casa Santurce au coucher du soleil : panorama urbain, brise tiède, lumière dorée. À la fin, tu profites d'une piña colada offerte pendant que le soleil glisse sur le skyline de San Juan.",
+    aboutP3: "Le cours se passe sur le rooftop de Casa Santurce à San Juan, Porto Rico, au coucher du soleil : panorama urbain, brise tiède, lumière dorée. À la fin, vous profitez d'une piña colada offerte pendant que le soleil glisse sur le skyline de San Juan.",
     includedHeader: 'Ce qui est inclus',
     gettingThereHeader: 'Comment y aller',
     uberNote: 'Uber ou taxi de 20 minutes depuis le Vieux San Juan.',
-    afterBooking: "Après la réservation, va directement au 1050 Calle Marianna, 00907 San Juan, Casa Santurce Rooftop. Zoe t'attend à 17h.",
-    fullDayEyebrow: "Fais-en une journée complète",
-    fullDayBody: "Combine avec un tour d'El Yunque le matin : retour à 15h, salsa à 17h. Cavi te monte la journée complète.",
-    planCavi: 'Monte le plan avec Cavi →',
+    afterBooking: "Après la réservation, rendez-vous directement au 1050 Calle Marianna, 00907 San Juan, Casa Santurce Rooftop. Zoe vous attend à 17h.",
+    fullDayEyebrow: "Faites-en une journée complète",
+    fullDayBody: "Combinez avec un tour d'El Yunque le matin : retour à 15h, salsa à 17h. Cavi vous organise la journée complète.",
+    planCavi: 'Organisez le plan avec Cavi →',
     whatTravelersSay: 'Ce que disent les voyageurs',
     reviewsHeader: 'Avis Casa Venturas',
+    reviewsLabel: 'avis',
+    tripAdvisorCta: 'Voir sur TripAdvisor',
     otherEyebrow: 'Autres expériences',
-    otherHeading: "Explore d'autres aventures",
+    otherHeading: "Explorez d'autres aventures",
     viewAll: 'Voir toutes →',
     fromPrice: 'À partir de {price}$',
-    book: 'Réserve',
+    book: 'Réserver',
   },
 } as const
 
@@ -131,7 +136,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : 'Sunset Salsa Lesson San Juan Rooftop'
   return {
     title,
-    description: tour.description,
+    description: tour.seoDescription ?? tour.description,
     alternates: localizedAlternates('/tours/salsa', locale as Locale, siteConfig.url),
     openGraph: {
       title: tour.name,
@@ -149,10 +154,9 @@ export default async function SalsaPage({ params }: Props) {
   setRequestLocale(locale)
 
   const cms = getCMS()
-  const [tour, tours, reviews, siteConfig, faqs, guides] = await Promise.all([
+  const [tour, tours, siteConfig, faqs, guides] = await Promise.all([
     cms.getTour('salsa', locale),
     cms.getTours(locale),
-    cms.getReviews(undefined, locale),
     cms.getSiteConfig(locale),
     cms.getFaqs('salsa', locale),
     cms.getGuides('salsa', locale),
@@ -286,7 +290,29 @@ export default async function SalsaPage({ params }: Props) {
           <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#248D6C] mb-2">{t.whatTravelersSay}</p>
           <h2 className="text-[#111] text-[28px] font-light tracking-tight">{t.reviewsHeader}</h2>
         </div>
-        <ReviewsStrip reviews={reviews} />
+        {/* Salsa is a self-access rooftop experience with no TripAdvisor reviews
+            of its own, so we surface Casa Venturas' brand-level proof instead of
+            attributing unrelated (El Yunque) reviews to it. */}
+        <div className="px-6 md:px-[52px]">
+          <a
+            href={siteConfig.tripAdvisor.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Casa Venturas: ${siteConfig.tripAdvisor.rating} out of 5 on TripAdvisor from ${siteConfig.tripAdvisor.reviews} reviews — ${t.tripAdvisorCta}`}
+            className="inline-flex flex-col gap-2 bg-white border border-[#E5E5E5] rounded-sm px-7 py-6 hover:border-[#248D6C]/40 transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <span className="text-[#F5A623] text-[15px] tracking-widest" aria-hidden="true">★★★★★</span>
+              <span className="text-[#111] text-[22px] font-light leading-none">{siteConfig.tripAdvisor.rating.toFixed(1)}</span>
+              <span className="text-[#717170] text-[12px] tracking-wide">
+                {siteConfig.tripAdvisor.reviews.toLocaleString(locale)} {t.reviewsLabel}
+              </span>
+            </span>
+            <span className="text-[10px] font-medium tracking-[0.12em] uppercase text-[#248D6C]">
+              {siteConfig.tripAdvisor.rankings[0]} · {t.tripAdvisorCta} →
+            </span>
+          </a>
+        </div>
       </section>
 
       <section className="bg-[#FAFAFA] border-t border-[#E5E5E5] px-6 md:px-12 lg:px-16 xl:px-24 py-16 md:py-24">

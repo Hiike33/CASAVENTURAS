@@ -18,8 +18,11 @@
  * user types fast.
  *
  * Telemetry : fires track.promoApplied on every Bokun response (valid
- * + invalid with reason). Network errors are NOT tracked — they're not
- * a user-attributable signal.
+ * + invalid with reason). Network errors are NOT *tracked* (not a
+ * user-attributable signal) but ARE logged via console.error so a Bokun
+ * outage shows up in Cloudflare Worker observability — otherwise users
+ * see "Could not verify the code, try again" with no server-side trail,
+ * and a real outage stays invisible until someone complains.
  *
  * Extracted from components/CheckoutPanel.tsx during Phase 2B-3
  * (audit 2026-04-26).
@@ -29,6 +32,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { track } from '@/lib/analytics/events'
+import {
+  shouldValidatePromo,
+  classifyPromoTransportError,
+} from '@/lib/checkout/promo-guard'
 import type { CheckoutContext } from '@/app/api/bokun/checkout-context/route'
 
 export type PromoState = 'idle' | 'checking' | 'valid' | 'invalid'
@@ -40,6 +47,7 @@ export type PromoErrorReason =
   | 'usage_limit'
   | 'product_not_eligible'
   | 'network'
+  | 'rate_limited'
 
 export type PromoBreakdown = {
   subtotal: number
@@ -95,7 +103,11 @@ export function usePromoValidation({
       setPromoError(null)
       return
     }
-    if (!ctx || !startTimeId || !rateId || total <= 0) return
+    // Also refuses to fire when 0 travellers are selected: flat-priced
+    // tours (catamaran) keep total > 0 at 0 guests, and sending an empty
+    // passenger list makes Bokun 400 → misleading "Could not verify".
+    // `!ctx` stays first so TS narrows ctx to non-null for the fetch below.
+    if (!ctx || !shouldValidatePromo({ hasContext: true, startTimeId, rateId, total, qty })) return
 
     setPromoState('checking')
     setPromoError(null)
@@ -147,8 +159,18 @@ export function usePromoValidation({
         if (ticket !== promoReqCounter.current) return
 
         if (!data.ok) {
+          // Bokun answered but with an error envelope (5xx upstream, rate
+          // limit, auth drift…). Distinct from the catch branch below
+          // which fires on transport-level failure.
+          console.error('[promo] /api/bokun/promo/validate returned ok:false', {
+            code,
+            status: res.status,
+            error: data.error,
+          })
           setPromoState('invalid')
-          setPromoError('network')
+          // 429 (shared rate-limiter) gets its own reason so the user is
+          // told to wait, not that their (valid) code is unverifiable.
+          setPromoError(classifyPromoTransportError(res.status))
           setPromoBreakdown(null)
           return
         }
@@ -173,8 +195,15 @@ export function usePromoValidation({
           valid: true,
           discount: data.discount,
         })
-      } catch {
+      } catch (err) {
         if (ticket !== promoReqCounter.current) return
+        // Transport-level failure (fetch threw, JSON parse failed,
+        // AbortError on navigation, …). User sees "Could not verify the
+        // code, try again" — without this log, an outage stays silent.
+        console.error('[promo] validation request threw', {
+          code,
+          err: err instanceof Error ? { name: err.name, message: err.message } : String(err),
+        })
         setPromoState('invalid')
         setPromoError('network')
         setPromoBreakdown(null)

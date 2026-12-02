@@ -25,12 +25,28 @@ const TITLE = {
 } as const
 
 const DESCRIPTION = {
-  en: 'Small-group tours in Puerto Rico. El Yunque rainforest, private catamaran to Vieques, sunset salsa. #10 of 152 Tours & #1 of 99 Transportation in San Juan, 5.0★, 1,458 reviews.',
-  es: 'Tours en grupos pequeños en Puerto Rico. Bosque El Yunque, catamarán privado a Vieques, salsa al atardecer. #10 de 152 Tours y #1 de 99 Transporte en San Juan, 5.0★, 1,458 reseñas.',
-  fr: 'Tours en petits groupes à Porto Rico. Forêt d\'El Yunque, catamaran privé pour Vieques, salsa au coucher du soleil. #10 sur 152 Tours & #1 sur 99 Transport à San Juan, 5.0★, 1 458 avis.',
+  en: 'Small-group Puerto Rico tours & things to do. El Yunque rainforest, private catamaran to Vieques, sunset salsa. #10 of 152 Tours & #1 of 99 Transportation in San Juan, 5.0★, 1,458 reviews.',
+  es: 'Tours en grupos pequeños y cosas que hacer en Puerto Rico. Bosque El Yunque, catamarán privado a Vieques, salsa al atardecer. #10 de 152 Tours y #1 de 99 Transporte en San Juan, 5.0★, 1,458 reseñas.',
+  fr: 'Tours en petits groupes et choses à faire à Porto Rico. Forêt d\'El Yunque, catamaran privé pour Vieques, salsa au coucher du soleil. #10 sur 152 Tours & #1 sur 99 Transport à San Juan, 5.0★, 1 458 avis.',
 } as const
 
 const OG_LOCALE = { en: 'en_US', es: 'es_PR', fr: 'fr_FR' } as const
+
+// Social share descriptions per locale. OG is slightly longer (≤200 chars
+// recommended by Facebook), Twitter is tighter (≤200 but commonly cropped
+// at ~125). Before this dict the EN string was hard-coded for all locales,
+// missing ES/FR share-card translation (KIONOS Batch 1 reserve closure).
+const OG_DESCRIPTION = {
+  en: '#10 of 152 Tours · #1 of 99 Transportation in San Juan · 5.0★ · 1,458 reviews',
+  es: '#10 de 152 Tours · #1 de 99 Transporte en San Juan · 5.0★ · 1 458 reseñas',
+  fr: '#10 sur 152 Tours · #1 sur 99 Transport à San Juan · 5.0★ · 1 458 avis',
+} as const
+
+const TWITTER_DESCRIPTION = {
+  en: '#10 of 152 Tours · #1 of 99 Transportation in San Juan · 5.0★',
+  es: '#10 de 152 Tours · #1 de 99 Transporte en San Juan · 5.0★',
+  fr: '#10 sur 152 Tours · #1 sur 99 Transport à San Juan · 5.0★',
+} as const
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -47,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: 'El Yunque tour San Juan, Puerto Rico adventure tour, private catamaran Vieques, salsa lesson San Juan, small group tour Puerto Rico',
     openGraph: {
       title,
-      description: '#10 of 152 Tours · #1 of 99 Transportation in San Juan · 5.0★ · 1,458 reviews',
+      description: OG_DESCRIPTION[loc],
       url: 'https://casaventuras.com',
       siteName: 'Casa Venturas',
       locale: OG_LOCALE[loc],
@@ -60,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title,
-      description: '#10 of 152 Tours · #1 of 99 Transportation in San Juan · 5.0★',
+      description: TWITTER_DESCRIPTION[loc],
       images: ['/images/og/og-1200x630.jpg'],
     },
     alternates: {

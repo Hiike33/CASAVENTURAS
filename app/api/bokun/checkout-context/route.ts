@@ -141,6 +141,15 @@ export async function GET(req: NextRequest): Promise<NextResponse<Ok | Err>> {
     ])
 
     if (!actRes.ok) {
+      // D-044: route-level log adds productId business context. Co-exists
+      // with [bokun/client] non-ok response (D-046) which logs transport-level
+      // method/path/status. `endpoint: 'activity'` discriminates from
+      // 'pickup-places' (parallel fetch line 138-141) — verifier reserve #2.
+      console.error('[bokun/checkout-context] activity fetch failed', {
+        productId,
+        endpoint: 'activity',
+        status: actRes.status,
+      })
       return NextResponse.json(
         { ok: false, error: 'Bokun activity fetch failed', status: actRes.status },
         { status: 502 },
@@ -148,6 +157,18 @@ export async function GET(req: NextRequest): Promise<NextResponse<Ok | Err>> {
     }
 
     const act = (await actRes.json()) as BokunActivity
+    // D-044: partial degradation — pickup fetch failed but activity succeeded.
+    // The route returns ok=true with pickupPlaces=[] so the UI degrades to
+    // empty hotel picker. Warn-level log signals the partial response to ops
+    // without alerting on a critical failure. Verifier reserve #1 (angle mort
+    // ligne 151 silent fallback).
+    if (!pickupRes.ok) {
+      console.warn('[bokun/checkout-context] pickup partial degradation', {
+        productId,
+        endpoint: 'pickup-places',
+        status: pickupRes.status,
+      })
+    }
     const pickupData = pickupRes.ok
       ? ((await pickupRes.json()) as BokunPickupResponse)
       : { pickupPlaces: [] }
@@ -209,8 +230,14 @@ export async function GET(req: NextRequest): Promise<NextResponse<Ok | Err>> {
     return NextResponse.json({ ok: true, context })
   } catch (err) {
     if (err instanceof BokunConfigError) {
+      // Config errors = deployment bugs, not runtime incidents (aligned D-046).
       return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
     }
+    // D-044: route-level handler log adds productId. Pattern aligned D-039.
+    console.error('[bokun/checkout-context] handler failed', {
+      productId,
+      err: err instanceof Error ? { name: err.name, message: err.message } : { name: 'Unknown', message: String(err) },
+    })
     const msg = err instanceof Error ? err.message : 'unknown'
     return NextResponse.json(
       { ok: false, error: `Failed to reach Bokun API: ${msg}` },

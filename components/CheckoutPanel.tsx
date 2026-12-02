@@ -1,6 +1,11 @@
 'use client'
 import { useState } from 'react'
-import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useTranslations, useLocale } from 'next-intl'
+import PhoneInput, { type Country } from 'react-phone-number-input'
+import flags from 'react-phone-number-input/flags'
+import 'react-phone-number-input/style.css'
+import type { PhoneCountry } from '@/lib/bokun/checkout-payload'
 import { loadStripe, type Stripe } from '@stripe/stripe-js'
 import {
   Elements,
@@ -33,6 +38,7 @@ import CheckoutPickupBlock from '@/components/checkout/CheckoutPickupBlock'
 import { useCheckoutContext } from '@/lib/checkout/use-checkout-context'
 import { useCheckoutTotal } from '@/lib/checkout/use-checkout-total'
 import { usePromoValidation } from '@/lib/checkout/use-promo-validation'
+import { computeCategoryMax } from '@/lib/checkout/checkout-totals'
 import {
   validateSubmitPreflight,
   buildSubmitBody,
@@ -83,6 +89,21 @@ export type CheckoutPanelProps = {
    * Absent → UI falls back to tour.bokunSnapshot (≤ 6h stale, always safe).
    */
   pricesByRate?: RuntimeRatePrice[]
+  /**
+   * Guest count from the upstream form (BookingSidebar / HomeBookingForm).
+   * Propagated into the qty seed of the defaultCategory (Adult) so the
+   * user doesn't have to re-type the value when entering the panel.
+   * Optional — omitting falls back to the legacy "2 adults" default.
+   */
+  initialGuests?: number
+  /**
+   * Called when the server pre-check returns 409 slotCapacityExceeded
+   * (another booking consumed the slot between display and submit).
+   * Parent should re-fetch availability + close the panel so the user
+   * lands back on the slot picker with the stale slot visually grayed
+   * by the existing isSlotAvailable filter. See submit-precheck.ts.
+   */
+  onCapacityExceeded?: () => void
 }
 
 export default function CheckoutPanel(props: CheckoutPanelProps) {
@@ -102,9 +123,35 @@ function CheckoutPanelInner({
   devMock = CLIENT_CHECKOUT_MODE === 'dev-mock',
   onClose,
   pricesByRate,
+  initialGuests,
+  onCapacityExceeded,
 }: CheckoutPanelProps) {
   const t = useTranslations('CheckoutPanel')
   const tCommon = useTranslations('Common')
+  // GDPR Art 7 explicit consent — must be true before Pay enables. Server
+  // route validate() enforces literal true as defense in depth against
+  // DevTools tampering. Audit /audit-privacy-policy 2026-05-29 Fix #5.
+  const [privacyConsent, setPrivacyConsent] = useState(false)
+  // PR Alcohol Beverages Act + dram-shop liability — Salsa Rooftop serves
+  // alcohol (CLAUDE.md projet : "Includes: Free Piña Colada"), Terms §6
+  // states 18+ requirement. UI gate suffices : false declaration shifts
+  // liability to the user, venue does ID check on-site. Audit Fix #3.
+  const [ageConfirm, setAgeConfirm] = useState(false)
+  const requiresAgeGate = tour?.slug === 'salsa'
+  // Map next-intl locale → libphonenumber-js default country so a French
+  // visitor typing "06 75 81 61 69" is normalised to "+33 6 75 81 61 69"
+  // before being sent to Bokun (D-031). Unknown locales fall back to US.
+  const locale = useLocale()
+  const phoneCountry: PhoneCountry =
+    locale === 'fr' ? 'fr' : locale === 'es' ? 'es' : 'us'
+  // Default country for the phone selector — pre-selected based on the
+  // next-intl locale (UX hint). Users can change it via the dropdown to
+  // any of the ~250 countries supported by libphonenumber-js. D-032 pivot
+  // from D-031 Option B (read-only prefix) → Option A (full dropdown
+  // country selector via react-phone-number-input) after Coach Eli
+  // incident showed cases like Guadeloupe (+590) that B couldn't handle.
+  const defaultPhoneCountry: Country =
+    phoneCountry === 'fr' ? 'FR' : phoneCountry === 'es' ? 'ES' : 'US'
   const stripe = useStripe()
   const elements = useElements()
   const [step, setStep] = useState<Step>('form')
@@ -112,8 +159,11 @@ function CheckoutPanelInner({
   const [confirmation, setConfirmation] = useState<{
     code: string
     total: number
+    // D-043: when set, SuccessState renders an inline banner so the user
+    // isn't surprised by a Stripe receipt that differs from the preview.
+    mismatch?: { preview: number; bokun: number }
   } | null>(null)
-  const { ctx, qty, setQty } = useCheckoutContext(tour.bokunProductId)
+  const { ctx, qty, setQty, error: ctxError, retry: ctxRetry } = useCheckoutContext(tour.bokunProductId, initialGuests)
   const [form, setForm] = useState<CheckoutFormState>({
     firstName: '',
     lastName: '',
@@ -173,6 +223,11 @@ function CheckoutPanelInner({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    // GDPR Art 7 client-side guard ; server enforces too via validate().
+    if (!privacyConsent) return
+    // Salsa 18+ age gate (PR Alcohol Beverages Act) — gates only for
+    // alcohol-serving tours, no-op otherwise. Audit Fix #3.
+    if (requiresAgeGate && !ageConfirm) return
     const card = elements?.getElement(CardElement) ?? null
 
     // Pre-flight guards — see lib/checkout/submit-helpers (7 unit tests
@@ -218,10 +273,16 @@ function CheckoutPanelInner({
         startTimeId,
         rateId,
         date,
+        privacyConsent,
         tokenId: token.id,
         promoState,
         promoBreakdown,
         needsTitleField: needs('title'),
+        phoneCountry,
+        // D-039: pass the preview total so the server route can log
+        // preview/Bokun drift via Cloudflare Worker logs (durable),
+        // complementing the client-side console.error below.
+        preview: effectiveTotal,
       })
       const res = await fetch('/api/bokun/checkout/submit', {
         method: 'POST',
@@ -232,6 +293,15 @@ function CheckoutPanelInner({
         | { ok: true; booking: { confirmationCode: string; totalPrice?: number } }
         | { ok: false; error: string; detail?: unknown }
       if (!data.ok) {
+        // Plan B server-side anti-overbook : the slot was consumed by
+        // another booking between display and submit. Signal the parent
+        // form so it re-fetches availability + closes the panel; the
+        // SlotPicker then visibly grays the stale slot via the existing
+        // isSlotAvailable filter (commit fd1d72d). No retry button needed.
+        if (data.error === 'slotCapacityExceeded' && onCapacityExceeded) {
+          onCapacityExceeded()
+          return
+        }
         setStep('error')
         setErrorMsg(formatCheckoutErrorMessage(data.error, data.detail))
         return
@@ -246,13 +316,18 @@ function CheckoutPanelInner({
       })
       if (mismatch) {
         // eslint-disable-next-line no-console
-        console.error('[checkout] preview/submit total mismatch', mismatch)
+        console.error('[checkout-panel] preview/submit total mismatch', mismatch)
       }
 
       const finalTotal = data.booking.totalPrice ?? effectiveTotal
       setConfirmation({
         code: data.booking.confirmationCode,
         total: finalTotal,
+        // D-043: surface the detected drift so SuccessState renders an inline
+        // alert banner — transparent UX, no blocking. The drift is real money
+        // (Stripe charged finalTotal, not effectiveTotal) so the user should
+        // know before reading the Stripe receipt. Option (a) per ② audit.
+        ...(mismatch ? { mismatch: { preview: mismatch.preview, bokun: mismatch.bokun } } : {}),
       })
       setStep('success')
       // GA4 standard `purchase` event — feeds the built-in e-commerce
@@ -276,6 +351,7 @@ function CheckoutPanelInner({
         date={date}
         code={confirmation.code}
         t={t}
+        mismatch={confirmation.mismatch}
       />
     )
   }
@@ -298,21 +374,59 @@ function CheckoutPanelInner({
         <MeetingPointBlock point={meetingPoint} t={t} />
       )}
 
+      {ctxError && (
+        <div
+          role="alert"
+          className="mx-6 mt-4 border border-[#C44] bg-[#FEF2F2] px-4 py-3 text-[12px] text-[#7A1F1F]"
+        >
+          <p className="font-medium">{t('ctxErrorTitle')}</p>
+          <p className="mt-1 font-light">{t('ctxErrorBody')}</p>
+          <button
+            type="button"
+            onClick={ctxRetry}
+            className="mt-2 text-[11px] font-medium tracking-[0.1em] uppercase text-[#7A1F1F] underline underline-offset-2 hover:text-[#5A1717]"
+          >
+            {t('ctxErrorRetry')}
+          </button>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
         {ctx && ctx.pricingCategories.length > 0 && (
           <Section title={t('guests')}>
             <div className="border border-[#E5E5E5]">
-              {ctx.pricingCategories.map((c, idx) => (
-                <PricingCategoryRow
-                  key={c.id}
-                  category={c}
-                  quantity={qty[c.id] ?? 0}
-                  unitPrice={rateFor(c.id)}
-                  showUnitPrice={tour.pricedPerPerson !== false}
-                  onChange={v => setQty(q => ({ ...q, [c.id]: Math.max(0, v) }))}
-                  last={idx === ctx.pricingCategories.length - 1}
-                />
-              ))}
+              {ctx.pricingCategories.map((c, idx) => {
+                // D-034: cap shared across ALL categories (tour.maxOccupancy
+                // = humans on the bus/boat, not per ticket type). Without
+                // this, El Yunque (Adult+Child, cap 13) lets users book
+                // 13+13=26 — same class as the catamaran 2026-05-21 bug.
+                const categoryMax = computeCategoryMax(
+                  tour.maxOccupancy,
+                  totalGuests,
+                  qty[c.id] ?? 0,
+                )
+                return (
+                  <PricingCategoryRow
+                    key={c.id}
+                    category={c}
+                    quantity={qty[c.id] ?? 0}
+                    unitPrice={rateFor(c.id)}
+                    showUnitPrice={tour.pricedPerPerson !== false}
+                    max={categoryMax}
+                    onChange={v =>
+                      setQty(q => ({
+                        ...q,
+                        // Two-layer defense: UI disables `+` at max, AND
+                        // setQty clamps the resulting value. Protects
+                        // against DevTools bypass / programmatic .click().
+                        [c.id]: Math.min(categoryMax, Math.max(0, v)),
+                      }))
+                    }
+                    last={idx === ctx.pricingCategories.length - 1}
+                    t={t}
+                  />
+                )
+              })}
             </div>
           </Section>
         )}
@@ -356,14 +470,26 @@ function CheckoutPanelInner({
               />
             </Field>
             <Field id="cp-phone" label={t('phone')} required={needs('phoneNumber')}>
-              <input
+              <PhoneInput
                 id="cp-phone"
-                type="tel"
-                required={needs('phoneNumber')}
-                value={form.phone}
-                onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                international
+                defaultCountry={defaultPhoneCountry}
+                /* react-phone-number-input expects `undefined` for empty
+                 * value, not the empty string. Passing `""` confuses the
+                 * country-detection logic and the dropdown falls back to
+                 * the first alphabetical country (Guinea, GN) instead of
+                 * honoring `defaultCountry`. */
+                value={form.phone || undefined}
+                onChange={v => setForm(f => ({ ...f, phone: v ?? '' }))}
                 placeholder={t('phonePh')}
-                className="w-full border border-[#E5E5E5] text-[#111] text-[13px] font-light px-3.5 py-2.5 outline-none focus:border-[#248D6C] transition-colors placeholder:text-[#aaa]"
+                className="cv-phone-input"
+                /* Use the lib's inline SVG flags subexport — the default
+                 * behaviour expects flags to be hosted at /country-flag-
+                 * icons/3x2/{CC}.svg which we don't ship. Without this
+                 * prop, all <img> tags 404 and the country icon stays
+                 * stuck on the first one loaded (D-032 bugfix). */
+                flags={flags}
+                numberInputProps={{ required: needs('phoneNumber') }}
               />
             </Field>
           </div>
@@ -460,9 +586,45 @@ function CheckoutPanelInner({
           t={t}
         />
 
+        <label className="flex items-start gap-2.5 pt-1">
+          <input
+            type="checkbox"
+            required
+            checked={privacyConsent}
+            onChange={e => setPrivacyConsent(e.target.checked)}
+            className="mt-0.5 accent-[#248D6C] cursor-pointer flex-shrink-0"
+            data-test="checkout-privacy-consent"
+          />
+          <span className="text-[11px] font-light text-[#717170] leading-[1.5]">
+            {tCommon.rich('privacyConsentLabel', {
+              link: chunks => (
+                <Link href="/privacy" className="text-[#248D6C] underline-offset-2 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </span>
+        </label>
+
+        {requiresAgeGate && (
+          <label className="flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              required
+              checked={ageConfirm}
+              onChange={e => setAgeConfirm(e.target.checked)}
+              className="mt-0.5 accent-[#248D6C] cursor-pointer flex-shrink-0"
+              data-test="age-gate-18plus"
+            />
+            <span className="text-[11px] font-light text-[#717170] leading-[1.5]">
+              {tCommon('alcoholAgeGate18Plus')}
+            </span>
+          </label>
+        )}
+
         <button
           type="submit"
-          disabled={step === 'submitting' || totalGuests === 0 || !stripe}
+          disabled={step === 'submitting' || totalGuests === 0 || !stripe || !privacyConsent || (requiresAgeGate && !ageConfirm)}
           className="cta-smoke cta-breathe w-full text-white text-[10px] font-semibold tracking-[0.16em] uppercase py-4 disabled:opacity-60"
         >
           {step === 'submitting'
