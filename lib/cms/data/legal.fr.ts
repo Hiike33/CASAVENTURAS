@@ -15,12 +15,12 @@ const siteUrl = 'https://casaventuras.com'
  *  - Noms officiels de lois conservés (Act 39, CalOPPA, GDPR,
  *    COPPA, CCPA / CPRA, PECR, Ley 111-2005).
  *  - Articles juridiques conservés (Art. 6(1)(b), Art. 20, Art. 33).
- *  - Noms propres d'entreprises conservés (Bókun, Anthropic, Resend,
- *    Cloudflare, TripAdvisor, Viator, GetYourGuide, Airbnb).
+ *  - Noms propres d'entreprises conservés (Bókun, Resend, Cloudflare,
+ *    TripAdvisor, Viator, GetYourGuide, Airbnb).
  */
 
 export const privacy: LegalPage = {
-  lastUpdated: '2026-04-18',
+  lastUpdated: '2026-05-29',
   metaDescription:
     'Comment Casa Venturas collecte, utilise et protège vos données personnelles. Conforme aux Act 39 et Act 111-2005 de Porto Rico, CalOPPA et RGPD.',
   introHtml: `Casa Venturas (« nous ») exploite ${siteUrl} et propose des tours en petit groupe à Porto Rico. Cette politique explique quelles données personnelles nous collectons, pourquoi, comment nous les protégeons et quels sont vos droits. Elle est conçue pour respecter le Puerto Rico Act 39 (notification de politique de confidentialité) et le Act 111-2005 (sécurité des banques de données des citoyens), le California Online Privacy Protection Act (CalOPPA) et le Règlement Général sur la Protection des Données (RGPD) de l'UE pour les visiteurs de l'Espace économique européen.`,
@@ -41,7 +41,7 @@ export const privacy: LegalPage = {
           items: [
             "<strong>Données de réservation</strong> : nom, email, téléphone, date du tour, nombre de personnes. Transmises via notre formulaire de réservation et traitées par Bókun (notre moteur de réservation).",
             "<strong>Formulaire de contact</strong> : nom, email, message.",
-            "<strong>Chat avec Cavi (guide AI)</strong> : le contenu de votre conversation, traité par Anthropic (Claude API) pour générer les réponses. Les transcriptions sont conservées jusqu'à 90 jours pour contrôle qualité, puis supprimées.",
+            "<strong>Chat avec Cavi (guide AI)</strong> : Cavi fonctionne entièrement côté client, dans votre navigateur, comme un détecteur d'intentions déterministe. Aucun appel à une API LLM n'est effectué, aucun contenu de conversation n'est envoyé à nos serveurs, aucune transcription n'est conservée nulle part. Vos messages n'existent que dans cet onglet et disparaissent à sa fermeture.",
             "<strong>Données techniques</strong> : adresse IP, type de navigateur, pages visitées. Collectées automatiquement par notre hébergeur (Cloudflare) pour la sécurité et la performance.",
           ],
         },
@@ -72,9 +72,12 @@ export const privacy: LegalPage = {
           kind: 'ul',
           items: [
             "<strong>Bókun</strong> (filiale TripAdvisor), moteur de réservation et traitement des paiements (conforme PCI-DSS). Bókun agit en tant que sous-traitant dans le cadre d'un Data Processing Agreement signé.",
-            "<strong>Anthropic, PBC</strong>, API Claude qui alimente notre assistant de chat Cavi. Anthropic n'entraîne pas ses modèles sur les données clients.",
+            "<strong>Stripe</strong>, traitement des paiements par carte (conforme PCI-DSS). Les informations de carte sont saisies dans un iframe hébergé par Stripe et n'atteignent jamais nos serveurs. Stripe agit en tant que sous-traitant dans le cadre de son Data Processing Agreement standard.",
             "<strong>Resend</strong>, envoi d'emails transactionnels (confirmations de réservation, réponses aux messages de contact).",
             "<strong>Cloudflare</strong>, hébergement du site, CDN et protection DDoS.",
+            "<strong>Google Analytics 4</strong>, analyse d'audience du site, activé uniquement après votre consentement explicite via la bannière cookies. Identifiant de mesure <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">G-02DN83KF2B</code>, adresses IP anonymisées. Voir notre <a href=\"/cookies\" class=\"text-[#248D6C] hover:underline\">Politique cookies</a> pour les détails.",
+            "<strong>Nominatim (OpenStreetMap)</strong>, autocomplétion d'adresses géographiques pour le champ de prise en charge des réservations. Les requêtes transitent par notre serveur ; nous ne conservons pas les réponses Nominatim au-delà de la requête en cours. Exploité par la Fondation OpenStreetMap (Royaume-Uni) sous licence Open Data Commons.",
+            "<strong>YouTube</strong>, intégration vidéo sur nos pages de tour. Les vidéos sont chargées depuis <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">youtube-nocookie.com</code> par défaut pour minimiser le tracking ; youtube.com complet est autorisé en repli pour la compatibilité.",
           ],
         },
         { kind: 'p', html: "Si vous réservez un de nos tours via une plateforme tierce (Viator, TripAdvisor Experiences, GetYourGuide, Airbnb Experiences), cette plateforme est le responsable du traitement pour vos données de réservation. Leurs propres politiques de confidentialité s'appliquent à ces transactions, nous recevons uniquement les informations nécessaires à l'exécution du tour." },
@@ -89,7 +92,6 @@ export const privacy: LegalPage = {
           items: [
             "Dossiers de réservation : 7 ans (obligation fiscale US).",
             "Messages du formulaire de contact : jusqu'à 2 ans.",
-            "Transcriptions de chat : jusqu'à 90 jours.",
             "Logs serveur : jusqu'à 30 jours.",
           ],
         },
@@ -111,6 +113,7 @@ export const privacy: LegalPage = {
           ],
         },
         { kind: 'p', html: `Pour exercer l'un de ces droits, écrivez à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>. Nous répondons sous 30 jours. Les résidents de Californie peuvent demander un opt-out « Do Not Sell or Share » ; à noter que nous ne vendons ni ne partageons de données personnelles à des fins publicitaires.` },
+        { kind: 'p', html: "Si vous résidez en Virginia, Colorado, Connecticut, Utah, Texas, Florida, Oregon, Montana, Iowa, Tennessee, Indiana, Delaware, Nebraska, New Hampshire, New Jersey, Maryland ou Minnesota, votre État peut vous accorder des droits similaires à ceux ci-dessus (accès, rectification, suppression, portabilité, opt-out de la vente / partage / publicité ciblée). Nous traitons ces demandes dans le même délai de 30 jours et via la même adresse email. Nous ne pratiquons ni publicité ciblée, ni profilage à effets juridiques, ni vente de données personnelles." },
         { kind: 'p', html: "Nous respectons les signaux « Do Not Track » du navigateur : nous n'utilisons pas de cookies de suivi inter-sites, aucune action supplémentaire n'est donc nécessaire au-delà de notre collecte minimale de base." },
       ],
     },
@@ -118,14 +121,14 @@ export const privacy: LegalPage = {
       n: '7',
       title: 'Sécurité des données et notification des violations',
       blocks: [
-        { kind: 'p', html: "Toutes les données sont transmises en HTTPS et stockées sous forme chiffrée par nos sous-traitants. En cas de violation de sécurité affectant les données personnelles de résidents de Porto Rico, nous notifierons les personnes concernées et le Puerto Rico Department of Consumer Affairs (DACO) dans les dix (10) jours suivant la détection, conformément au Act 111-2005. Pour les résidents UE, nous notifierons également l'autorité de contrôle compétente dans les 72 heures, conformément à l'article 33 du RGPD." },
+        { kind: 'p', html: "Toutes les données sont transmises en HTTPS et stockées sous forme chiffrée par nos sous-traitants. En cas de violation de sécurité affectant les données personnelles de résidents de Porto Rico, nous notifierons les personnes concernées et le Puerto Rico Department of Consumer Affairs (DACO) dans les dix (10) jours suivant la détection, conformément au Act 111-2005. Pour les résidents de Californie, nous notifierons les personnes concernées dans les meilleurs délais et sans retard injustifié, conformément au California Civil Code §1798.82. Pour les résidents UE, nous notifierons également l'autorité de contrôle compétente dans les 72 heures, conformément à l'article 33 du RGPD." },
       ],
     },
     {
       n: '8',
       title: 'Transferts internationaux',
       blocks: [
-        { kind: 'p', html: "Certains de nos sous-traitants (Bókun, Anthropic, Resend, Cloudflare) sont basés aux États-Unis. Si vous résidez dans l'Espace économique européen, au Royaume-Uni ou en Suisse, vos données peuvent être transférées et traitées aux États-Unis dans le cadre des Clauses Contractuelles Types (CCT) approuvées par la Commission européenne." },
+        { kind: 'p', html: "Plusieurs de nos sous-traitants (<a href=\"https://www.bokun.io/terms\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Bókun</a>, <a href=\"https://stripe.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Stripe</a>, <a href=\"https://resend.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Resend</a>, <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Cloudflare</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Google Analytics 4</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">YouTube</a>) sont basés ou opérés depuis les États-Unis ; chaque nom renvoie à l'accord de traitement des données (DPA) du sous-traitant concerné. Si vous résidez dans l'Espace économique européen, au Royaume-Uni ou en Suisse, vos données peuvent être transférées et traitées aux États-Unis dans le cadre des Clauses Contractuelles Types (CCT) approuvées par la Commission européenne. De plus, Stripe, Google LLC (Google Analytics et YouTube), Resend et Cloudflare sont certifiés au titre du EU-U.S. Data Privacy Framework (DPF) et de son extension Royaume-Uni, ce qui fournit une base légale complémentaire aux CCT ; vous pouvez vérifier la certification en vigueur de toute entreprise sur <a href=\"https://www.dataprivacyframework.gov\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">dataprivacyframework.gov</a>. Bókun s'appuie sur les CCT uniquement. Nominatim est opéré depuis le Royaume-Uni par la Fondation OpenStreetMap sous licence Open Data Commons ; aucun mécanisme de transfert n'est requis pour ce service." },
       ],
     },
     {
@@ -203,7 +206,7 @@ export const terms: LegalPage = {
         {
           kind: 'ul',
           items: [
-            "<strong>El Yunque</strong> : sentiers glissants, courants de rivière, sauts de falaise de 5 à 20 pieds, rencontres avec la faune, météo variable.",
+            "<strong>El Yunque</strong> : sentiers glissants, courants de rivière, baignade optionnelle dans des vasques profondes, rencontres avec la faune, météo variable.",
             "<strong>Catamaran vers Vieques</strong> : navigation en eau libre, baignade, snorkel, exposition au soleil, mal de mer.",
             "<strong>Salsa Rooftop</strong> : effort physique, conditions de la piste de danse.",
           ],
@@ -246,6 +249,7 @@ export const terms: LegalPage = {
       title: 'Photos et vidéos',
       blocks: [
         { kind: 'p', html: "Nos guides peuvent prendre des photos et vidéos pendant les tours pour usage marketing et réseaux sociaux. Si vous préférez ne pas y apparaître, dites-le à votre guide avant le début du tour, nous respecterons votre demande. Vous conservez tous les droits sur les photos et vidéos que vous prenez vous-même ; nous vous demandons de taguer <strong>@casaventuras</strong> si vous partagez publiquement." },
+        { kind: 'p', html: `<strong>Mineurs (moins de 18 ans)</strong> : les photos ou vidéos dans lesquelles le visage d'un mineur est identifiable ne seront pas publiées dans nos supports marketing ni sur les réseaux sociaux, sauf si le parent ou le tuteur légal donne son consentement opt-in par écrit, à l'avance, par email à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>. Les photos de groupe où les mineurs apparaissent de manière incidente ou non identifiable peuvent être utilisées sans consentement individuel. Le tuteur ayant effectué la réservation peut révoquer un consentement antérieur à tout moment par email, et nous retirerons le contenu concerné sous 30 jours.` },
       ],
     },
     {

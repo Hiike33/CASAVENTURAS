@@ -30,6 +30,12 @@ export async function GET(req: NextRequest): Promise<NextResponse<Ok | Err>> {
   try {
     const res = await bokunFetch(`/activity.json/${productId}/pickup-places`)
     if (!res.ok) {
+      // D-044: route-level log adds productId business context. Co-exists
+      // with [bokun/client] non-ok response (D-046) transport-level.
+      console.error('[bokun/pickup-places] fetch failed', {
+        productId,
+        status: res.status,
+      })
       return NextResponse.json(
         { ok: false, error: 'Bokun upstream error', status: res.status },
         { status: 502 },
@@ -40,8 +46,14 @@ export async function GET(req: NextRequest): Promise<NextResponse<Ok | Err>> {
     return NextResponse.json({ ok: true, pickupPlaces })
   } catch (err) {
     if (err instanceof BokunConfigError) {
+      // Config errors = deployment bugs, not runtime (aligned D-046).
       return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
     }
+    // D-044: route-level handler log adds productId.
+    console.error('[bokun/pickup-places] handler failed', {
+      productId,
+      err: err instanceof Error ? { name: err.name, message: err.message } : { name: 'Unknown', message: String(err) },
+    })
     const msg = err instanceof Error ? err.message : 'unknown'
     return NextResponse.json(
       { ok: false, error: `Failed to reach Bokun API: ${msg}` },

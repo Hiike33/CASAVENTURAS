@@ -100,7 +100,6 @@ const EN_INTENTS: Intent[] = [
   { id: 'cat-inclusions', match: m => hasAny(m, ['catamaran', 'boat', 'cata']) && hasAny(m, ['include', 'inclu', 'what is in', "what's in", 'what comes']), faqId: 'cat-inclusions' },
   { id: 'ey-duration', match: m => hasAny(m, ['how long', 'duration', 'hours', 'what time ', 'how many hours']) && hasAny(m, ['yunque', 'rainforest', 'jungle', 'forest', 'hike']), faqId: 'ey-duration' },
   { id: 'ey-rain', match: m => hasAny(m, ['rains', 'raining', 'rain ', 'rain?', 'rain.', 'rain,', 'storm', 'pour', 'bad weather', 'flood', 'wet']) && hasAny(m, ['yunque', 'rainforest', 'forest', 'jungle', 'hike']), faqId: 'ey-rain' },
-  { id: 'ey-cliff-age', match: m => hasAny(m, ['cliff', 'jump', 'ledge', 'height']), faqId: 'ey-cliff-age' },
   { id: 'ey-reservation-gov', match: m => hasAny(m, ['recreation.gov', 'reservation.gov', 'park reservation', 'permit', 'park pass', 'entry fee']), faqId: 'ey-reservation-gov' },
   { id: 'ey-fitness', match: m => hasAny(m, ['fitness', 'difficult', 'hard', 'easy', 'level', 'physical', 'workout', 'strenuous']) && hasAny(m, ['yunque', 'rainforest', 'jungle', 'forest', 'hike']), faqId: 'ey-fitness' },
   { id: 'ey-what-to-bring', match: m => hasAny(m, ['bring', 'pack', 'wear shoes', 'water shoes', 'dry bag', 'waterproof', 'sunscreen']) && hasAny(m, ['yunque', 'rainforest', 'jungle', 'forest', 'hike']), faqId: 'ey-what-to-bring' },
@@ -141,7 +140,7 @@ const ES_INTENTS: Intent[] = [
     id: 'greeting',
     match: m => hasAny(m, ['hola', 'buenos días', 'buenas tardes', 'buenas', 'hey', 'saludos']) && m.length < 25,
     reply: () => ({
-      text: 'Hola. Puedo ayudarte a elegir la experiencia correcta, compartir precios, horarios, lo que está incluido, o ponerte en contacto con el equipo. ¿Qué te gustaría saber?',
+      text: 'Hola. Puedo ayudarle a elegir la experiencia correcta, compartir precios, horarios, lo que está incluido, o ponerle en contacto con el equipo. ¿Qué le gustaría saber?',
       suggestions: ['¿Cuánto cuesta El Yunque?', '¿Qué está incluido?', '¿Es seguro para niños?'],
     }),
   },
@@ -154,7 +153,6 @@ const ES_INTENTS: Intent[] = [
   { id: 'cat-inclusions', match: m => hasAny(m, ['catamarán', 'catamaran', 'barco', 'bote']) && hasAny(m, ['incluye', 'incluido', 'qué lleva', 'que lleva', 'qué trae']), faqId: 'cat-inclusions' },
   { id: 'ey-duration', match: m => hasAny(m, ['cuánto dura', 'cuanto dura', 'duración', 'duracion', 'horas', 'cuánto tiempo', 'cuanto tiempo']) && hasAny(m, ['yunque', 'selva', 'bosque', 'caminata', 'hike']), faqId: 'ey-duration' },
   { id: 'ey-rain', match: m => hasAny(m, ['lluvia', 'llueve', 'llover', 'tormenta', 'mal tiempo', 'inundación', 'inundacion']) && hasAny(m, ['yunque', 'selva', 'bosque', 'caminata']), faqId: 'ey-rain' },
-  { id: 'ey-cliff-age', match: m => hasAny(m, ['salto', 'saltos', 'acantilado', 'altura', 'clavado', 'clavados']), faqId: 'ey-cliff-age' },
   { id: 'ey-reservation-gov', match: m => hasAny(m, ['recreation.gov', 'reserva del parque', 'permiso', 'pase del parque', 'entrada al parque']), faqId: 'ey-reservation-gov' },
   { id: 'ey-fitness', match: m => hasAny(m, ['físico', 'fisico', 'difícil', 'dificil', 'fácil', 'facil', 'nivel', 'condición', 'condicion', 'esforzado']) && hasAny(m, ['yunque', 'selva', 'bosque', 'caminata', 'hike']), faqId: 'ey-fitness' },
   { id: 'ey-what-to-bring', match: m => hasAny(m, ['llevar', 'traer', 'zapatos', 'botas', 'bolsa', 'impermeable', 'protector']) && hasAny(m, ['yunque', 'selva', 'bosque', 'caminata']), faqId: 'ey-what-to-bring' },
@@ -196,7 +194,7 @@ const FR_INTENTS: Intent[] = [
     id: 'greeting',
     match: m => hasAny(m, ['bonjour', 'salut', 'hola', 'hello', 'hey', 'coucou']) && m.length < 25,
     reply: () => ({
-      text: "Hola ! Je peux t'aider à choisir l'expérience, te donner les prix, les horaires, ce qui est inclus, ou te mettre en contact avec l'équipe. Qu'est-ce que tu veux savoir ?",
+      text: "Hola ! Je peux vous aider à choisir l'expérience, vous donner les prix, les horaires, ce qui est inclus, ou vous mettre en contact avec l'équipe. Que voulez-vous savoir ?",
       suggestions: ['Combien coûte El Yunque ?', "Qu'est-ce qui est inclus ?", 'Est-ce sûr pour les enfants ?'],
     }),
   },
@@ -209,7 +207,6 @@ const FR_INTENTS: Intent[] = [
   { id: 'cat-inclusions', match: m => hasAny(m, ['catamaran', 'bateau']) && hasAny(m, ['inclus', 'comprend', 'contient']), faqId: 'cat-inclusions' },
   { id: 'ey-duration', match: m => hasAny(m, ['combien de temps', 'durée', 'duree', 'heures']) && hasAny(m, ['yunque', 'forêt', 'foret', 'jungle', 'rando']), faqId: 'ey-duration' },
   { id: 'ey-rain', match: m => hasAny(m, ['pluie', 'pleuvoir', 'pleut', 'orage', 'tempête', 'tempete', 'inondation']) && hasAny(m, ['yunque', 'forêt', 'foret', 'jungle', 'rando']), faqId: 'ey-rain' },
-  { id: 'ey-cliff-age', match: m => hasAny(m, ['saut', 'sauts', 'falaise', 'hauteur', 'plongeon']), faqId: 'ey-cliff-age' },
   { id: 'ey-reservation-gov', match: m => hasAny(m, ['recreation.gov', 'réservation du parc', 'reservation du parc', 'permis', 'pass du parc']), faqId: 'ey-reservation-gov' },
   { id: 'ey-fitness', match: m => hasAny(m, ['physique', 'difficile', 'facile', 'niveau', 'condition', 'sportif']) && hasAny(m, ['yunque', 'forêt', 'foret', 'jungle', 'rando']), faqId: 'ey-fitness' },
   { id: 'ey-what-to-bring', match: m => hasAny(m, ['apporter', 'emporter', 'chaussures', 'sac sec', 'imperméable', 'impermeable', 'crème solaire', 'creme solaire']) && hasAny(m, ['yunque', 'forêt', 'foret', 'jungle', 'rando']), faqId: 'ey-what-to-bring' },
@@ -262,7 +259,6 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
         'Is El Yunque safe for kids?',
         'How difficult is the El Yunque hike?',
         'What if it rains on El Yunque?',
-        'What is the minimum age for cliff jumps?',
         'Do I need a recreation.gov permit?',
       ],
     },
@@ -329,21 +325,20 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'el-yunque',
       label: 'El Yunque',
-      prompt: '¿Qué quieres saber sobre El Yunque?',
+      prompt: '¿Qué quiere saber sobre El Yunque?',
       questions: [
         '¿Cuánto dura El Yunque?',
         '¿Qué llevar a El Yunque?',
         '¿Es seguro para niños en El Yunque?',
         '¿Es difícil la caminata del Yunque?',
         '¿Y si llueve en El Yunque?',
-        '¿Edad mínima para los saltos?',
         '¿Necesito permiso recreation.gov?',
       ],
     },
     {
       id: 'catamaran',
       label: 'Catamarán',
-      prompt: '¿Qué quieres saber sobre el catamarán?',
+      prompt: '¿Qué quiere saber sobre el catamarán?',
       questions: [
         '¿Cuánto cuesta el catamarán?',
         '¿Qué incluye el catamarán?',
@@ -357,7 +352,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'salsa',
       label: 'Salsa en la azotea',
-      prompt: '¿Qué quieres saber sobre la salsa en la azotea?',
+      prompt: '¿Qué quiere saber sobre la salsa en la azotea?',
       questions: [
         '¿Necesito pareja para la salsa?',
         '¿A qué hora empieza la salsa?',
@@ -371,7 +366,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'price-book',
       label: 'Precios y reservas',
-      prompt: 'Precios y reservas — elige una:',
+      prompt: 'Precios y reservas — elija una:',
       questions: [
         '¿Cuánto cuesta cada tour?',
         '¿Cómo reservo en línea?',
@@ -383,7 +378,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'safety',
       label: 'Seguridad y familia',
-      prompt: 'Seguridad y familia — elige una:',
+      prompt: 'Seguridad y familia — elija una:',
       questions: [
         '¿Es seguro Puerto Rico?',
         '¿Es seguro para niños?',
@@ -403,21 +398,20 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'el-yunque',
       label: 'El Yunque',
-      prompt: 'Qu\'est-ce que tu veux savoir sur El Yunque ?',
+      prompt: 'Que voulez-vous savoir sur El Yunque ?',
       questions: [
         'Combien de temps dure El Yunque ?',
         'Qu\'apporter à El Yunque ?',
         'Est-ce sûr pour les enfants à El Yunque ?',
         'Est-ce difficile la randonnée à El Yunque ?',
         'Et s\'il pleut à El Yunque ?',
-        'Âge minimum pour les sauts ?',
         'Permis recreation.gov ?',
       ],
     },
     {
       id: 'catamaran',
       label: 'Catamaran',
-      prompt: 'Qu\'est-ce que tu veux savoir sur le catamaran ?',
+      prompt: 'Que voulez-vous savoir sur le catamaran ?',
       questions: [
         'Combien coûte le catamaran ?',
         'Qu\'est-ce qui est inclus dans le catamaran ?',
@@ -431,7 +425,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'salsa',
       label: 'Salsa Rooftop',
-      prompt: 'Qu\'est-ce que tu veux savoir sur la Salsa Rooftop ?',
+      prompt: 'Que voulez-vous savoir sur la Salsa Rooftop ?',
       questions: [
         'Besoin d\'un partenaire pour la salsa ?',
         'À quelle heure commence la salsa ?',
@@ -445,7 +439,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'price-book',
       label: 'Prix et réservation',
-      prompt: 'Prix et réservation — choisis une :',
+      prompt: 'Prix et réservation — choisissez une :',
       questions: [
         'Combien coûte chaque tour ?',
         'Comment réserver en ligne ?',
@@ -457,7 +451,7 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
     {
       id: 'safety',
       label: 'Sécurité et famille',
-      prompt: 'Sécurité et famille — choisis une :',
+      prompt: 'Sécurité et famille — choisissez une :',
       questions: [
         'Porto Rico est-il sûr ?',
         'Est-ce sûr pour les enfants ?',
@@ -481,7 +475,6 @@ export const CATEGORIES: Record<Locale, CaviCategory[]> = {
 const INTENT_TO_CATEGORY: Record<string, string> = {
   'ey-duration': 'el-yunque',
   'ey-rain': 'el-yunque',
-  'ey-cliff-age': 'el-yunque',
   'ey-reservation-gov': 'el-yunque',
   'ey-fitness': 'el-yunque',
   'ey-what-to-bring': 'el-yunque',
@@ -546,8 +539,8 @@ function makePriceOverview(locale: Locale): CaviReply {
   }[locale]
   const footer = {
     en: 'Free cancellation up to 24 hours before. Booking direct saves you up to 25% versus Viator.',
-    es: 'Cancelación gratis hasta 24 horas antes. Reservar directo te ahorra hasta un 25% frente a Viator.',
-    fr: "Annulation gratuite jusqu'à 24h avant. Réserver direct t'économise jusqu'à 25% par rapport à Viator.",
+    es: 'Cancelación gratis hasta 24 horas antes. Reservar directo le ahorra hasta un 25 % frente a Viator.',
+    fr: "Annulation gratuite jusqu'à 24h avant. Réserver direct vous économise jusqu'à 25 % par rapport à Viator.",
   }[locale]
   const suggestions = {
     en: ['What is included in El Yunque?', 'How long is the catamaran?'],
@@ -559,9 +552,9 @@ function makePriceOverview(locale: Locale): CaviReply {
 
 function makeFamilyOverview(locale: Locale): CaviReply {
   const text = {
-    en: 'Quick family fit by tour:\n\n• El Yunque: families welcome. Guided groups have included 5-year-olds and seniors. Cliff jumps (5 to 20 ft) are always optional.\n• Catamaran: kids of any walking age are welcome, infants under 2 not allowed for safety.\n• Salsa Rooftop: beginner-friendly at any age, Zoe rotates partners so kids and parents dance together.',
-    es: 'Resumen familiar por tour:\n\n• El Yunque: familias bienvenidas. Hemos guiado grupos con niños de 5 años y adultos mayores. Los saltos de acantilado (5 a 20 pies) son siempre opcionales.\n• Catamarán: los niños que ya caminan son bienvenidos, los bebés menores de 2 años no pueden subir por seguridad.\n• Salsa en la azotea: apta para principiantes de cualquier edad, Zoe rota las parejas para que niños y papás bailen juntos.',
-    fr: "Compatibilité familiale rapide par tour :\n\n• El Yunque : familles bienvenues. On a guidé des groupes avec des enfants de 5 ans et des seniors. Les sauts de falaise (5 à 20 pieds) sont toujours optionnels.\n• Catamaran : les enfants qui marchent sont les bienvenus, les nourrissons de moins de 2 ans ne sont pas autorisés pour raisons de sécurité.\n• Salsa Rooftop : accessible à tout âge débutant, Zoe fait tourner les partenaires pour que parents et enfants dansent ensemble.",
+    en: 'Quick family fit by tour:\n\n• El Yunque: families welcome. Guided groups have included 5-year-olds and seniors. Swimming the deep river pools and the rope swing are always optional.\n• Catamaran: kids of any walking age are welcome, infants under 2 not allowed for safety.\n• Salsa Rooftop: beginner-friendly at any age, Zoe rotates partners so kids and parents dance together.',
+    es: 'Resumen familiar por tour:\n\n• El Yunque: familias bienvenidas. Hemos guiado grupos con niños de 5 años y adultos mayores. Nadar en las pozas profundas y la cuerda son siempre opcionales.\n• Catamarán: los niños que ya caminan son bienvenidos, los bebés menores de 2 años no pueden subir por seguridad.\n• Salsa en la azotea: apta para principiantes de cualquier edad, Zoe rota las parejas para que niños y papás bailen juntos.',
+    fr: "Compatibilité familiale rapide par tour :\n\n• El Yunque : familles bienvenues. On a guidé des groupes avec des enfants de 5 ans et des seniors. La baignade dans les vasques profondes et la liane restent toujours optionnelles.\n• Catamaran : les enfants qui marchent sont les bienvenus, les nourrissons de moins de 2 ans ne sont pas autorisés pour raisons de sécurité.\n• Salsa Rooftop : accessible à tout âge débutant, Zoe fait tourner les partenaires pour que parents et enfants dansent ensemble.",
   }[locale]
   const ctas: CaviCta[] = [
     { type: 'email', label: locale === 'es' ? 'Escríbenos' : locale === 'fr' ? 'Écris-nous' : 'Email us' },
@@ -577,9 +570,9 @@ function makeFamilyOverview(locale: Locale): CaviReply {
 
 function makeDifficultyOverview(locale: Locale): CaviReply {
   const text = {
-    en: 'Difficulty by tour:\n\n• El Yunque: moderate. Muddy jungle paths, river walking, optional cliff jumps.\n• Catamaran: passive. You sail, swim, snorkel at your pace.\n• Salsa Rooftop: beginner-friendly. Zoe teaches from zero.',
-    es: 'Dificultad por tour:\n\n• El Yunque: moderada. Senderos embarrados, caminata por el río, saltos opcionales.\n• Catamarán: pasiva. Navegas, nadas y haces snorkel a tu ritmo.\n• Salsa en la azotea: apta para principiantes. Zoe enseña desde cero.',
-    fr: "Difficulté par tour :\n\n• El Yunque : modérée. Sentiers boueux, marche dans la rivière, sauts optionnels.\n• Catamaran : passive. Tu navigues, nages et fais du snorkel à ton rythme.\n• Salsa Rooftop : accessible aux débutants. Zoe t'enseigne à partir de zéro.",
+    en: 'Difficulty by tour:\n\n• El Yunque: moderate. Muddy jungle paths, river walking, optional swimming and rope swing.\n• Catamaran: passive. You sail, swim, snorkel at your pace.\n• Salsa Rooftop: beginner-friendly. Zoe teaches from zero.',
+    es: 'Dificultad por tour:\n\n• El Yunque: moderada. Senderos embarrados, caminata por el río, baño y cuerda opcionales.\n• Catamarán: pasiva. Usted navega, nada y hace snorkel a su ritmo.\n• Salsa en la azotea: apta para principiantes. Zoe enseña desde cero.',
+    fr: "Difficulté par tour :\n\n• El Yunque : modérée. Sentiers boueux, marche dans la rivière, baignade et liane optionnelles.\n• Catamaran : passive. Vous naviguez, nagez et faites du snorkel à votre rythme.\n• Salsa Rooftop : accessible aux débutants. Zoe vous enseigne à partir de zéro.",
   }[locale]
   return { text }
 }
@@ -606,8 +599,8 @@ function makeDurationOverview(locale: Locale): CaviReply {
 function makeCombineReply(locale: Locale): CaviReply {
   const text = {
     en: 'El Yunque (morning to early afternoon) pairs well with Salsa Rooftop at 5 PM the same day. Catamaran is a full-day trip, so we recommend a standalone day for it. Want to book multiple? Email us and we will sequence them cleanly.',
-    es: 'El Yunque (de la mañana a primera hora de la tarde) combina bien con la salsa en la azotea a las 5 PM el mismo día. El catamarán es de día completo, así que recomendamos un día dedicado. ¿Quieres reservar varios? Escríbenos y te los ordenamos.',
-    fr: "El Yunque (matin jusqu'en début d'après-midi) se combine bien avec la Salsa Rooftop à 17h le même jour. Le catamaran prend la journée complète, on te recommande une journée dédiée. Tu veux réserver plusieurs tours ? Écris-nous, on te les enchaîne proprement.",
+    es: 'El Yunque (de la mañana a primera hora de la tarde) combina bien con la salsa en la azotea a las 5 PM el mismo día. El catamarán es de día completo, así que recomendamos un día dedicado. ¿Quiere reservar varios? Escríbanos y se los ordenamos.',
+    fr: "El Yunque (matin jusqu'en début d'après-midi) se combine bien avec la Salsa Rooftop à 17h le même jour. Le catamaran prend la journée complète, nous vous recommandons une journée dédiée. Vous voulez réserver plusieurs tours ? Écrivez-nous, nous les enchaînons proprement.",
   }[locale]
   return {
     text,

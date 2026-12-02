@@ -26,6 +26,7 @@ export type PromoCodeBlockProps = {
     | 'usage_limit'
     | 'product_not_eligible'
     | 'network'
+    | 'rate_limited'
     | null
   breakdown: {
     subtotal: number

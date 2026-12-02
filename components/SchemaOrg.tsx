@@ -11,6 +11,18 @@ const SCHEMA_LANG: Record<Locale, string> = {
   fr: 'fr-FR',
 }
 
+// '6–7h' / '2–3h' → ISO 8601 'PT7H' (upper bound — honest "allow up to",
+// never under-promises the experience length). Returns undefined when no
+// numeric hour is present (e.g. 'Full day' / 'Journée complète'), so the
+// `duration` field is omitted rather than emitting a bogus value.
+// GEO lever: lets generative engines weigh "shorter / fits-in-a-day" — a
+// criterion ChatGPT admitted under-weighting when comparing tour listings.
+function toISO8601Duration(duration: string): string | undefined {
+  const hours = duration.match(/\d+/g)
+  if (!hours) return undefined
+  return `PT${Math.max(...hours.map(Number))}H`
+}
+
 type Props = {
   /** Current page locale — drives inLanguage on all JSON-LD nodes. */
   locale?: Locale
@@ -34,10 +46,47 @@ const ORG_ID = `${siteConfig.url}/#organization`
 const WEBSITE_ID = `${siteConfig.url}/#website`
 
 function buildOrganization() {
+  // PostalAddress is built from the registered LLC filing when present
+  // (lib/cms/data/site-config.*.ts → registeredAddress). The literal
+  // fallback covers cases where the config omits the field (legacy data
+  // shape) — keeps the JSON-LD valid without breaking back-compat.
+  const address = siteConfig.registeredAddress
+    ? {
+        '@type': 'PostalAddress' as const,
+        streetAddress: siteConfig.registeredAddress.streetAddress,
+        postalCode: siteConfig.registeredAddress.postalCode,
+        addressLocality: siteConfig.registeredAddress.addressLocality,
+        addressRegion: siteConfig.registeredAddress.addressRegion,
+        addressCountry: siteConfig.registeredAddress.addressCountry,
+      }
+    : {
+        '@type': 'PostalAddress' as const,
+        addressLocality: 'San Juan',
+        addressRegion: 'PR',
+        addressCountry: 'US',
+      }
+
+  // sameAs gathers every operator-controlled profile that resolves to the
+  // SAME real-world entity (TravelAgency). LLMs use this graph to merge
+  // signals across platforms instead of treating each listing as a
+  // distinct business. Spread-and-filter keeps the array tight when
+  // optional profiles aren't configured yet.
+  const sameAs = [
+    siteConfig.tripAdvisor.url,
+    siteConfig.social.youtube,
+    siteConfig.social.viator,
+    siteConfig.social.getYourGuide,
+    siteConfig.social.opencorporates,
+    siteConfig.social.instagram,
+    siteConfig.social.facebook,
+    siteConfig.social.wikidata,
+  ].filter((u): u is string => Boolean(u))
+
   return {
     '@type': 'TravelAgency',
     '@id': ORG_ID,
     name: siteConfig.name,
+    ...(siteConfig.legalName && { legalName: siteConfig.legalName }),
     url: siteConfig.url,
     email: siteConfig.email,
     telephone: siteConfig.phone,
@@ -47,12 +96,19 @@ function buildOrganization() {
     },
     image: `${siteConfig.url}${siteConfig.ogImage}`,
     description: siteConfig.tagline,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'San Juan',
-      addressRegion: 'PR',
-      addressCountry: 'US',
-    },
+    address,
+    // Founder Person nodes — verifiable from the public LLC filing
+    // (OpenCorporates). Strong E-E-A-T signal: LLMs prefer brands with
+    // named, attributable humans behind them.
+    ...(siteConfig.founders &&
+      siteConfig.founders.length > 0 && {
+        founder: siteConfig.founders.map(f => ({
+          '@type': 'Person' as const,
+          name: f.name,
+          jobTitle: f.jobTitle,
+          worksFor: { '@id': ORG_ID },
+        })),
+      }),
     // Geo coordinates of the Casa Venturas operating base in Santurce —
     // helps Google Maps + "near me" local search match queries like
     // "tour operator in San Juan Puerto Rico" to a precise pin.
@@ -84,11 +140,29 @@ function buildOrganization() {
       bestRating: 5,
       worstRating: 1,
     },
-    sameAs: [siteConfig.tripAdvisor.url, siteConfig.social.youtube],
+    sameAs,
   }
 }
 
 function buildTouristTrip(tour: Tour, locale: Locale) {
+  const iso = toISO8601Duration(tour.duration)
+  // GEO levers from already-localized data, zero new fields / zero hardcoding:
+  //  • Difficulty  → criterion #4 ("clear difficulty warning")
+  //  • Highlights  → criterion #3 ("classic experience": waterslide, rope
+  //    swing, hike) AND #2 ("transport from San Juan", which lives in the
+  //    highlights array). Surfacing them as structured PropertyValue lets an
+  //    LLM extract them instead of guessing from prose — the exact failure
+  //    mode that under-rated this listing on first pass.
+  const additionalProperty = [
+    ...(tour.level ? [{ '@type': 'PropertyValue', name: 'Difficulty', value: tour.level }] : []),
+    ...(tour.pickup ? [{ '@type': 'PropertyValue', name: 'Pickup', value: tour.pickup }] : []),
+    ...tour.highlights.map(h => ({ '@type': 'PropertyValue', name: 'Highlight', value: h })),
+  ]
+  // sameAs ties this tour to its OTA listings (TripAdvisor + Viator). The
+  // listing titles differ from the brand ("Heart of El Yunque" vs "Casa
+  // Venturas"); cross-linking lets generative engines consolidate every
+  // review/signal onto ONE entity instead of diluting it across names.
+  const sameAs = [tour.tripAdvisorProductUrl, tour.viatorUrl].filter(Boolean) as string[]
   return {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -98,6 +172,9 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     touristType: tour.category,
     inLanguage: SCHEMA_LANG[locale],
     url: `${siteConfig.url}/tours/${tour.slug}`,
+    ...(iso && { duration: iso }),
+    ...(sameAs.length > 0 && { sameAs }),
+    additionalProperty,
     image: tour.photos.map(p => siteConfig.url.replace(/\/$/, '') + p),
     offers: {
       '@type': 'Offer',
@@ -130,6 +207,13 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     ...(tour.groupSize.match(/\d+/) && {
       maximumAttendeeCapacity: Number(tour.groupSize.match(/\d+/)![0]),
     }),
+    // Reviews are intentionally NOT emitted here. TouristTrip is not in
+    // Google's list of types accepted as parent of review/aggregateRating
+    // (Product / LocalBusiness / Organization / Recipe / etc. only), and
+    // selecting a subset of TripAdvisor reviews would risk a self-serving
+    // review flag. The brand-level AggregateRating lives on the Organization
+    // node (TravelAgency) and the verbatim review TEXT remains crawlable
+    // via the ReviewsStrip component in the page HTML.
   }
 }
 

@@ -76,8 +76,14 @@ export type BokunTourSnapshot = {
    * confirmed before we trust any single rate as the canonical price.
    */
   ratePrices?: BokunRatePrice[]
-  /** ISO 8601 UTC — when the snapshot was fetched. Lets us warn on staleness. */
-  fetchedAt: string
+  /**
+   * ISO 8601 UTC — deprecated, kept optional for backward-compat with
+   * existing fixtures only. The fetch-bokun-snapshot script no longer
+   * writes this field because per-run timestamps broke the diff-based
+   * auto-commit gate (D-030, audit 2026-05-25). If staleness tracking
+   * is reintroduced, write it OUTSIDE the committed JSON.
+   */
+  fetchedAt?: string
 }
 
 /** On-disk snapshot file: map slug → snapshot. */
@@ -260,12 +266,30 @@ export function enrichToursWithSnapshot(
 
 /**
  * Compute the total charge for a booking given the tour and guest count.
- * Per-person tours multiply; flat-fee tours (private charter catamaran)
- * return the flat price regardless of guests. Guards against NaN / <1
- * input by clamping to 1.
+ *
+ * Per-person tours multiply price × guests; flat-fee tours (private
+ * charter catamaran) return the flat price regardless of guests.
+ *
+ * Bounds (D-036):
+ *   - Lower: NaN / ≤0 / non-finite → clamped to 1
+ *   - Upper: clamped to tour.maxOccupancy (fallback 13, matches the
+ *     ?? 13 default used by BookingSidebar:161 and HomeBookingForm:203).
+ *     Defense against paste/JS bypass on the guests <input> — the HTML
+ *     `max` attribute only blocks the +/- arrows, not pasted values.
+ *     Clamping inside this SSOT protects both callers (BookingSidebar +
+ *     HomeBookingForm) without requiring per-caller changes.
+ *   - Defensive against bad CMS data: NaN/Infinity/negative/0
+ *     maxOccupancy → fallback 13.
  */
 export function getBookingTotal(tour: Tour, guests: number): number {
-  const g = Number.isFinite(guests) && guests > 0 ? Math.floor(guests) : 1
+  const cap =
+    typeof tour.maxOccupancy === 'number' &&
+    Number.isFinite(tour.maxOccupancy) &&
+    tour.maxOccupancy > 0
+      ? tour.maxOccupancy
+      : 13
+  const lower = Number.isFinite(guests) && guests > 0 ? Math.floor(guests) : 1
+  const g = Math.min(cap, lower)
   if (tour.pricedPerPerson === false) return tour.price
   return tour.price * g
 }

@@ -34,6 +34,81 @@ export function computeTotalGuests(qty: Record<number, number>): number {
   return n
 }
 
+/**
+ * Resolution of a per-category unit price (D-038).
+ *
+ * `isFallback` lets the React caller emit an observability log when the
+ * map didn't yield a rate — signal of either snapshot/runtime drift (the
+ * usual case, transient) or a Bokun-side category added without matching
+ * pricePerCategoryUnit (silent overbilling risk, rare but real).
+ *
+ * Callers should NOT change UX behaviour based on this flag — the contract
+ * of `lib/bokun/checkout-prices.ts::resolveCheckoutPriceMap` (l.43-44)
+ * documents the fallback as intentional ("caller should fall back to
+ * tour.price"). Use the flag for telemetry only; if user protection
+ * against silent overbilling becomes a requirement, redesign UX in a
+ * separate ticket (block submit + show '—').
+ */
+export type RateResolution = { rate: number; isFallback: boolean }
+
+/**
+ * Look up a unit price for `categoryId` in `priceByCategory`, falling
+ * back to `tourPrice` when absent. Centralizes the `?? tourPrice` pattern
+ * that was duplicated across rateFor (use-checkout-total.ts) and
+ * computeTotal (this file).
+ *
+ * Uses `=== undefined` instead of `??` so that a legitimate $0 entry
+ * (e.g. Bokun infant rate) is NOT treated as missing — that would have
+ * silently re-routed to tour.price (adult), the exact bug S4 fixes.
+ */
+export function resolveRate(
+  priceByCategory: ReadonlyMap<number, number>,
+  categoryId: number,
+  tourPrice: number,
+): RateResolution {
+  const found = priceByCategory.get(categoryId)
+  if (found !== undefined) return { rate: found, isFallback: false }
+  return { rate: tourPrice, isFallback: true }
+}
+
+/**
+ * Per-category upper bound for the QtyStepper, computed so the SUM of
+ * all categories never exceeds `tour.maxOccupancy` (D-034).
+ *
+ * Why per-category and not just per-stepper: tours like El Yunque expose
+ * two categories (Adult + Child) but share a single boat capacity (13
+ * humans). A naïve `max = maxOccupancy` on each stepper would let the
+ * user pick 13 Adults + 13 Children = 26 — same class of bug as the
+ * catamaran 2026-05-21 overcharge.
+ *
+ * Formula: maxOccupancy - (totalGuests - currentValue)
+ *   = "what THIS category can still add without breaking the shared cap"
+ *
+ * The currentValue is subtracted so the category sees its own slot as
+ * "free": at totalGuests=cap and currentValue=N, the math gives N — the
+ * stepper shows max=current → `+` disabled, `-` still works.
+ *
+ * Defaults & clamps:
+ *   - maxOccupancy undefined/NaN/Infinity → fallback 13 (matches the
+ *     ?? 13 used by BookingSidebar:161 and HomeBookingForm:203).
+ *   - Negative result (pathological: totalGuests > cap via DevTools)
+ *     → clamped to 0 so `+` stays disabled and only `-` works.
+ */
+export function computeCategoryMax(
+  maxOccupancy: number | undefined,
+  totalGuests: number,
+  currentValue: number,
+): number {
+  const cap =
+    maxOccupancy !== undefined &&
+    Number.isFinite(maxOccupancy) &&
+    maxOccupancy >= 0
+      ? maxOccupancy
+      : 13
+  const remaining = cap - (totalGuests - currentValue)
+  return Math.max(0, remaining)
+}
+
 export function computeTotal(
   ctx: CheckoutContext | null,
   qty: Record<number, number>,
@@ -52,10 +127,13 @@ export function computeTotal(
 
   // Per-person : sum over pricing categories with priceByCategory
   // taking precedence (live or snapshot) and tour.price as ultimate
-  // fallback for any category id not yet in the map.
+  // fallback for any category id not yet in the map. SSOT for the
+  // fallback decision is `resolveRate` (D-038) — no observability log
+  // here because this is a pure function; logging happens at the
+  // React caller (rateFor in use-checkout-total.ts).
   return ctx.pricingCategories.reduce((sum, c) => {
     const units = qty[c.id] ?? 0
-    const rate = priceByCategory.get(c.id) ?? tour.price
+    const { rate } = resolveRate(priceByCategory, c.id, tour.price)
     return sum + units * rate
   }, 0)
 }

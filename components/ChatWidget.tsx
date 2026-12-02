@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   matchIntent,
   buildMailto,
@@ -20,24 +20,6 @@ type Message = {
   /** User's original message captured when CTAs are rendered, so the buttons
    * can pre-fill mailto and wa.me URLs with exactly what they asked. */
   originalQuestion?: string
-}
-
-const INITIAL_BY_LOCALE: Record<Locale, Message> = {
-  en: { role: 'bot', text: "Hola! I'm Cavi. Pick a topic below — I'll give you the exact answer." },
-  es: { role: 'bot', text: 'Hola. Soy Cavi. Elige un tema abajo — te respondo al instante.' },
-  fr: { role: 'bot', text: "Hola ! Je suis Cavi. Choisis un sujet ci-dessous — je te réponds tout de suite." },
-}
-
-const HEADER_BY_LOCALE: Record<Locale, {
-  badge: string
-  instant: string
-  pickTopic: string
-  backToMenu: string
-  typing: string
-}> = {
-  en: { badge: 'Cavi, Casa Venturas Guide', instant: 'Instant · 24/7', pickTopic: 'Pick a topic:', backToMenu: '← Back to topics', typing: 'Cavi is typing' },
-  es: { badge: 'Cavi, guía de Casa Venturas', instant: 'Al instante · 24/7', pickTopic: 'Elige un tema:', backToMenu: '← Volver a los temas', typing: 'Cavi está escribiendo' },
-  fr: { badge: 'Cavi, guide de Casa Venturas', instant: 'Instantané · 24/7', pickTopic: 'Choisis un sujet :', backToMenu: '← Retour aux sujets', typing: 'Cavi écrit' },
 }
 
 // Small artificial delay so replies don't flash in the same tick as the user's
@@ -70,17 +52,21 @@ function CtaButtons({ ctas, question, locale }: { ctas: CaviCta[]; question: str
 export default function ChatWidget() {
   const rawLocale = useLocale()
   const locale: Locale = (['en', 'es', 'fr'] as const).includes(rawLocale as Locale) ? (rawLocale as Locale) : 'en'
-  const ui = HEADER_BY_LOCALE[locale]
+  const t = useTranslations('ChatWidget')
 
-  const [messages, setMessages] = useState<Message[]>([INITIAL_BY_LOCALE[locale]])
+  const [messages, setMessages] = useState<Message[]>([{ role: 'bot', text: t('initial') }])
   const [loading, setLoading] = useState(false)
   const [viewState, setViewState] = useState<ViewState>('menu')
   const [currentCategory, setCurrentCategory] = useState<CaviCategory | null>(null)
   const [followups, setFollowups] = useState<string[]>([])
-  const endRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    // Scroll the chat's own message container — NOT scrollIntoView, which also
+    // scrolls the window and yanks the whole page down to this embedded widget
+    // on every mount (the widget sits in the bottom #booking section).
+    const c = scrollRef.current
+    if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' })
   }, [messages, loading, viewState])
 
   const askQuestion = (text: string) => {
@@ -158,15 +144,15 @@ export default function ChatWidget() {
       <div className="flex items-center gap-2.5 px-7 py-5 border-b border-[#E5E5E5] bg-[#FAFAFA]">
         <span className="w-[7px] h-[7px] rounded-full bg-[#248D6C] animate-pulse" aria-hidden />
         <span className="text-[10px] font-medium tracking-[0.15em] uppercase text-[#248D6C]">
-          {ui.badge}
+          {t('badge')}
         </span>
         <span className="ml-auto text-[8.5px] tracking-[0.08em] text-[#888] bg-white border border-[#E5E5E5] px-2.5 py-0.5 uppercase">
-          {ui.instant}
+          {t('instant')}
         </span>
       </div>
 
       {/* Messages + navigation */}
-      <div className="flex-1 flex flex-col gap-3 px-7 py-5 overflow-y-auto" style={{ maxHeight: '500px' }}>
+      <div ref={scrollRef} className="flex-1 flex flex-col gap-3 px-7 py-5 overflow-y-auto" style={{ maxHeight: '500px' }}>
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'self-end' : 'self-start'}>
             <div
@@ -187,7 +173,7 @@ export default function ChatWidget() {
         {loading && (
           <div className="self-start">
             <div className="bg-[#FAFAFA] border border-[#E5E5E5] text-[#888] text-[12px] px-4 py-3">
-              {ui.typing}<span className="animate-pulse">…</span>
+              {t('typing')}<span className="animate-pulse">…</span>
             </div>
           </div>
         )}
@@ -198,7 +184,7 @@ export default function ChatWidget() {
             stay flex-col because they're full sentences. */}
         {!loading && viewState === 'menu' && (
           <div className="self-start w-full mt-1">
-            <p className="text-[9px] font-medium tracking-[0.14em] uppercase text-[#888] mb-2">{ui.pickTopic}</p>
+            <p className="text-[9px] font-medium tracking-[0.14em] uppercase text-[#888] mb-2">{t('pickTopic')}</p>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES[locale].map(cat => (
                 <button
@@ -229,8 +215,6 @@ export default function ChatWidget() {
             ))}
           </div>
         )}
-
-        <div ref={endRef} aria-hidden />
       </div>
 
       {/* Persistent "back to topics" bar (replaces the free-text input). Shown
@@ -243,7 +227,7 @@ export default function ChatWidget() {
             disabled={loading}
             className="flex-1 bg-white text-[#248D6C] text-[10px] font-semibold tracking-[0.12em] uppercase px-6 py-4 hover:bg-[#E6F3EE] transition-colors disabled:opacity-50"
           >
-            {ui.backToMenu}
+            {t('backToMenu')}
           </button>
         </div>
       )}

@@ -140,6 +140,24 @@ export function buildSubmitBody(args: {
   promoState: PromoState
   promoBreakdown: PromoBreakdown | null
   needsTitleField: boolean
+  /**
+   * ISO 3166-1 alpha-2 country (lowercase) for phone normalisation.
+   * Derived from the next-intl locale at the call site (`/fr/` → 'fr',
+   * `/es/` → 'es', else 'us'). See D-031.
+   */
+  phoneCountry?: import('@/lib/bokun/checkout-payload').PhoneCountry
+  /**
+   * Total the UI displayed to the user (post-promo if applicable). Forwarded
+   * as `clientPreview` so the server route can log preview/Bokun drift
+   * durably (D-039). Optional for back-compat.
+   */
+  preview?: number
+  /**
+   * GDPR Art 7 explicit consent state from CheckoutPanel privacy checkbox.
+   * The route validate() enforces literal true ; missing/false here yields
+   * a 400 response. Audit /audit-privacy-policy 2026-05-29 Fix #5.
+   */
+  privacyConsent: boolean
 }): CheckoutSubmitRequest {
   const {
     form,
@@ -152,6 +170,9 @@ export function buildSubmitBody(args: {
     promoState,
     promoBreakdown,
     needsTitleField,
+    phoneCountry,
+    preview,
+    privacyConsent,
   } = args
 
   // Expand qty map → flat passenger list. Each pricing category
@@ -191,6 +212,7 @@ export function buildSubmitBody(args: {
       email: form.email,
       phone: form.phone || undefined,
     },
+    ...(phoneCountry ? { phoneCountry } : {}),
     answers: form.answers,
     specialRequests: form.requests || undefined,
     paymentToken: { token: tokenId },
@@ -198,6 +220,10 @@ export function buildSubmitBody(args: {
     ...(promoState === 'valid' && promoBreakdown
       ? { promoCode: promoBreakdown.code }
       : {}),
+    ...(preview !== undefined
+      ? { clientPreview: { total: preview, currency: 'USD' } }
+      : {}),
+    privacyConsent,
   }
 }
 

@@ -17,8 +17,11 @@ import {
 import {
   validatePromoRequestBody,
   rateLimitHit,
+  PROMO_RATE_LIMIT_MAX,
   type PromoRequestBody,
 } from '@/lib/bokun/promo-request'
+import { clientIp } from '@/lib/security/rate-limit'
+import { assertSameOrigin } from '@/lib/security/same-origin'
 
 // POST /api/bokun/promo/validate
 //
@@ -63,13 +66,11 @@ export type PromoValidateResponse =
     }
   | { ok: false; error: string; status?: number }
 
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get('x-forwarded-for')
-  if (fwd) return fwd.split(',')[0]!.trim()
-  return req.headers.get('x-real-ip') ?? 'unknown'
-}
-
 export async function POST(req: NextRequest): Promise<NextResponse<PromoValidateResponse>> {
+  // CSRF defense (D-037) — reject cross-origin POSTs before mode check.
+  const csrfDeny = assertSameOrigin(req)
+  if (csrfDeny) return csrfDeny as NextResponse<PromoValidateResponse>
+
   const mode = resolveServerCheckoutMode()
   if (mode === 'disabled') {
     return NextResponse.json(
@@ -79,7 +80,10 @@ export async function POST(req: NextRequest): Promise<NextResponse<PromoValidate
   }
 
   const ip = clientIp(req)
-  if (rateLimitHit(ip)) {
+  // Promo is a live-validation read: dedicated bucket + higher ceiling so
+  // normal typing/retrying doesn't trip the 5/min limit meant for the
+  // submit/contact mutations (which keep the default bucket).
+  if (rateLimitHit(ip, Date.now(), { max: PROMO_RATE_LIMIT_MAX, bucket: 'promo' })) {
     return NextResponse.json(
       { ok: false, error: 'Too many requests, slow down and retry in a minute' },
       { status: 429 },

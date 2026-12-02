@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Nav from '@/components/Nav'
@@ -82,6 +83,19 @@ export default async function ArticlePage({ params }: Props) {
             {article.excerpt}
           </p>
         </section>
+
+        {article.heroImage && (
+          <section className="relative w-full aspect-[16/9] md:aspect-[21/9] max-h-[640px] overflow-hidden bg-[#FAFAFA] border-b border-[#E5E5E5]">
+            <Image
+              src={article.heroImage}
+              alt={article.title}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+            />
+          </section>
+        )}
 
         <article className="px-6 md:px-12 lg:px-16 xl:px-24 py-14 md:py-20 max-w-[780px]">
           <ArticleRenderer body={article.body} />

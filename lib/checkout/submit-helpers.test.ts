@@ -153,6 +153,7 @@ test('buildSubmitBody: basic shape — productId, startTimeId, rateId, date, cur
     promoState: 'idle',
     promoBreakdown: null,
     needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.productId, 448405)
   assert.equal(body.startTimeId, 1850341)
@@ -174,6 +175,7 @@ test('buildSubmitBody: passengers expand from qty (1 entry per pax with pricingC
     promoState: 'idle',
     promoBreakdown: null,
     needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.passengers.length, 3)
   for (const p of body.passengers) {
@@ -190,6 +192,7 @@ test('buildSubmitBody: no pickup → pickupPlaceId/roomNumber/customPickupAddres
     ctx: ctxWith(),
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.pickupPlaceId, undefined)
   assert.equal(body.roomNumber, undefined)
@@ -209,6 +212,7 @@ test('buildSubmitBody: listed hotel pickup → pickupPlaceId set + roomNumber fo
     ctx: ctxWith(),
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.pickupPlaceId, 12345)
   assert.equal(body.roomNumber, '407')
@@ -229,6 +233,7 @@ test('buildSubmitBody: custom pickup → customPickupAddress + lat/lon set, pick
     ctx: ctxWith(),
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.pickupPlaceId, undefined, 'pickupId from listed must NOT leak when customPickup=true')
   assert.equal(body.roomNumber, undefined, 'roomNumber must NOT leak when customPickup=true')
@@ -249,6 +254,7 @@ test('buildSubmitBody: promoState="valid" + breakdown → promoCode in body', ()
       subtotal: 100, discount: 10, total: 90, currency: 'USD', code: 'SUMMER10',
     },
     needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.promoCode, 'SUMMER10')
 })
@@ -263,6 +269,7 @@ test('buildSubmitBody: promoState="invalid" → promoCode absent (anti-regressio
     promoState: 'invalid',
     promoBreakdown: null,
     needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.promoCode, undefined)
 })
@@ -275,6 +282,7 @@ test('buildSubmitBody: needsTitleField=true → mainContactDetails.title="MX"', 
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null,
     needsTitleField: true,
+    privacyConsent: true,
   })
   assert.equal(body.mainContactDetails.title, 'MX')
 })
@@ -287,6 +295,7 @@ test('buildSubmitBody: needsTitleField=false → mainContactDetails.title undefi
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null,
     needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.mainContactDetails.title, undefined)
 })
@@ -298,6 +307,7 @@ test('buildSubmitBody: empty phone → phone undefined (omitted from body)', () 
     ctx: ctxWith(),
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.mainContactDetails.phone, undefined)
 })
@@ -309,9 +319,64 @@ test('buildSubmitBody: requests + answers passed through', () => {
     ctx: ctxWith(),
     startTimeId: 1, rateId: 1, date: '2026-05-01',
     tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
   })
   assert.equal(body.specialRequests, 'Wedding!')
   assert.deepEqual(body.answers, { 999: 'Vegan' })
+})
+
+// ─── D-039 · clientPreview (server-side mismatch detection) ────────────────
+//
+// The server route compares this against confirmed.booking.totalPrice to log
+// drift via Cloudflare Worker logs (durable, unlike the client console.error).
+// Pattern aligned with D-038 [checkout-prices] observability log.
+
+test('buildSubmitBody: preview arg populates clientPreview { total, currency }', () => {
+  const body = buildSubmitBody({
+    form: form(),
+    qty: { 725662: 2 },
+    ctx: ctxWith(),
+    startTimeId: 1, rateId: 1, date: '2026-05-01',
+    tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
+    preview: 178,
+  })
+  assert.deepEqual(body.clientPreview, { total: 178, currency: 'USD' })
+})
+
+test('buildSubmitBody: preview omitted → clientPreview undefined (back-compat)', () => {
+  // Older callers that don't pass preview must still produce a valid body.
+  // The server-side log just no-ops when clientPreview is absent.
+  const body = buildSubmitBody({
+    form: form(),
+    qty: { 725662: 1 },
+    ctx: ctxWith(),
+    startTimeId: 1, rateId: 1, date: '2026-05-01',
+    tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
+  })
+  assert.equal(body.clientPreview, undefined)
+})
+
+test('buildSubmitBody: preview with promo discount applied → carries discounted total', () => {
+  // The caller is expected to pass `effectiveTotal` (post-promo). The helper
+  // doesn't re-compute — it just forwards. Ensures the server compares
+  // apples to apples (promo-applied preview vs Bokun final charge).
+  const body = buildSubmitBody({
+    form: form(),
+    qty: { 725662: 1 },
+    ctx: ctxWith(),
+    startTimeId: 1, rateId: 1, date: '2026-05-01',
+    tokenId: 't',
+    promoState: 'valid',
+    promoBreakdown: {
+      subtotal: 100, discount: 10, total: 90, currency: 'USD', code: 'SUMMER10',
+    },
+    needsTitleField: false,
+    privacyConsent: true,
+    preview: 90,
+  })
+  assert.deepEqual(body.clientPreview, { total: 90, currency: 'USD' })
 })
 
 // ─── checkPriceMismatch ───────────────────────────────────────────────────

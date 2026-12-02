@@ -18,6 +18,14 @@
     "readLabel": "Read",
     "relatedTourEyebrow": "Ready to book this trip?"
   },
+  "Hero": {
+    "estLabel": "Est. 2018",
+    "h1Suffix": "· Puerto Rico Experiences",
+    "subtitle": "Small-group Puerto Rico experiences: rainforest, sailing, salsa.",
+    "tagline": "Real Puerto Rico. Small groups. Local guides.",
+    "cta": "Find your experience",
+    "reviewsLabel": "reviews"
+  },
   "Footer": {
     "craftedBy": "Crafted by KWS Studio",
     "privacy": "Privacy",
@@ -44,7 +52,9 @@
     "spots": "spots",
     "guest": "guest",
     "guests": "guests",
-    "perPerson": "per person"
+    "perPerson": "per person",
+    "privacyConsentLabel": "I have read and agree to the <link>Privacy Policy</link>",
+    "alcoholAgeGate18Plus": "I confirm I am 18 years or older. Alcohol is served at this experience."
   },
   "StickyCTA": {
     "from": "From",
@@ -52,6 +62,9 @@
     "bookNow": "Book now"
   },
   "HomeBookingForm": {
+    "clampNotice": "This time slot has {count, plural, =1 {1 place} other {# places}} left, your guest count was adjusted.",
+    "privateCharterNotice": "Private charter: ${price} flat for 1 to {max} guests",
+    "slotUpdatedNotice": "This time slot was updated, please review availability before retrying.",
     "title": "Reservation form",
     "selectExperience": "Select experience",
     "date": "Date",
@@ -99,6 +112,8 @@
   "CheckoutPanel": {
     "secureCheckout": "Secure checkout",
     "guests": "Guests",
+    "qtyDecrease": "Decrease",
+    "qtyIncrease": "Increase",
     "guestDetails": "Guest details",
     "firstName": "First name",
     "lastName": "Last name",
@@ -147,6 +162,11 @@
     "cardNotFound": "Card input not found.",
     "paymentLibraryNotReady": "Payment library not ready. Please retry in a moment.",
     "networkError": "Network error.",
+    "ctxErrorTitle": "Checkout could not load.",
+    "ctxErrorBody": "We could not reach our booking system. Please try again, or contact us if the problem persists.",
+    "ctxErrorRetry": "Try again",
+    "priceMismatchTitle": "Charge amount differs from preview",
+    "priceMismatchBody": "We charged ${bokun} — your preview showed ${preview}. The difference may come from a vendor fee or promo timing. Please contact us if this is unexpected.",
     "closeCheckout": "Close checkout",
     "subtotal": "Subtotal",
     "promoLabel": "Promo code (optional)",
@@ -161,7 +181,8 @@
       "min_not_met": "Order total too low for this code.",
       "usage_limit": "This code has reached its usage limit.",
       "product_not_eligible": "This code does not apply to this tour.",
-      "network": "Could not verify the code. Try again."
+      "network": "Could not verify the code. Try again.",
+      "rate_limited": "Too many attempts. Please wait a minute, then try again."
     }
   },
   "ContactPage": {
@@ -216,5 +237,48 @@
     "learnMore": "Learn more",
     "accept": "Accept",
     "decline": "Decline"
+  },
+  "ChatWidget": {
+    "initial": "Hola! I'm Cavi. Pick a topic below — I'll give you the exact answer.",
+    "badge": "Cavi, Casa Venturas Guide",
+    "instant": "Instant · 24/7",
+    "pickTopic": "Pick a topic:",
+    "backToMenu": "← Back to topics",
+    "typing": "Cavi is typing"
+  },
+  "AvailabilityCalendar": {
+    "errorLoadFailed": "Could not load availability",
+    "triggerPlaceholder": "Pick a date",
+    "dialogLabel": "Availability calendar",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "cellAvailable": "available",
+    "cellSelected": "selected",
+    "loadingAvailability": "Loading availability…"
+  },
+  "BookingSidebar": {
+    "clampNotice": "This time slot has {count, plural, =1 {1 place} other {# places}} left, your guest count was adjusted.",
+    "privateCharterNotice": "Private charter: ${price} flat for 1 to {max} guests",
+    "slotUpdatedNotice": "This time slot was updated, please review availability before retrying.",
+    "startingFrom": "Starting from",
+    "preferredDate": "Preferred date",
+    "guests": "Guests",
+    "total": "Total",
+    "pickDateToContinue": "Pick a date to continue",
+    "soldOutPickAnother": "Sold out — pick another date",
+    "confirmBookingAmount": "Confirm booking — ${amount}",
+    "bookByEmailAmount": "Book by email — ${amount}",
+    "mailtoSubject": "Booking request {tour}",
+    "freeCancellationHours": "Free cancellation up to {hours}h · Instant confirmation",
+    "freeCancellationDefault": "Free cancellation up to 24h · Instant confirmation",
+    "pickupTime": "Pickup time",
+    "soldOutShort": "Sold out",
+    "pickDateSeeAvail": "Pick a date to see availability.",
+    "checking": "Checking availability…",
+    "soldOutDate": "Sold out on this date",
+    "noAvailability": "No availability on this date",
+    "availabilityError": "Could not check availability",
+    "spotsShort": "{count, plural, one {# spot} other {# spots}}",
+    "spotsAvailable": "{count, plural, one {# spot available} other {# spots available}}"
   }
 }

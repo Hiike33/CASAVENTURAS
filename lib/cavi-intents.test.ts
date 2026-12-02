@@ -36,7 +36,6 @@ const INTENT_PROBES: Array<[string, string]> = [
   ['tripadvisor reviews?', 'gen-tripadvisor'],
   // El Yunque specific
   ['what if it rains in the rainforest?', 'ey-rain'],
-  ['minimum age for cliff jumps?', 'ey-cliff-age'],
   ['do i need a recreation.gov permit?', 'ey-reservation-gov'],
   ['how difficult is the hike on el yunque?', 'ey-fitness'],
   ['what should i bring to el yunque? waterproof phone', 'ey-what-to-bring'],

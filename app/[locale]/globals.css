@@ -223,3 +223,55 @@ video {
     padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 16px);
   }
 }
+
+/* react-phone-number-input — Casa Venturas brand theme (D-032).
+   Default lib CSS provides structure; we override colors + typography to
+   match the design system (palette #248D6C focus, #E5E5E5 borders,
+   #F5F5F5 dropdown bg). The .cv-phone-input class is applied via the
+   `className` prop on <PhoneInput> in CheckoutPanel.tsx. */
+.cv-phone-input {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #e5e5e5;
+  background: white;
+  transition: border-color 150ms ease;
+}
+.cv-phone-input:focus-within {
+  border-color: #248d6c;
+}
+.cv-phone-input .PhoneInputCountry {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.625rem;
+  background: #f5f5f5;
+  border-right: 1px solid #e5e5e5;
+  cursor: pointer;
+}
+.cv-phone-input .PhoneInputCountryIcon {
+  width: 1.5rem;
+  height: 1rem;
+  box-shadow: none;
+}
+.cv-phone-input .PhoneInputCountrySelectArrow {
+  margin-left: 0.4rem;
+  border-color: #717170;
+  opacity: 0.9;
+}
+.cv-phone-input input.PhoneInputInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #111;
+  font-size: 13px;
+  font-weight: 300;
+  padding: 0.625rem 0.875rem;
+}
+.cv-phone-input input.PhoneInputInput::placeholder {
+  color: #aaa;
+}
+/* Native <select> styled inline — keep accessible default behaviour
+   (keyboard nav, mobile native picker on iOS/Android). */
+.cv-phone-input .PhoneInputCountrySelect {
+  font-size: 13px;
+}

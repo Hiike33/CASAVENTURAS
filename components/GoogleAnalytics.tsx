@@ -44,14 +44,28 @@ export default function GoogleAnalytics() {
           });
           gtag('js', new Date());
           gtag('config', '${measurementId}', { anonymize_ip: true });
-          // If a previous decision was persisted, replay it now so the
-          // user does not see the banner re-prompt on every page load.
+          // FTC §5 + CCPA §1798.135(b) — honor DNT (legacy) and GPC
+          // (CCPA-recognized) browser opt-out signals BEFORE replaying any
+          // stored Accept decision. Sephora 2022 settlement ($1.2M, Cal AG)
+          // established that declaring DNT/GPC honored without enforcing
+          // is FTC §5 deceptive practice. Inline duplication of the helper
+          // in lib/analytics/consent.ts::hasOptOutSignal is intentional :
+          // this gtag init is a raw string and cannot import the TS module.
+          // The components/GoogleAnalytics.test.ts sentinels guard the
+          // pattern against silent DRY-cleanup regression.
           try {
-            var stored = window.localStorage.getItem('cv-analytics-consent');
-            if (stored === 'granted') {
-              gtag('consent', 'update', { analytics_storage: 'granted' });
+            var optOut = (navigator.globalPrivacyControl === true) ||
+                         (navigator.doNotTrack === '1');
+            if (optOut) {
+              window.localStorage.setItem('cv-analytics-consent', 'denied');
+              gtag('consent', 'update', { analytics_storage: 'denied' });
+            } else {
+              var stored = window.localStorage.getItem('cv-analytics-consent');
+              if (stored === 'granted') {
+                gtag('consent', 'update', { analytics_storage: 'granted' });
+              }
             }
-          } catch (e) { /* localStorage unavailable — keep default denied */ }
+          } catch (e) { /* localStorage/navigator unavailable — keep default denied */ }
           // Geo enrichment — fetch the visitor's country/city from our own
           // /api/geo/me endpoint (powered by Cloudflare's cf-ipcountry +
           // cf-ipcity request headers). Sets gtag user_properties so GA4

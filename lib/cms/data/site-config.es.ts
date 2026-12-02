@@ -15,6 +15,20 @@ export const siteConfig: SiteConfig = {
   hours: 'Lun–Dom · 7:00 AM – 8:00 PM AST',
   url: 'https://casaventuras.com',
   ogImage: '/images/og/casa-ventura-adventures.png',
+  // Identidad legal registrada en Puerto Rico (OpenCorporates PR/460115-1511).
+  // El apartamento del registro residencial se omite por privacidad.
+  legalName: 'Casa Venturas LLC',
+  registeredAddress: {
+    streetAddress: '274 Calle Canals',
+    postalCode: '00907',
+    addressLocality: 'San Juan',
+    addressRegion: 'PR',
+    addressCountry: 'US',
+  },
+  founders: [
+    { name: 'Elie Belkheir', jobTitle: 'Fundador y Presidente' },
+    { name: 'Hugo Simbille', jobTitle: 'Cofundador y Vicepresidente' },
+  ],
   tripAdvisor: {
     rating: 5.0,
     reviews: 1458,
@@ -26,6 +40,9 @@ export const siteConfig: SiteConfig = {
   },
   social: {
     youtube: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
+    // OpenCorporates : ficha pública del LLC. Señal de verificación legal
+    // que los LLM consultan al validar entidades comerciales.
+    opencorporates: 'https://opencorporates.com/companies/pr/460115-1511',
   },
   featured: [
     { name: 'KAYAK Travel Guides', url: 'https://www.kayak.com/San-Juan.12552.guide' },

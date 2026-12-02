@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
 import HeroVideo from '@/components/HeroVideo'
 import { tours, siteConfig } from '@/lib/tours'
 
@@ -23,6 +24,8 @@ const icons: Record<string, React.ReactNode> = {
 }
 
 export default function Hero() {
+  const t = useTranslations('Hero')
+  const locale = useLocale()
   return (
     <section className="relative h-screen flex flex-col justify-center items-center overflow-hidden bg-[#111E14]">
       <HeroVideo
@@ -36,30 +39,30 @@ export default function Hero() {
       <div className="relative z-10 text-center px-8">
         <p className="text-[10px] font-medium tracking-[0.28em] uppercase text-[#72D4A0] mb-5 flex items-center justify-center gap-3">
           <span className="inline-block w-7 h-px bg-[#72D4A0]" />
-          {siteConfig.location} · Est. 2018
+          {siteConfig.location} · {t('estLabel')}
           <span className="inline-block w-7 h-px bg-[#72D4A0]" />
         </p>
         <h1 className="text-[clamp(48px,8vw,88px)] font-light text-white leading-[0.98] tracking-[-0.03em] mb-4">
-          {siteConfig.name}
+          {siteConfig.name} <span className="text-white/60">{t('h1Suffix')}</span>
         </h1>
         <p className="text-[18px] md:text-[22px] font-light text-white tracking-[-0.01em] mb-3 max-w-xl mx-auto">
-          Small-group Puerto Rico experiences — rainforest, sailing, salsa.
+          {t('subtitle')}
         </p>
         <p className="text-[13.5px] font-light text-white/70 tracking-[0.04em] mb-9 max-w-md mx-auto leading-relaxed">
-          {siteConfig.tagline}
+          {t('tagline')}
         </p>
         <div className="flex items-center justify-center gap-6 flex-wrap">
           <a
             href="#tours"
             className="cta-smoke inline-block text-[10.5px] font-semibold tracking-[0.16em] uppercase text-white px-8 py-3.5"
           >
-            Find your experience
+            {t('cta')}
           </a>
           <a
             href="#reviews"
             className="text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/80 border-b border-white/30 pb-1 hover:text-white hover:border-white/70 transition-colors"
           >
-            {siteConfig.tripAdvisor.reviews.toLocaleString('en-US')} reviews · {siteConfig.tripAdvisor.rating}★ →
+            {siteConfig.tripAdvisor.reviews.toLocaleString(locale)} {t('reviewsLabel')} · {siteConfig.tripAdvisor.rating}★ →
           </a>
         </div>
       </div>

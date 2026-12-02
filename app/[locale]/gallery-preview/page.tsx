@@ -177,7 +177,7 @@ function PatternHeader({
 // ─────────────────────────────────────────────────────────
 function EditorialCinema({ photos }: { photos: string[] }) {
   const chapters = [
-    { title: 'Beyond the trail', body: 'Our guides — born and raised in Puerto Rico — take you past the tourist path. Natural waterslide, cliff jumps, rope swing.' },
+    { title: 'Beyond the trail', body: 'Our guides — born and raised in Puerto Rico — take you past the tourist path. Natural waterslide, deep river pools, rope swing.' },
     { title: 'Into the water', body: 'Crystal-clear river pools where you can swim, jump, and float. Every spot has an option for every confidence level.' },
     { title: 'The rainforest floor', body: 'Muddy jungle paths, 300-year-old trees, coquí frogs and Puerto Rican parrots overhead.' },
     { title: 'Back together', body: 'Transport from your hotel, photos shared at the end, no rush, no scripts.' },

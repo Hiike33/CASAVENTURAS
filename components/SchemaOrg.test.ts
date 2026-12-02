@@ -1,0 +1,123 @@
+// Static guard for components/SchemaOrg.tsx.
+//
+// Why a static guard (readFileSync + regex) instead of runtime tests?
+// node --test strip-types loader does NOT support .tsx files
+// (ERR_UNKNOWN_FILE_EXTENSION). Same constraint as Nav.test.ts +
+// ChatWidget.test.ts. Pattern: lint the source string for invariants.
+//
+// Origin: GSC structured-data errors on /tours/el-yunque (Avis multiples
+// sans aggregateRating + Type d'objet non valide pour <parent_node>).
+// Fix (commit 4b0ad20, "Option D cleanup") removed review[] from
+// buildTouristTrip — the verifier flagged R1: "no test covers SchemaOrg,
+// silent regression risk if reintroduced". These guards close R1.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const source = readFileSync(resolve(here, 'SchemaOrg.tsx'), 'utf-8')
+
+// Isolate the buildTouristTrip function body so assertions about its
+// content don't accidentally match patterns elsewhere in the file.
+const touristTripBlock = (() => {
+  const start = source.indexOf('function buildTouristTrip')
+  if (start === -1) throw new Error('buildTouristTrip not found in SchemaOrg.tsx')
+  // Find matching close: balance braces from the first { after the signature.
+  const openIdx = source.indexOf('{', start)
+  let depth = 0
+  let i = openIdx
+  for (; i < source.length; i++) {
+    if (source[i] === '{') depth++
+    else if (source[i] === '}') {
+      depth--
+      if (depth === 0) break
+    }
+  }
+  return source.slice(start, i + 1)
+})()
+
+// ─── REGRESSION GUARDS (Option D fix) ─────────────────────────────────
+
+test('buildTouristTrip does NOT emit review[] (GSC parent-type fix preserved)', () => {
+  // TouristTrip is NOT in Google's accepted-parent list for review/
+  // aggregateRating snippets. Re-adding `review:` here will resurrect
+  // both GSC errors. If the schema ever needs reviews back, it must
+  // live on Product / Organization / LocalBusiness instead.
+  assert.doesNotMatch(
+    touristTripBlock,
+    /\breview\s*:/,
+    'buildTouristTrip must NOT contain a `review:` key — Google rejects TouristTrip as review parent',
+  )
+})
+
+test('buildTouristTrip does NOT emit aggregateRating (orphan parent prevented)', () => {
+  assert.doesNotMatch(
+    touristTripBlock,
+    /\baggregateRating\s*:/,
+    'buildTouristTrip must NOT contain aggregateRating; brand rating stays on Organization',
+  )
+})
+
+test('buildReviews helper has been removed (dead code post-Option D)', () => {
+  assert.doesNotMatch(
+    source,
+    /function\s+buildReviews\b/,
+    'buildReviews function must remain removed — its only call site was deleted',
+  )
+})
+
+test('Review type is NOT imported (cleanup post-Option D)', () => {
+  // The Review type was only consumed by buildReviews + Props.reviews.
+  // Both were removed; the import must not reappear.
+  assert.doesNotMatch(
+    source,
+    /import\s+(?:type\s+)?\{[^}]*\bReview\b[^}]*\}\s+from\s+['"]@\/lib\/types\/cms['"]/,
+    'Review type must not be re-imported — no remaining consumers in SchemaOrg',
+  )
+})
+
+// ─── ORGANIZATION INVARIANTS (brand AggregateRating) ──────────────────
+
+test('Organization (TravelAgency) emits aggregateRating from siteConfig', () => {
+  // Brand-level AggregateRating (5.0 / 1458 reviews) is the single rating
+  // signal allowed on the site. Sourced from siteConfig.tripAdvisor so
+  // it cannot drift from the verified TripAdvisor listing.
+  assert.match(source, /'@type':\s*'TravelAgency'/)
+  assert.match(source, /aggregateRating:\s*\{/)
+  assert.match(source, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
+  assert.match(source, /reviewCount:\s*siteConfig\.tripAdvisor\.reviews/)
+})
+
+test('Organization includes founder Person nodes (E-E-A-T signal)', () => {
+  // Named founders (Elie + Hugo per OpenCorporates filing) are a strong
+  // E-E-A-T signal for LLMs. Removing them silently would degrade the
+  // brand entity graph without breaking any UI.
+  assert.match(
+    source,
+    /founder:\s*siteConfig\.founders\.map/,
+    'founder array must be mapped from siteConfig.founders',
+  )
+})
+
+// ─── SCHEMA INTEGRITY (non-regression on shipped builders) ────────────
+
+test('FAQPage builder still emits mainEntity Question array', () => {
+  assert.match(source, /'@type':\s*'FAQPage'/)
+  assert.match(source, /mainEntity:\s*faqs\.map/)
+  assert.match(source, /'@type':\s*'Question'/)
+})
+
+test('Article builder still emits Article @type with Organization author', () => {
+  assert.match(source, /'@type':\s*'Article'/)
+  assert.match(source, /author:\s*\{\s*'@id':\s*ORG_ID\s*\}/)
+  assert.match(source, /publisher:\s*\{\s*'@id':\s*ORG_ID\s*\}/)
+})
+
+test('SCHEMA_LANG map covers all 3 locales (en/es/fr → BCP-47)', () => {
+  assert.match(source, /en:\s*'en-US'/)
+  assert.match(source, /es:\s*'es-PR'/)
+  assert.match(source, /fr:\s*'fr-FR'/)
+})

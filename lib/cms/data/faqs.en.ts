@@ -89,7 +89,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'ey-fitness',
       question: 'What fitness level is the El Yunque tour?',
-      answer: 'Moderate. The tour involves a hike through muddy jungle paths to reach the river and natural waterslide. You can opt out of the cliff jumps (5, 10–15, or 20 ft) at any point. No pressure to jump from anywhere you are not comfortable.',
+      answer: 'Moderate. The tour involves a hike through muddy jungle paths to reach the river and the natural waterslide. Swimming the deep pools and using the rope swing are always optional. No pressure to do anything you are not comfortable with.',
     },
     {
       id: 'ey-what-to-bring',
@@ -104,22 +104,17 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'ey-duration',
       question: 'How long is the El Yunque tour?',
-      answer: '6 to 7 hours total including hotel pickup from San Juan, the guided jungle hike with ecosystem commentary, time at the natural waterslide and cliff jumps, and return transport.',
+      answer: '6 to 7 hours total including hotel pickup from San Juan, the guided jungle hike with ecosystem commentary, time at the natural waterslide and the river pools, and return transport.',
     },
     {
       id: 'ey-why-us',
       question: 'What makes El Yunque special vs. other rainforest tours?',
-      answer: 'El Yunque is the only tropical rainforest in the US National Forest system. It hosts unique species like the Puerto Rican parrot, the coquí frog, and 300-year-old trees. We take you to hidden spots (natural waterslide, cliff jumps, rope swing) that large bus tours never reach.',
+      answer: 'El Yunque is the only tropical rainforest in the US National Forest system. It hosts unique species like the Puerto Rican parrot, the coquí frog, and 300-year-old trees. We take you to hidden spots (natural waterslide, rope swing, deep river pools) that large bus tours never reach.',
     },
     {
       id: 'ey-reservation-gov',
       question: 'Do I need a Recreation.gov reservation?',
       answer: 'No. When you book with us, all park permits and entry fees are included. Solo rental-car visitors have to pre-book their own slot on recreation.gov, but that does not apply to guided tours.',
-    },
-    {
-      id: 'ey-cliff-age',
-      question: 'Is there a minimum age for the cliff jumps?',
-      answer: 'There is no minimum because jumps are always optional. The ledges go from 5 ft (kids can do it, parents alongside) up to 20 ft (adults only). You can skip any or all. We have had 5-year-olds jump the low one and grandparents watch from the river bank. Zero pressure either way.',
     },
     {
       id: 'ey-rain',

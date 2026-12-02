@@ -92,7 +92,7 @@ This lets your website's automation (emails, WhatsApp reminders, guide dispatch)
 1. **Settings → Notifications → Webhooks** (or "Integrations → Webhooks")
 2. Click **+ Add webhook**
 3. Configure:
-   - **URL**: *(we'll provide the exact n8n endpoint — e.g. `https://n8n.casaventuras.com/webhook/bokun`)*
+   - **URL**: *(optional — only if you have a Zapier/Make/custom automation; Bókun's built-in confirmation emails are enough otherwise)*
    - **Events**: check at least:
      - ✅ `BOOKING_CONFIRMED`
      - ✅ `BOOKING_CANCELLED`
@@ -128,7 +128,7 @@ Email everything to the developer (via WhatsApp or secure channel — **never** 
 Once we have your 6 values:
 1. We wire the website's booking form → Bókun REST API (real-time availability + pricing)
 2. We embed the Bókun checkout widget for payment (hosted by Bókun — PCI compliant)
-3. Webhooks from Bókun → n8n → email/WhatsApp confirmation to the guest
+3. Bókun sends booking confirmation emails natively to the guest (built-in)
 4. Your admin dashboard in Bókun shows all bookings in real-time (as it already does)
 
 **End-user experience:**

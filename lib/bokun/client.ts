@@ -52,7 +52,32 @@ export async function bokunFetch(path: string, init: RequestInit = {}): Promise<
     'Content-Type': 'application/json',
   }
 
-  return fetch(`${BOKUN_HOST}${path}`, { ...init, headers })
+  // D-046: observability — log non-ok responses + network throws to
+  // Cloudflare Worker logs. Pattern aligned with D-038/D-039/D-041/D-042.
+  // PII/PCI sanitization: NEVER log init.body or headers (contains email,
+  // paymentToken for POST submit). Only log method + path + status/err.
+  // Callers' own logs ([bokun/checkout/submit], [live-price], etc.) add
+  // richer context (productId, sessionId) — distinct prefix [bokun/client]
+  // keeps grep coherent. BokunConfigError early throws above bypass this
+  // wrapper because they signal deployment bugs, not runtime incidents.
+  try {
+    const res = await fetch(`${BOKUN_HOST}${path}`, { ...init, headers })
+    if (!res.ok) {
+      console.error('[bokun/client] non-ok response', {
+        method,
+        path,
+        status: res.status,
+      })
+    }
+    return res
+  } catch (err) {
+    console.error('[bokun/client] fetch threw', {
+      method,
+      path,
+      err: err instanceof Error ? { name: err.name, message: err.message } : { name: 'Unknown', message: String(err) },
+    })
+    throw err
+  }
 }
 
 // Test-only export: keeps the public surface minimal while letting unit tests

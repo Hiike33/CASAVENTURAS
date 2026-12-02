@@ -37,18 +37,23 @@ jobs:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     env:
       SITE_URL: https://casaventuras.com
+      # Browser User-Agent. The smoke test must exercise the site the way a real
+      # visitor (a browser) does. A bare `curl/x` UA is classified as a bot by
+      # Cloudflare and blocked/challenged on some paths (e.g. /tours/*), which
+      # produced false-negative failures even though the site served fine.
+      UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
     steps:
       - name: Homepage responds 200
         run: |
           set -euo pipefail
-          code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$SITE_URL/")
+          code=$(curl -sS -A "$UA" --max-time 15 -o /dev/null -w '%{http_code}' "$SITE_URL/")
           [ "$code" = "200" ] || { echo "::error::homepage returned $code"; exit 1; }
           echo "homepage HTTP 200"
 
       - name: CSP header includes all required origins
         run: |
           set -euo pipefail
-          csp=$(curl -sS --max-time 15 -I "$SITE_URL/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
+          csp=$(curl -sS -A "$UA" --max-time 15 -I "$SITE_URL/" | tr -d '\r' | grep -i '^content-security-policy:' || true)
           [ -n "$csp" ] || { echo "::error::CSP header absent"; exit 1; }
 
           require() {
@@ -83,12 +88,14 @@ jobs:
       - name: HTML contains GA measurement id and gtag loader
         run: |
           set -euo pipefail
-          html=$(curl -sS --max-time 15 "$SITE_URL/")
-          echo "$html" | grep -q "G-02DN83KF2B" || {
+          html=$(curl -sS -A "$UA" --max-time 15 "$SITE_URL/")
+          # here-string (see tour-price step): `echo | grep -q` would SIGPIPE the
+          # echo under `set -o pipefail` and falsely fail on large bodies.
+          grep -q "G-02DN83KF2B" <<< "$html" || {
             echo "::error::GA measurement id not found in homepage HTML"
             exit 1
           }
-          echo "$html" | grep -q "googletagmanager.com/gtag/js" || {
+          grep -q "googletagmanager.com/gtag/js" <<< "$html" || {
             echo "::error::gtag.js loader URL not found in homepage HTML"
             exit 1
           }
@@ -97,8 +104,8 @@ jobs:
       - name: Consent Mode v2 default-denied is set before any GA hit
         run: |
           set -euo pipefail
-          html=$(curl -sS --max-time 15 "$SITE_URL/")
-          if ! echo "$html" | grep -q "analytics_storage: 'denied'"; then
+          html=$(curl -sS -A "$UA" --max-time 15 "$SITE_URL/")
+          if ! grep -q "analytics_storage: 'denied'" <<< "$html"; then
             echo "::error::Consent Mode default-denied not in HTML — GA may set cookies pre-consent"
             exit 1
           fi
@@ -107,8 +114,13 @@ jobs:
       - name: Tour page renders a price
         run: |
           set -euo pipefail
-          html=$(curl -sS --max-time 15 "$SITE_URL/tours/el-yunque")
-          if ! echo "$html" | grep -qE '\$[0-9]+'; then
+          # ?cb= busts the edge cache so we exercise THIS deploy's fresh render.
+          body=$(curl -sS -A "$UA" --max-time 20 -L "$SITE_URL/tours/el-yunque?cb=$(date +%s)")
+          # here-string, NOT `echo | grep -q`: grep -q exits on the first match,
+          # which SIGPIPEs the upstream echo; under `set -o pipefail` that 141
+          # propagates and falsely fails the check on large pages (the actual
+          # root cause of this step's flakiness — the price WAS present).
+          if ! grep -qE '\$[0-9]+' <<< "$body"; then
             echo "::error::tour page renders no price"
             exit 1
           fi
@@ -120,10 +132,18 @@ jobs:
           today=$(date -u '+%Y-%m-%d')
           end=$(date -u -d '+7 days' '+%Y-%m-%d')
           url="$SITE_URL/api/bokun/availability?productId=448405&start=$today&end=$end"
-          code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$url")
-          # Accept 200 (success) or 502 (Bokun upstream blip) — anything else means routing broke.
-          [ "$code" = "200" ] || [ "$code" = "502" ] || {
-            echo "::error::availability route returned $code"
+          # --max-time 30 (was 20): Bokun upstream P95 can exceed 20s under
+          # load (post-deploy cold start + their own infra), causing curl
+          # timeout (code 000). Bumped to 30s to widen the tolerance window.
+          code=$(curl -sS -A "$UA" --max-time 30 -o /dev/null -w '%{http_code}' "$url")
+          # Accept 200 (success) or 502 (Bokun upstream blip) or 000 (curl
+          # timeout = Bokun unreachable, semantically equivalent to 502).
+          # Anything else means OUR routing broke. The 000 inclusion fixes
+          # 2 flaky fails on 2026-05-30 (deploys a9d9176, 55d7984) where
+          # deploy was SUCCESS but smoke flagged the route despite our
+          # code being healthy.
+          [ "$code" = "200" ] || [ "$code" = "502" ] || [ "$code" = "000" ] || {
+            echo "::error::availability route returned $code (000=curl timeout, 5xx=Bokun upstream)"
             exit 1
           }
           echo "  availability route HTTP $code"

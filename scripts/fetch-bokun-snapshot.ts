@@ -215,6 +215,11 @@ async function fetchOne(slug: string, productId: number): Promise<BokunTourSnaps
     maxAge: c.maxAge,
   }))
 
+  // No `fetchedAt` here on purpose — per-run timestamps broke the
+  // diff-based auto-commit gate, producing ~85% noise commits
+  // (cron audit 2026-05-25, D-030). The snapshot must be a pure
+  // function of upstream Bokun data so two runs with unchanged
+  // upstream produce a bit-identical JSON file.
   return {
     productId,
     cancellationHours: deriveCancellationHours(act.cancellationPolicy?.penaltyRules),
@@ -222,7 +227,6 @@ async function fetchOne(slug: string, productId: number): Promise<BokunTourSnaps
     daysOfWeek: daysOfWeek.length > 0 ? daysOfWeek : undefined,
     pricingCategories,
     ratePrices: ratePrices.length > 0 ? ratePrices : undefined,
-    fetchedAt: new Date().toISOString(),
   }
 }
 

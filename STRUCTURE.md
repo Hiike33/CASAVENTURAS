@@ -14,7 +14,7 @@ cv-next/
 ├── tailwind.config.ts
 ├── tsconfig.json              # paths alias @/* → ./*
 ├── next-env.d.ts              # auto-généré par Next au 1er dev
-├── .env.example               # clés attendues (BOKUN, RESEND, n8n — pas d'ANTHROPIC, D-016)
+├── .env.example               # clés attendues (BOKUN, RESEND — pas d'ANTHROPIC, D-016 ; n8n retiré D-054)
 ├── .env.local                 # (git-ignoré) secrets réels
 │
 ├── app/                       # Next 14 App Router
@@ -22,7 +22,6 @@ cv-next/
 │   ├── page.tsx               # Home "/"
 │   ├── globals.css            # Figtree import, CSS vars, reset, border-radius 0
 │   ├── api/
-│   │   ├── booking/route.ts   # POST → n8n webhook (wired)
 │   │   ├── contact/route.ts   # POST → Resend (wired)
 │   │   ├── bokun/             # Bokun availability + submit proxy
 │   │   └── geo/               # Nominatim PR address autocomplete

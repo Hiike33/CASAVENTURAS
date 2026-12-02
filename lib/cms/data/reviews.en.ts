@@ -75,4 +75,52 @@ export const reviews: Review[] = [
     rating: 5,
     url: 'https://www.tripadvisor.com/ShowUserReviews-g147320-d21156167-r939980883-Casa_Venturas-San_Juan_Puerto_Rico.html',
   },
+  // Catamaran — sourced verbatim from the catamaran's own TripAdvisor product
+  // page (AttractionProductReview d34092341). This product is NOT a Content API
+  // "location" (the API returns NotFoundException for it), so these cannot be
+  // fetched live — they are transcribed by hand from the public reviews. The
+  // "Very Good"/4★ review was intentionally excluded (Review.rating is `5`).
+  {
+    text: 'Booked a private luxury cat for my friend group and it was awesome. Weather was perfect. We went out to an amazing beach in Vieques, snorkeled, and paddle boarded right to the shore. The whole crew was great, especially our deck hand Marian who was amazing! Highly recommend booking with them.',
+    author: 'Hugo s',
+    tour: 'Catamaran Vieques',
+    guide: 'Marian',
+    title: 'Amazing day',
+    rating: 5,
+    url: 'https://www.tripadvisor.com/AttractionProductReview-g147319-d34092341-Private_Luxury_Sailing_Catamaran_Day_to_Vieques-Puerto_Rico.html',
+  },
+  {
+    text: 'This catamaran trip to Vieques was easily one of the best parts of our Puerto Rico trip. The boat was super comfortable and felt really private, which made the whole experience more relaxing. The ride over was beautiful, and once we got to Vieques, the beach was just stunning — clear water, soft sand, and not crowded at all. It honestly felt like a hidden paradise.',
+    author: 'Ines B',
+    tour: 'Catamaran Vieques',
+    title: 'Amazing day on the water !',
+    rating: 5,
+    url: 'https://www.tripadvisor.com/AttractionProductReview-g147319-d34092341-Private_Luxury_Sailing_Catamaran_Day_to_Vieques-Puerto_Rico.html',
+  },
+  {
+    text: 'Hugo and Maryann were knowledgeable, accommodating, and overall an amazing pair to enjoy our trip to Vieques. Made an amazing Puerto Rico trip that much more enjoyable and memorable.',
+    author: 'James K',
+    tour: 'Catamaran Vieques',
+    guide: 'Hugo + Maryann',
+    title: "Amazing Bachelor's Party",
+    rating: 5,
+    url: 'https://www.tripadvisor.com/AttractionProductReview-g147319-d34092341-Private_Luxury_Sailing_Catamaran_Day_to_Vieques-Puerto_Rico.html',
+  },
+  {
+    text: "Hugo (Captain) and Maryann were wonderful hosts. Super friendly and gave us some great recommendations for our last night in San Juan. Day well spent in the water and on the boat! Definitely a must do if you're in PR.",
+    author: 'Viraj A',
+    tour: 'Catamaran Vieques',
+    guide: 'Hugo + Maryann',
+    title: 'Wonderful Catamaran day!',
+    rating: 5,
+    url: 'https://www.tripadvisor.com/AttractionProductReview-g147319-d34092341-Private_Luxury_Sailing_Catamaran_Day_to_Vieques-Puerto_Rico.html',
+  },
+  {
+    text: 'We really had fun! A great trip with the family and great captain. Thank you.',
+    author: 'Adriana J',
+    tour: 'Catamaran Vieques',
+    title: 'Great experience',
+    rating: 5,
+    url: 'https://www.tripadvisor.com/AttractionProductReview-g147319-d34092341-Private_Luxury_Sailing_Catamaran_Day_to_Vieques-Puerto_Rico.html',
+  },
 ]

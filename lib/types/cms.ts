@@ -40,12 +40,40 @@ export type Tour = {
    * as per-person (back-compat for tours created before Phase 5).
    */
   pricedPerPerson?: boolean
+  /**
+   * Hard upper bound on guest count, enforced by the booking UI via the
+   * <input max=...> HTML5 attribute. Critical for private-charter tours
+   * (e.g. catamaran, occupancy 12) where letting the user pick 13+ would
+   * accept an invalid booking. For per-person tours, this caps the visible
+   * group-size choice. Fallback in the UI is 13 (the El Yunque cap).
+   */
+  maxOccupancy?: number
   priceNote: string
   duration: string
   groupSize: string
   level?: string
+  /**
+   * Per-tour pickup / transport arrangement, localized. Surfaced as a
+   * `Pickup` PropertyValue in the TouristTrip JSON-LD — the convenience
+   * criterion generative engines weigh ("door pickup", "transport from
+   * San Juan") but which the highlights array only expresses for some
+   * tours. Free text so each tour states its real nuance (included /
+   * on request / self-access). Sourced from the pickup FAQ answer.
+   */
+  pickup?: string
   includes?: string
   description: string
+  /**
+   * Dedicated meta description for `<title>`-level SEO on /tours/* pages.
+   * Distinct from `description` which is also rendered in TourCard (home grid)
+   * and emitted as TouristTrip JSON-LD description — those are narrative.
+   * This field front-loads the primary keyword + location within the first
+   * 120 characters, targeting transactional queries ("el yunque tour from san
+   * juan", "salsa class san juan", "private catamaran vieques").
+   * Consumed by generateMetadata() only. Falls back to `description` if absent.
+   * Length contract: [100, 160] chars (enforced by i18n-content.test.ts).
+   */
+  seoDescription?: string
   highlights: string[]
   whatToBring?: string[]
   address?: string
@@ -65,6 +93,15 @@ export type Tour = {
   galleryPhotos?: string[]
   video?: string
   tripAdvisorProductUrl?: string
+  /**
+   * Canonical Viator product URL for this tour. Emitted alongside the
+   * TripAdvisor URL as `sameAs` on the TouristTrip JSON-LD: it lets
+   * generative engines collapse the brand ("Casa Venturas") and the OTA
+   * listing titles (which differ, e.g. "Heart of El Yunque") onto ONE
+   * entity instead of diluting the signal across names — the #1
+   * entity-consistency lever for LLM recommendation.
+   */
+  viatorUrl?: string
   /** Tour-specific FAQs for FAQPage JSON-LD (P0 GEO lever) */
   faqs?: FAQ[]
   /** Bókun numeric experience ID — wired from env var at build time */
@@ -106,6 +143,14 @@ export type Article = {
   metaDescription: string
   /** One-sentence summary shown on index card (40-100 chars) */
   excerpt: string
+  /**
+   * Article hero / index thumbnail. Public path (starting with `/images/...`).
+   * Rendered on the index card AND as a top-of-page banner on the article
+   * detail page. Same image across locales — visuals do not need translation
+   * and keeps the editorial pipeline simple. Optional for back-compat with
+   * the original two text-only articles.
+   */
+  heroImage?: string
   /** Which tour this article drives toward (for related-tour CTA). Optional. */
   relatedTourSlug?: 'el-yunque' | 'catamaran' | 'salsa'
   /** Body blocks — first block is typically a `p` intro, followed by h2+p/ul groups */
@@ -159,6 +204,33 @@ export type SiteConfig = {
   hours: string
   url: string
   ogImage: string
+  /**
+   * Registered legal name (e.g. "Casa Venturas LLC"). When present, emitted
+   * as `legalName` on the TravelAgency JSON-LD — a verifiable signal that
+   * generative engines cross-reference against business registries
+   * (OpenCorporates, state Secretary of State).
+   */
+  legalName?: string
+  /**
+   * Official registered address from the LLC filing. Emitted as
+   * PostalAddress on the Organization node. Apartment numbers are
+   * intentionally omitted from streetAddress to keep the public-facing
+   * JSON-LD privacy-respecting while still giving Maps Pack a usable pin.
+   */
+  registeredAddress?: {
+    streetAddress: string
+    postalCode: string
+    addressLocality: string
+    addressRegion: string
+    /** ISO 3166-1 alpha-2 (US for Puerto Rico) */
+    addressCountry: string
+  }
+  /**
+   * Founders / corporate officers per the LLC filing. Emitted as Person
+   * nodes under Organization.founder[] with worksFor → Organization @id.
+   * Strong E-E-A-T signal for LLMs (named humans behind the brand).
+   */
+  founders?: Array<{ name: string; jobTitle: string }>
   tripAdvisor: {
     rating: number
     reviews: number
@@ -173,6 +245,17 @@ export type SiteConfig = {
   }
   social: {
     youtube: string
+    /**
+     * Operator-level profiles on third-party platforms. All optional and
+     * spread into Organization.sameAs only when present — keeps the graph
+     * clean and lets LLMs consolidate the brand entity across mentions.
+     */
+    viator?: string
+    getYourGuide?: string
+    opencorporates?: string
+    instagram?: string
+    facebook?: string
+    wikidata?: string
   }
   featured: Array<{ name: string; url?: string; note?: string }>
 }

@@ -52,7 +52,12 @@ export default function Nav() {
               type="button"
               className="text-[9.5px] font-medium tracking-[0.14em] uppercase text-[#4F4F4E] hover:text-[#111] transition-colors flex items-center gap-1.5"
               aria-haspopup="menu"
-              aria-expanded="false"
+              // No aria-expanded: the popup is CSS-only (group-hover +
+              // group-focus-within), so there is no JS state to reflect.
+              // A hardcoded "false" would lie to screen readers ("menu
+              // is closed") even while the menu is visually open. See
+              // ARIA spec: omit aria-expanded when the element has no
+              // expandable state to expose.
             >
               {t('experiences')}
               <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" className="opacity-60 group-hover:translate-y-0.5 transition-transform">

@@ -4,11 +4,10 @@
  * NextResponse).
  *
  *  - validatePromoRequestBody : shape & range validation
- *  - rateLimitHit / clearRateLimiter : in-memory sliding-window limiter
  *
- * The limiter is intentionally simple. A single Next.js instance can
- * rely on this Map without coordination. Horizontal scale would need
- * an external store (Redis, DO, etc.) but is out of scope for this site.
+ * Rate-limiter helpers (rateLimitHit / clearRateLimiter / seedRateLimiter /
+ * RATE_LIMIT_MAX / RATE_LIMIT_WINDOW_MS) now live in `@/lib/security/rate-limit`
+ * and are re-exported below for back-compat with existing imports/tests.
  */
 
 export type PromoRequestBody = {
@@ -39,31 +38,16 @@ export function validatePromoRequestBody(b: Partial<PromoRequestBody>): string |
   return null
 }
 
-// ─── Rate limiter (in-memory sliding window) ──────────────────────────────
+// ─── Rate limiter — re-exported from shared security module ───────────────
+// Kept here for back-compat with existing imports (route + test files).
+// New code should import directly from `../security/rate-limit`.
+// Relative path is intentional: node --test (used by `pnpm test`) does not
+// resolve the `@/*` tsconfig alias, only Next.js webpack does.
 
-export const RATE_LIMIT_MAX = 5
-export const RATE_LIMIT_WINDOW_MS = 60_000
-
-const rateLimiter = new Map<string, number[]>()
-
-export function rateLimitHit(ip: string, now: number = Date.now()): boolean {
-  const windowStart = now - RATE_LIMIT_WINDOW_MS
-  const hits = (rateLimiter.get(ip) ?? []).filter(t => t > windowStart)
-  if (hits.length >= RATE_LIMIT_MAX) {
-    rateLimiter.set(ip, hits)
-    return true
-  }
-  hits.push(now)
-  rateLimiter.set(ip, hits)
-  return false
-}
-
-/** Test-only: reset the limiter between cases. */
-export function clearRateLimiter(): void {
-  rateLimiter.clear()
-}
-
-/** Test-only: seed the limiter (for window-expiration tests). */
-export function seedRateLimiter(ip: string, timestamps: number[]): void {
-  rateLimiter.set(ip, timestamps)
-}
+export {
+  RATE_LIMIT_MAX,
+  PROMO_RATE_LIMIT_MAX,
+  rateLimitHit,
+  clearRateLimiter,
+  seedRateLimiter,
+} from '../security/rate-limit.ts'
