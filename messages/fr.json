@@ -55,7 +55,7 @@
     "guests": "personnes",
     "perPerson": "par personne",
     "privacyConsentLabel": "J'ai lu et j'accepte la <link>Politique de confidentialité</link>",
-    "alcoholAgeGate18Plus": "Je certifie avoir 18 ans ou plus."
+    "ageGate18Plus": "Je certifie avoir 18 ans ou plus."
   },
   "StickyCTA": {
     "from": "À partir de",

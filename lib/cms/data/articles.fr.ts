@@ -224,8 +224,8 @@ export const articles: Article[] = [
         items: [
           '<strong>17 h 00</strong>, arrivée, rafraîchissement tropical, brève introduction de Zoe (instructrice) sur le rooftop et la musique.',
           '<strong>17 h 10 - 17 h 40</strong>, le pas de base (1-2-3 pause, 5-6-7 pause). En cercle, sans partenaire. La mémoire musculaire s’installe avant que la pression sociale n’intervienne.',
-          '<strong>17 h 40 - 18 h 00</strong>, travail en duo. Les partenaires tournent, personne ne reste « coincé » avec quelqu’un.',
-          '<strong>18 h 00 - 18 h 15</strong>, une vraie chanson. Toute la salle la danse en entier. Photos si vous le souhaitez.',
+          '<strong>17 h 40 - 17 h 50</strong>, travail en duo. Les partenaires tournent, personne ne reste « coincé » avec quelqu’un.',
+          '<strong>17 h 50 - 18 h 00</strong>, une vraie chanson. Toute la salle la danse en entier. Photos si vous le souhaitez.',
         ],
       },
       { kind: 'h2', text: 'Ce que ressentir la salsa sur un rooftop change (par rapport à un studio)' },
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Après le cours' },
       {
         kind: 'p',
-        html: 'Le rooftop reste ouvert après 18 h 15. Vous pouvez rester pour le coucher du soleil, ou rejoindre une piste de salsa à Santurce, vers 21 h, la Calle Loíza s’anime. La majorité de nos participants procèdent exactement ainsi. Vous avez désormais les bases pour vous tenir sur une piste où personne ne vous connaît.',
+        html: 'Le rooftop reste ouvert après 18 h 00. Vous pouvez rester pour le coucher du soleil, ou rejoindre une piste de salsa à Santurce, vers 21 h, la Calle Loíza s’anime. La majorité de nos participants procèdent exactement ainsi. Vous avez désormais les bases pour vous tenir sur une piste où personne ne vous connaît.',
       },
       {
         kind: 'p',

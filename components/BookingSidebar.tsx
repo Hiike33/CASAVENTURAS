@@ -303,7 +303,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
               data-test="age-gate-18plus"
             />
             <span className="text-[10.5px] font-light text-[#717170] leading-[1.5]">
-              {tCommon('alcoholAgeGate18Plus')}
+              {tCommon('ageGate18Plus')}
             </span>
           </label>
         )}

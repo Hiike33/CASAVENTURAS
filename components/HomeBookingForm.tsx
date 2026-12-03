@@ -394,7 +394,7 @@ export default function HomeBookingForm() {
             data-test="age-gate-18plus"
           />
           <span className="text-[10.5px] font-light text-[#717170] leading-[1.5]">
-            {tCommon('alcoholAgeGate18Plus')}
+            {tCommon('ageGate18Plus')}
           </span>
         </label>
       )}
