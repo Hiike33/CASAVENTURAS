@@ -224,8 +224,8 @@ export const articles: Article[] = [
         items: [
           '<strong>17:00</strong>, llegada, refresco tropical, breve introducción de Zoe (instructora) sobre el rooftop y la música.',
           '<strong>17:10 a 17:40</strong>, el paso básico (1-2-3 pausa, 5-6-7 pausa). En círculo, sin pareja. La memoria muscular se instala antes de que la presión social intervenga.',
-          '<strong>17:40 a 18:00</strong>, trabajo en pareja. Las parejas rotan, nadie queda "atrapado" con alguien.',
-          '<strong>18:00 a 18:15</strong>, una canción real. Toda la sala la baila entera. Fotos si así lo desea.',
+          '<strong>17:40 a 17:50</strong>, trabajo en pareja. Las parejas rotan, nadie queda "atrapado" con alguien.',
+          '<strong>17:50 a 18:00</strong>, una canción real. Toda la sala la baila entera. Fotos si así lo desea.',
         ],
       },
       { kind: 'h2', text: 'Qué cambia bailar salsa en un rooftop (frente a un estudio)' },
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Después de la clase' },
       {
         kind: 'p',
-        html: 'El rooftop permanece abierto después de las 18:15. Puede quedarse para el atardecer, o dirigirse a una pista de salsa en Santurce: hacia las 21:00, la Calle Loíza se anima. La mayoría de nuestros participantes procede exactamente así. Ahora tiene las bases para sostenerse en una pista de desconocidos.',
+        html: 'El rooftop permanece abierto después de las 18:00. Puede quedarse para el atardecer, o dirigirse a una pista de salsa en Santurce: hacia las 21:00, la Calle Loíza se anima. La mayoría de nuestros participantes procede exactamente así. Ahora tiene las bases para sostenerse en una pista de desconocidos.',
       },
       {
         kind: 'p',

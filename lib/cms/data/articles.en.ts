@@ -224,8 +224,8 @@ export const articles: Article[] = [
         items: [
           '<strong>5:00 PM</strong> — arrival, tropical refreshment, brief intro from Zoe (the instructor) about the rooftop and the music.',
           '<strong>5:10–5:40 PM</strong> — the basic step (1-2-3 pause, 5-6-7 pause). Done in a circle, no partners yet. Builds muscle memory before the social pressure.',
-          '<strong>5:40–6:00 PM</strong> — partner work. You rotate — nobody is "stuck" with a partner.',
-          '<strong>6:00–6:15 PM</strong> — a real song. Everyone dances it through. Photos if you want them.',
+          '<strong>5:40–5:50 PM</strong> — partner work. You rotate — nobody is "stuck" with a partner.',
+          '<strong>5:50–6:00 PM</strong> — a real song. Everyone dances it through. Photos if you want them.',
         ],
       },
       { kind: 'h2', text: 'What rooftop salsa feels like (vs a dance studio)' },
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'After the class' },
       {
         kind: 'p',
-        html: 'The rooftop stays open after 6:15 PM. You can stay for the sunset, or head out to a salsa dance floor in Santurce — by 9 PM Calle Loiza opens up. Most guests do exactly that. Now you can hold your own on a floor of strangers.',
+        html: 'The rooftop stays open after 6:00 PM. You can stay for the sunset, or head out to a salsa dance floor in Santurce — by 9 PM Calle Loiza opens up. Most guests do exactly that. Now you can hold your own on a floor of strangers.',
       },
       {
         kind: 'p',

@@ -56,38 +56,38 @@ for (const form of FORMS) {
     )
   })
 
-  test(`${form.label}: uses alcoholAgeGate18Plus i18n key`, () => {
+  test(`${form.label}: uses ageGate18Plus i18n key`, () => {
     const src = loadSource(form.file)
     assert.match(
       src,
-      /alcoholAgeGate18Plus/,
-      `${form.file} must reference Common.alcoholAgeGate18Plus i18n key for the checkbox label`,
+      /ageGate18Plus/,
+      `${form.file} must reference Common.ageGate18Plus i18n key for the checkbox label`,
     )
   })
 }
 
-test('messages/{en,fr,es}.json: alcoholAgeGate18Plus exists and is non-empty in all locales', () => {
+test('messages/{en,fr,es}.json: ageGate18Plus exists and is non-empty in all locales', () => {
   for (const loc of ['en', 'fr', 'es'] as const) {
     const messages = JSON.parse(
       readFileSync(resolve(project, 'messages', `${loc}.json`), 'utf-8'),
     ) as Record<string, Record<string, string>>
-    const val = messages.Common?.alcoholAgeGate18Plus
+    const val = messages.Common?.ageGate18Plus
     assert.ok(
       typeof val === 'string' && val.trim().length > 0,
-      `messages/${loc}.json must have Common.alcoholAgeGate18Plus non-empty`,
+      `messages/${loc}.json must have Common.ageGate18Plus non-empty`,
     )
     assert.match(
       val ?? '',
       /18/,
-      `messages/${loc}.json Common.alcoholAgeGate18Plus must mention "18" (the legal threshold)`,
+      `messages/${loc}.json Common.ageGate18Plus must mention "18" (the legal threshold)`,
     )
   }
 })
 
-test('messages: alcoholAgeGate18Plus is translated (FR + ES differ from EN)', () => {
+test('messages: ageGate18Plus is translated (FR + ES differ from EN)', () => {
   const load = (loc: string) =>
     (JSON.parse(readFileSync(resolve(project, 'messages', `${loc}.json`), 'utf-8'))
-      .Common.alcoholAgeGate18Plus as string)
+      .Common.ageGate18Plus as string)
   assert.notEqual(load('fr'), load('en'), 'FR age gate must differ from EN (real translation)')
   assert.notEqual(load('es'), load('en'), 'ES age gate must differ from EN (real translation)')
   assert.notEqual(load('fr'), load('es'), 'FR and ES age gate must differ from each other')

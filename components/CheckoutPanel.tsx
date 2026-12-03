@@ -617,7 +617,7 @@ function CheckoutPanelInner({
               data-test="age-gate-18plus"
             />
             <span className="text-[11px] font-light text-[#717170] leading-[1.5]">
-              {tCommon('alcoholAgeGate18Plus')}
+              {tCommon('ageGate18Plus')}
             </span>
           </label>
         )}
