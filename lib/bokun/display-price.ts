@@ -22,6 +22,17 @@
 import type { Tour } from '../types/cms.ts'
 
 /**
+ * seoDescription may contain the token `{price}`. Swap it for the price
+ * already resolved on the tour (live Bokun when present, otherwise the
+ * snapshot rate). The CMS copy never stores a fixed dollar amount.
+ */
+export function withResolvedSeoPrice<T extends Pick<Tour, 'price' | 'seoDescription'>>(tour: T): T {
+  const seo = tour.seoDescription
+  if (!seo || !seo.includes('{price}')) return tour
+  return { ...tour, seoDescription: seo.replaceAll('{price}', String(tour.price)) }
+}
+
+/**
  * Pick the price a surface should display: the live value when it is a real
  * positive number, otherwise the snapshot fallback. Mirrors the null-tolerant
  * contract of computeMinStartingPrice (lib/bokun/live-prices.ts) — 0, negative,

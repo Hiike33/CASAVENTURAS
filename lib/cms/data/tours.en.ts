@@ -153,7 +153,7 @@ const rawTours: Tour[] = [
     pickup: 'Self-access at the Casa Santurce rooftop, San Juan',
     includes: 'Tropical refreshment',
     description: 'Instructor Zoe teaches absolute beginners on the Casa Santurce rooftop at sunset. Panoramic San Juan view, social atmosphere.',
-    seoDescription: 'Salsa class in San Juan — beginner-friendly rooftop lesson with instructor Zoe at sunset. $65/person at Casa Santurce rooftop.',
+    seoDescription: 'Salsa class in San Juan — beginner-friendly rooftop lesson with instructor Zoe at sunset. ${price}/person at Casa Santurce rooftop.',
     highlights: [
       '2–3h salsa initiation with instructor Zoe',
       'Tropical refreshment at the end of the class',

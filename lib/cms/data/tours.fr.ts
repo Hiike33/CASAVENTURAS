@@ -151,7 +151,7 @@ const rawTours: Tour[] = [
     pickup: 'Accès libre au rooftop Casa Santurce, San Juan',
     includes: 'Rafraîchissement tropical',
     description: "La professeure Zoe initie les débutants absolus sur le rooftop de Casa Santurce au coucher du soleil. Vue panoramique sur San Juan, ambiance conviviale.",
-    seoDescription: "Cours de salsa à San Juan — débutants bienvenus sur le rooftop de Casa Santurce au coucher du soleil. 65 $/personne avec Zoe.",
+    seoDescription: "Cours de salsa à San Juan — débutants bienvenus sur le rooftop de Casa Santurce au coucher du soleil. {price} $/personne avec Zoe.",
     highlights: [
       'Initiation à la salsa de 2 à 3h avec la professeure Zoe',
       'Rafraîchissement tropical à la fin du cours',

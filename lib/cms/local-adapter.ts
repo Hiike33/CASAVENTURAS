@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
 import { getLiveStartingPrice } from '@/lib/bokun/live-prices-cached'
 import { enrichWithLivePrices } from './live-price-enrichment'
+import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 // Static imports per locale. Next.js / Webpack tree-shake the ones that are
 // unused on a given page, so bundle cost is paid only when needed.
@@ -55,7 +56,8 @@ export class LocalAdapter implements CMSAdapter {
       DATA[locale].tours.tours,
       bokunSnapshot as BokunSnapshotMap,
     )
-    return enrichWithLivePrices(enriched, getLiveStartingPrice)
+    const live = await enrichWithLivePrices(enriched, getLiveStartingPrice)
+    return live.map(withResolvedSeoPrice)
   }
 
   async getTour(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<Tour | null> {
@@ -66,7 +68,7 @@ export class LocalAdapter implements CMSAdapter {
     const match = enriched.find(t => t.slug === slug)
     if (!match) return null
     const [withLive] = await enrichWithLivePrices([match], getLiveStartingPrice)
-    return withLive ?? match
+    return withResolvedSeoPrice(withLive ?? match)
   }
 
   async getReviews(filterTour?: string, locale: Locale = DEFAULT_LOCALE): Promise<Review[]> {

@@ -212,7 +212,7 @@ export const terms: LegalPage = {
       n: '6',
       title: 'Menores',
       blocks: [
-        { kind: 'p', html: 'Los menores de 18 años deben ir acompañados por un padre o tutor legal, que es responsable del menor durante todo el tour. El Yunque y Catamarán aceptan niños a partir de 5 años; Salsa Rooftop es 18+ (se sirve alcohol). El tutor que reserva da consentimiento expreso en nombre de cualquier menor del grupo a estos Términos, incluida la asunción de riesgos de la sección 5.' },
+        { kind: 'p', html: 'Los menores de 18 años deben ir acompañados por un padre o tutor legal, que es responsable del menor durante todo el tour. El Yunque y Catamarán aceptan niños a partir de 5 años; Salsa Rooftop es 18+. El tutor que reserva da consentimiento expreso en nombre de cualquier menor del grupo a estos Términos, incluida la asunción de riesgos de la sección 5.' },
       ],
     },
     {

@@ -141,7 +141,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : 'Panoramic San Juan view, social atmosphere.'
   return {
     title,
-    description: tour.seoDescription ?? tour.description,
+    // {price} in seoDescription is filled from the Bokun-enriched tour.price
+    // (live catalog, then the committed snapshot). No fixed dollar amount.
+    description: (tour.seoDescription ?? tour.description).replaceAll('{price}', String(tour.price)),
     alternates: localizedAlternates('/tours/salsa', locale as Locale, siteConfig.url),
     openGraph: {
       title: tour.name,

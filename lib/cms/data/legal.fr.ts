@@ -227,7 +227,7 @@ export const terms: LegalPage = {
       n: '6',
       title: 'Mineurs',
       blocks: [
-        { kind: 'p', html: "Les participants de moins de 18 ans doivent être accompagnés d'un parent ou tuteur légal, qui est responsable du mineur pendant toute la durée du tour. Les tours El Yunque et Catamaran accueillent les enfants dès 5 ans ; Salsa Rooftop est réservé aux 18 ans et plus (de l'alcool est servi). Le responsable qui réserve donne son consentement exprès au nom de tout mineur du groupe sur ces Conditions, y compris l'acceptation des risques de la section 5." },
+        { kind: 'p', html: "Les participants de moins de 18 ans doivent être accompagnés d'un parent ou tuteur légal, qui est responsable du mineur pendant toute la durée du tour. Les tours El Yunque et Catamaran accueillent les enfants dès 5 ans ; Salsa Rooftop est réservé aux 18 ans et plus. Le responsable qui réserve donne son consentement exprès au nom de tout mineur du groupe sur ces Conditions, y compris l'acceptation des risques de la section 5." },
       ],
     },
     {

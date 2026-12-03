@@ -212,7 +212,7 @@ export const terms: LegalPage = {
       n: '6',
       title: 'Minors',
       blocks: [
-        { kind: 'p', html: 'Guests under 18 must be accompanied by a parent or legal guardian, who is responsible for the minor throughout the tour. The El Yunque and Catamaran tours welcome children aged 5 and up; Salsa Rooftop is 18+ (alcohol is served). The booking guardian expressly consents on behalf of any minor in the party to these Terms, including the assumption of risk in section 5.' },
+        { kind: 'p', html: 'Guests under 18 must be accompanied by a parent or legal guardian, who is responsible for the minor throughout the tour. The El Yunque and Catamaran tours welcome children aged 5 and up; Salsa Rooftop is 18+. The booking guardian expressly consents on behalf of any minor in the party to these Terms, including the assumption of risk in section 5.' },
       ],
     },
     {

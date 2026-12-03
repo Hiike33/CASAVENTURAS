@@ -151,7 +151,7 @@ const rawTours: Tour[] = [
     pickup: 'Acceso libre en la azotea Casa Santurce, San Juan',
     includes: 'Refresco tropical',
     description: 'La instructora Zoe enseña los primeros pasos de salsa en la azotea de Casa Santurce al atardecer. Vista panorámica de San Juan, ambiente social.',
-    seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Desde $65 por persona.',
+    seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Desde ${price} por persona.',
     highlights: [
       'Iniciación a la salsa de 2–3h con la instructora Zoe',
       'Refresco tropical al final de la clase',
