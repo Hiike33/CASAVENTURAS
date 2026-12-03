@@ -218,7 +218,7 @@ export const articles: Article[] = [
         kind: 'p',
         html: 'In a typical evening: a mix of couples, solo travelers, friend groups, ages roughly 22 to 65. About 70% of attendees have never taken a salsa lesson before. Most are tourists; a few locals join occasionally. There is no "level" to fit into — the class starts at zero every single time.',
       },
-      { kind: 'h2', text: 'The format (5 PM start, ~75 minutes)' },
+      { kind: 'h2', text: 'The format (5 PM start, 1 hour)' },
       {
         kind: 'ul',
         items: [

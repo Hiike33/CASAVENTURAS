@@ -218,7 +218,7 @@ export const articles: Article[] = [
         kind: 'p',
         html: 'En una velada típica: una mezcla de parejas, viajeros solos y grupos de amigos, edades entre 22 y 65 años aproximadamente. Cerca del 70 % de los asistentes no ha tomado nunca una clase de salsa. La mayoría son turistas; algunos locales se suman ocasionalmente. No existe un "nivel" en el que tenga que encajar: la clase empieza desde cero en cada sesión.',
       },
-      { kind: 'h2', text: 'El formato (inicio a las 17:00, ~75 minutos)' },
+      { kind: 'h2', text: 'El formato (inicio a las 17:00, 1 hora)' },
       {
         kind: 'ul',
         items: [

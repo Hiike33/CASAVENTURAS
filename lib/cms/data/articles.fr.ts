@@ -218,7 +218,7 @@ export const articles: Article[] = [
         kind: 'p',
         html: 'Lors d’une soirée typique : un mélange de couples, voyageurs solos et groupes d’amis, âges compris entre 22 et 65 ans environ. Près de 70 % des participants n’ont jamais pris de cours de salsa auparavant. La majorité sont des touristes ; quelques habitants de l’île se joignent occasionnellement. Il n’existe pas de « niveau » dans lequel vous devriez vous insérer, le cours démarre à zéro à chaque session.',
       },
-      { kind: 'h2', text: 'Le format (début à 17 h 00, ~75 minutes)' },
+      { kind: 'h2', text: 'Le format (début à 17 h 00, 1 heure)' },
       {
         kind: 'ul',
         items: [
