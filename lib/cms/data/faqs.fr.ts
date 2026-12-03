@@ -175,7 +175,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'sal-time',
       question: "À quelle heure commence le cours de salsa ?",
-      answer: "Tous les jours à 17h. Le cours dure 2 à 3 heures et inclut un rafraîchissement tropical à la fin pendant que le soleil se couche sur la skyline de San Juan.",
+      answer: "Tous les jours à 17h. Le cours dure 1 heure et inclut un rafraîchissement tropical à la fin pendant que le soleil se couche sur la skyline de San Juan.",
     },
     {
       id: 'sal-wear',

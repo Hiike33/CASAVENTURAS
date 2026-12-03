@@ -145,7 +145,7 @@ const rawTours: Tour[] = [
     thumbBg: '#1E0E08',
     price: 65,
     priceNote: 'par personne, rafraîchissement inclus',
-    duration: '2–3h',
+    duration: '1h',
     groupSize: 'Ouvert',
     level: 'Débutant',
     pickup: 'Accès libre au rooftop Casa Santurce, San Juan',
@@ -153,7 +153,7 @@ const rawTours: Tour[] = [
     description: "La professeure Zoe initie les débutants absolus sur le rooftop de Casa Santurce au coucher du soleil. Vue panoramique sur San Juan, ambiance conviviale.",
     seoDescription: "Cours de salsa à San Juan — débutants bienvenus sur le rooftop de Casa Santurce au coucher du soleil. {price} $/personne avec Zoe.",
     highlights: [
-      'Initiation à la salsa de 2 à 3h avec la professeure Zoe',
+      'Initiation à la salsa de 1h avec la professeure Zoe',
       'Rafraîchissement tropical à la fin du cours',
       'Coucher de soleil depuis le rooftop de Casa Santurce',
       "Ambiance conviviale, rencontre d'autres voyageurs",

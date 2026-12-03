@@ -145,7 +145,7 @@ const rawTours: Tour[] = [
     thumbBg: '#1E0E08',
     price: 65,
     priceNote: 'por persona, refresco incluido',
-    duration: '2–3h',
+    duration: '1h',
     groupSize: 'Abierto',
     level: 'Principiante',
     pickup: 'Acceso libre en la azotea Casa Santurce, San Juan',
@@ -153,7 +153,7 @@ const rawTours: Tour[] = [
     description: 'La instructora Zoe enseña los primeros pasos de salsa en la azotea de Casa Santurce al atardecer. Vista panorámica de San Juan, ambiente social.',
     seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Desde ${price} por persona.',
     highlights: [
-      'Iniciación a la salsa de 2–3h con la instructora Zoe',
+      'Iniciación a la salsa de 1h con la instructora Zoe',
       'Refresco tropical al final de la clase',
       'Atardecer desde la azotea de Casa Santurce',
       'Ambiente social, conozca a otros viajeros',
