@@ -222,7 +222,7 @@ export const articles: Article[] = [
       {
         kind: 'ul',
         items: [
-          '<strong>17:00</strong>, llegada, piña colada de cortesía, breve introducción de Zoe (instructora) sobre el rooftop y la música.',
+          '<strong>17:00</strong>, llegada, refresco tropical, breve introducción de Zoe (instructora) sobre el rooftop y la música.',
           '<strong>17:10 a 17:40</strong>, el paso básico (1-2-3 pausa, 5-6-7 pausa). En círculo, sin pareja. La memoria muscular se instala antes de que la presión social intervenga.',
           '<strong>17:40 a 18:00</strong>, trabajo en pareja. Las parejas rotan, nadie queda "atrapado" con alguien.',
           '<strong>18:00 a 18:15</strong>, una canción real. Toda la sala la baila entera. Fotos si así lo desea.',
@@ -231,7 +231,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Qué cambia bailar salsa en un rooftop (frente a un estudio)' },
       {
         kind: 'p',
-        html: 'Un estudio con un muro de espejos y un suelo de madera es probablemente el peor lugar para una primera clase: se observa a sí mismo tropezar. Un rooftop al atardecer, la brisa del mar, el horizonte de San Juan, una bebida en la mano: exactamente la misma clase, pero sin la sensación de ser observado. A título indicativo, alrededor del 90 % de nuestros participantes en la clase de salsa la describen como la actividad más memorable de su estancia en Puerto Rico.',
+        html: 'Un estudio con un muro de espejos y un suelo de madera es probablemente el peor lugar para una primera clase: se observa a sí mismo tropezar. Un rooftop al atardecer, la brisa del mar, el horizonte de San Juan, un refresco en la mano: exactamente la misma clase, pero sin la sensación de ser observado. A título indicativo, alrededor del 90 % de nuestros participantes en la clase de salsa la describen como la actividad más memorable de su estancia en Puerto Rico.',
       },
       { kind: 'h2', text: 'El único miedo mal ubicado' },
       {
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Después de la clase' },
       {
         kind: 'p',
-        html: 'El rooftop permanece abierto después de las 18:15. Puede prolongar la velada con una copa frente al atardecer, o dirigirse a uno de los bares de salsa locales de Santurce: hacia las 21:00, la Calle Loíza se anima. La mayoría de nuestros participantes procede exactamente así. Ahora tiene las bases para sostenerse en una pista de desconocidos.',
+        html: 'El rooftop permanece abierto después de las 18:15. Puede quedarse para el atardecer, o dirigirse a una pista de salsa en Santurce: hacia las 21:00, la Calle Loíza se anima. La mayoría de nuestros participantes procede exactamente así. Ahora tiene las bases para sostenerse en una pista de desconocidos.',
       },
       {
         kind: 'p',
@@ -561,7 +561,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Fondeados en Punta Arena (9:30 a 15:00)' },
       {
         kind: 'p',
-        html: 'Punta Arena se encuentra en la punta oeste de Vieques, resguardada, con una larga playa de arena blanca y un parche de coral aproximadamente a 100 m del barco. Fondeamos en 4 a 5 metros de agua sobre fondo arenoso: entrada por la escalera de baño segura para los niños. Las actividades fluyen naturalmente: máscaras y aletas disponibles, nada hacia el arrecife cuando quiera, regresa cuando quiera. El almuerzo a bordo se sirve hacia las 12:30: sándwiches frescos, fruta, bebidas. Sin menú, solamente lo que el capitán preparó por la mañana.',
+        html: 'Punta Arena se encuentra en la punta oeste de Vieques, resguardada, con una larga playa de arena blanca y un parche de coral aproximadamente a 100 m del barco. Fondeamos en 4 a 5 metros de agua sobre fondo arenoso: entrada por la escalera de baño segura para los niños. Las actividades fluyen naturalmente: máscaras y aletas disponibles, nada hacia el arrecife cuando quiera, regresa cuando quiera. El almuerzo a bordo se sirve hacia las 12:30: sándwiches frescos, fruta, refrescos. Sin menú, solamente lo que el capitán preparó por la mañana.',
       },
       {
         kind: 'callout',
@@ -571,7 +571,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La navegación de regreso y el atardecer (15:30 a 17:30)' },
       {
         kind: 'p',
-        html: 'Levado del ancla hacia las 15:30. El viento ha rolado: el regreso de tarde es una navegación más rápida (a popa), a menudo solo a vela. La puesta de sol detrás de la silueta de la isla principal de Puerto Rico ocurre entre las 17:00 y las 17:30 según el mes. Bebidas frías en cubierta. La mayoría de los participantes describe esta hora como el mejor momento de la jornada.',
+        html: 'Levado del ancla hacia las 15:30. El viento ha rolado: el regreso de tarde es una navegación más rápida (a popa), a menudo solo a vela. La puesta de sol detrás de la silueta de la isla principal de Puerto Rico ocurre entre las 17:00 y las 17:30 según el mes. Refrescos fríos en cubierta. La mayoría de los participantes describe esta hora como el mejor momento de la jornada.',
       },
       { kind: 'h2', text: 'Regreso a su hotel (17:30 a 19:00)' },
       {
@@ -581,7 +581,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Lo que arruina la jornada' },
       {
         kind: 'p',
-        html: 'Olvidar el protector solar "reef-safe" (el sol sobre el agua se refleja doblemente). Llevar una prenda gruesa de algodón que se impregna de salpicaduras. Saltarse el desayuno (la recogida a las 5:30 resulta dura con el estómago vacío). Llevar objetos de valor cuya pérdida por la borda no soportaría. Consumir alcohol durante la navegación de la mañana (sol caribeño + alcohol + movimiento del barco = la jornada equivocada).',
+        html: 'Olvidar el protector solar "reef-safe" (el sol sobre el agua se refleja doblemente). Llevar una prenda gruesa de algodón que se impregna de salpicaduras. Saltarse el desayuno (la recogida a las 5:30 resulta dura con el estómago vacío). Llevar objetos de valor cuya pérdida por la borda no soportaría..',
       },
       {
         kind: 'p',
@@ -670,16 +670,16 @@ export const articles: Article[] = [
   {
     slug: 'best-salsa-bars-in-san-juan-after-your-first-lesson',
     lastUpdated: '2026-05-23',
-    title: 'Los mejores bares de salsa en San Juan tras su primera clase: dónde ir realmente a bailar',
+    title: 'Dónde bailar salsa en San Juan después de su primera clase',
     metaDescription:
-      'Bares de salsa en San Juan recomendados por los locales: Calle Loíza, Santurce, Viejo San Juan. Dónde los principiantes son bienvenidos y dónde aún no.',
+      'Pistas de salsa en San Juan recomendadas por los locales: Calle Loíza, Santurce, Viejo San Juan. Dónde los principiantes son bienvenidos y dónde aún no.',
     excerpt: 'Tomó la clase. ¿Adónde ir a bailar de verdad? Estas son las direcciones que los locales frecuentan realmente.',
     heroImage: '/images/tours/_ta-salsa-2026-05/salsa-couple-club-night.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
         kind: 'p',
-        html: 'Después de nuestra clase de salsa de las 17:00 en el rooftop Casa Santurce, la pregunta más frecuente es "¿adónde vamos ahora?". La mayoría de los blogs de viaje citan "La Factoria" porque es famoso, y omiten los bares específicamente de salsa que existen en San Juan. Esta es la lista local, ordenada por accesibilidad para principiantes.',
+        html: 'Después de nuestra clase de salsa de las 17:00 en el rooftop Casa Santurce, la pregunta más frecuente es "¿adónde vamos ahora?". La mayoría de los blogs de viaje citan "La Factoria" porque es famoso, y omiten las pistas de salsa que existen en San Juan. Esta es la lista local, ordenada por accesibilidad para principiantes.',
       },
       { kind: 'h2', text: 'La respuesta rápida' },
       {
@@ -693,7 +693,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Factoria (Viejo San Juan)' },
       {
         kind: 'p',
-        html: 'El bar puertorriqueño más célebre del mundo: lleva años figurando en los rankings del Travel Channel. Varias salas, pista de salsa al fondo, acceso sin reserva posible. La afluencia culmina de jueves a sábado después de las 23:00. Accesible para principiantes porque la clientela es mitad turista, nadie juzgará su paso básico. Las bebidas son caras según los estándares locales (~12 USD) pero los cócteles de ron son serios.',
+        html: 'Una sala de salsa entre las más conocidas de Puerto Rico. Lleva años figurando en los rankings del Travel Channel. Varias salas, pista de salsa al fondo, acceso sin reserva posible. La afluencia culmina de jueves a sábado después de las 23:00. Accesible para principiantes porque la clientela es mitad turista, nadie juzgará su paso básico.',
       },
       { kind: 'h2', text: 'Wala Wala (Calle Loíza, Santurce)' },
       {
@@ -703,7 +703,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Respuesta (Calle Loíza)' },
       {
         kind: 'p',
-        html: 'La salsa local tomada en serio. La clientela vino a bailar, no a beber y conversar. Si tomó nuestra clase y se siente cómodo en el paso básico, podrá sostener su lugar. Si aún flota sobre el conteo, observe desde el costado primero: aprenderá más en 30 minutos de observación que en otra clase.',
+        html: 'La salsa local tomada en serio. La clientela vino a bailar, no a quedarse conversando. Si tomó nuestra clase y se siente cómodo en el paso básico, podrá sostener su lugar. Si aún flota sobre el conteo, observe desde el costado primero: aprenderá más en 30 minutos de observación que en otra clase.',
       },
       { kind: 'h2', text: 'Tres Cuartos (Santurce)' },
       {
@@ -713,7 +713,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'La Calle Loíza en Santurce está a 10 minutos en Uber del Viejo San Juan o de Condado. Puede tomar la primera copa en La Factoria y luego dirigirse a Loíza para el final de la noche: circuito clásico.',
+        html: 'La Calle Loíza en Santurce está a 10 minutos en Uber del Viejo San Juan o de Condado. Puede empezar en La Factoria y luego dirigirse a Loíza para el final de la noche: circuito clásico.',
       },
       { kind: 'h2', text: 'Qué esperar en la pista' },
       {
@@ -725,7 +725,7 @@ export const articles: Article[] = [
         kind: 'ul',
         items: [
           'Evite el clip de billetes de turista y el reloj llamativo, los robos al descuido son raros pero la discreción se aprecia.',
-          'Evite pedir un cóctel de nombre afrutado en un bar local, pida una Medalla o un ron con cola y mézclese con la escena.',
+          'Evite cruzar el centro de la pista mientras suena un tema. Rodee a quienes bailan.',
           'Evite fotografiar a otros bailarines sin su consentimiento. La pista es un momento privado para ellos.',
           'Evite quedarse más allá de las 4:00 la primera noche, gestione el tempo, vino por una semana, no por una noche.',
         ],
@@ -783,7 +783,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'La clase incluye una piña colada de cortesía a la llegada, considere que sostendrá una bebida durante los primeros 10 minutos. ¿Atuendo blanco con cóctel tropical? Riesgo calculado.',
+        html: 'La clase incluye un refresco tropical a la llegada, considere que lo sostendrá durante los primeros 10 minutos. ¿Atuendo blanco junto a un refresco? Riesgo calculado.',
       },
       { kind: 'h2', text: 'Para dejar en el hotel' },
       {
@@ -798,7 +798,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Para llevar consigo' },
       {
         kind: 'p',
-        html: 'Teléfono (para las fotos del final del cours), un poco de efectivo para propinas en el bar, gafas de sol para la llegada al rooftop mientras el sol está aún alto, y una actitud abierta. La clase es más social que instructiva: preséntese curioso, salga capaz de bailar un básico.',
+        html: 'Teléfono (para las fotos del final del cours), un poco de efectivo para una propina, gafas de sol para la llegada al rooftop mientras el sol está aún alto, y una actitud abierta. La clase es más social que instructiva: preséntese curioso, salga capaz de bailar un básico.',
       },
       {
         kind: 'p',
@@ -848,7 +848,7 @@ export const articles: Article[] = [
           '<strong>El Gran Combo, "Y No Hago Más Na\'"</strong> (1983). Energía pura de la isla. La mitad de las bodas de la isla pondrán este tema.',
           '<strong>Ruben Blades, "Pedro Navaja"</strong> (1978). La salsa como narración. Novela urbana de 7 minutos en forma de canción.',
           '<strong>Celia Cruz, "La Vida Es Un Carnaval"</strong> (1998). Celia en su última etapa, puerta de entrada accesible al género.',
-          '<strong>Marc Anthony, "Vivir Mi Vida"</strong> (2013). Salsa contemporánea, todavía sonando en cada altavoz de cada bar de San Juan.',
+          '<strong>Marc Anthony, "Vivir Mi Vida"</strong> (2013). Salsa contemporánea, todavía sonando en los altavoces de San Juan.',
         ],
       },
       { kind: 'h2', text: 'La salsa frente a los demás géneros puertorriqueños' },
@@ -996,21 +996,21 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Cultura y vida nocturna' },
       {
         kind: 'p',
-        html: 'La cultura puertorriqueña se transmite por la música. No puede irse sin haber bailado — aunque sea mal. Casa Venturas organiza <a href="/tours/salsa">una clase de salsa en rooftop al atardecer</a> con Zoe, nuestra instructora profesional, diseñada para principiantes absolutos (sí, incluidos los que juran no poder bailar). Para la escena social, La Placita de Santurce los jueves y viernes por la noche es donde van los locales — bandas de salsa en vivo, fiesta callejera con luces de neón. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Nuestra guía de mejores bares de salsa</a> tiene la lista completa.',
+        html: 'La cultura puertorriqueña se transmite por la música. No puede irse sin haber bailado — aunque sea mal. Casa Venturas organiza <a href="/tours/salsa">una clase de salsa en rooftop al atardecer</a> con Zoe, nuestra instructora profesional, diseñada para principiantes absolutos (sí, incluidos los que juran no poder bailar). Para la escena social, La Placita de Santurce los jueves y viernes por la noche es donde van los locales — bandas de salsa en vivo, fiesta callejera con luces de neón. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Nuestra guía para bailar salsa en San Juan</a> tiene la lista completa.',
       },
       {
         kind: 'ul',
         items: [
-          'Clase de salsa en rooftop al atardecer (Casa Santurce — grupo pequeño, piña colada gratis).',
+          'Clase de salsa en rooftop al atardecer (Casa Santurce — grupo pequeño, refresco tropical).',
           'La Placita de Santurce (fiesta callejera jueves y viernes).',
           'Conuco en el Viejo San Juan (música en vivo, locales después del trabajo).',
           'Clubes de reggaetón en Condado (fuerte, tarde, divertido si es lo suyo).',
         ],
       },
-      { kind: 'h2', text: 'Cocina y cultura del ron' },
+      { kind: 'h2', text: 'Cocina local' },
       {
         kind: 'p',
-        html: 'La cocina puertorriqueña es más feculenta que la cubana, menos picante que la dominicana, con ron que atraviesa todo. El mofongo es el plato emblemático — plátano verde majado con ajo, frecuentemente relleno de camarones o cerdo. El lechón (cerdo asado entero) es la obsesión del fin de semana — suba a Guavate en las montañas centrales un domingo y olerá los lechoneras a kilómetros. Mercados locales como La Placita funcionan como food halls y vida nocturna a la vez. Y el ron: Casa Bacardí (destilería de Cataño) es el tour famoso, pero Don Q en Ponce también vale el viaje si dispone de un día.',
+        html: 'La cocina puertorriqueña es más feculenta que la cubana, menos picante que la dominicana. El mofongo es el plato emblemático — plátano verde majado con ajo, frecuentemente relleno de camarones o cerdo. El lechón (cerdo asado entero) es la obsesión del fin de semana — suba a Guavate en las montañas centrales un domingo y olerá los lechoneras a kilómetros. Mercados locales como La Placita funcionan como food halls y vida nocturna a la vez.',
       },
       {
         kind: 'ul',
@@ -1018,7 +1018,7 @@ export const articles: Article[] = [
           'Lechón en la Lechonera Los Pinos (Guavate, almuerzo dominical).',
           'Mofongo en El Jibarito (Viejo San Juan, aprobado por los locales).',
           'Pinchos en los puestos de La Placita.',
-          'Tour de Casa Bacardí (Cataño — ferry desde el Viejo San Juan).',
+          'Un café en el Viejo San Juan después de un paseo matutino.',
         ],
       },
       { kind: 'h2', text: 'Imprescindibles del Viejo San Juan' },
@@ -1032,13 +1032,13 @@ export const articles: Article[] = [
           'Fortaleza El Morro (hora dorada del atardecer).',
           'Castillo San Cristóbal (menos concurrido, vistas similares).',
           'Caminar de la Caleta de San Juan hasta la Calle del Sol.',
-          'Tomar una piragua (hielo raspado) en un puesto callejero.',
+          'Una piragua (hielo raspado) en un puesto callejero.',
         ],
       },
       { kind: 'h2', text: 'Tesoros ocultos fuera del circuito turístico' },
       {
         kind: 'p',
-        html: 'Aquí es donde se pone interesante. Los folletos del bus turístico nunca los mencionan — requieren un guía local, un coche de alquiler o conocimiento de primera mano. Algunos de nuestros favoritos: el tobogán natural y la liana al interior de <a href="/tours/el-yunque">El Yunque</a> (llevamos grupos allí fuera de los senderos marcados, una caminata de 40 minutos que los grandes tours no pueden hacer por restricciones de tamaño de grupo); el fondeadero de Punta Arena en Vieques (navegamos allí en la <a href="/tours/catamaran">jornada catamarán</a> — fondo de arena, entrada a pie por aguas poco profundas, sin bar, sin música, sin multitud, el tipo de playa que pensaba que solo existía en fotos de stock del Caribe); la Cueva Ventana en Arecibo (cueva en acantilado con una abertura en forma de ventana que enmarca el valle kárstico — los petroglifos taínos precolombinos siguen visibles en la roca; visite al amanecer para evitar la llegada del bus turístico hacia las 10:00); el Charco Frío en San Lorenzo (una serie de pozas de agua fría que descienden en cascada por la Cordillera, a menos de 2 horas de San Juan pero con sensación de estar en el otro extremo de la isla, agua nadable de diciembre a mayo). Ninguno aparece en los top-10 estándar. Recompensan a los viajeros dispuestos a conducir un poco, caminar 30-60 minutos o preguntar a un local dónde realmente va los fines de semana.',
+        html: 'Aquí es donde se pone interesante. Los folletos del bus turístico nunca los mencionan — requieren un guía local, un coche de alquiler o conocimiento de primera mano. Algunos de nuestros favoritos: el tobogán natural y la liana al interior de <a href="/tours/el-yunque">El Yunque</a> (llevamos grupos allí fuera de los senderos marcados, una caminata de 40 minutos que los grandes tours no pueden hacer por restricciones de tamaño de grupo); el fondeadero de Punta Arena en Vieques (navegamos allí en la <a href="/tours/catamaran">jornada catamarán</a> — fondo de arena, entrada a pie por aguas poco profundas, sin puesto, sin música, sin multitud, el tipo de playa que pensaba que solo existía en fotos de stock del Caribe); la Cueva Ventana en Arecibo (cueva en acantilado con una abertura en forma de ventana que enmarca el valle kárstico — los petroglifos taínos precolombinos siguen visibles en la roca; visite al amanecer para evitar la llegada del bus turístico hacia las 10:00); el Charco Frío en San Lorenzo (una serie de pozas de agua fría que descienden en cascada por la Cordillera, a menos de 2 horas de San Juan pero con sensación de estar en el otro extremo de la isla, agua nadable de diciembre a mayo). Ninguno aparece en los top-10 estándar. Recompensan a los viajeros dispuestos a conducir un poco, caminar 30-60 minutos o preguntar a un local dónde realmente va los fines de semana.',
       },
       {
         kind: 'ul',

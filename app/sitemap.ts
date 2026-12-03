@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/contact', changeFrequency: 'monthly', priority: 0.7, lastModified: new Date('2026-05-29') },
     { path: '/privacy', changeFrequency: 'yearly', priority: 0.2, lastModified: new Date(privacy.lastUpdated) },
     { path: '/terms', changeFrequency: 'yearly', priority: 0.2, lastModified: new Date(terms.lastUpdated) },
+    { path: '/sms', changeFrequency: 'yearly', priority: 0.2, lastModified: new Date('2026-05-29') },
     { path: '/cookies', changeFrequency: 'yearly', priority: 0.2, lastModified: new Date(cookies.lastUpdated) },
     ...tours.map(t => ({
       path: `/tours/${t.slug}`,

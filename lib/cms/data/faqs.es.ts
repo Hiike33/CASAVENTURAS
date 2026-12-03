@@ -172,7 +172,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'sal-time',
       question: '¿A qué hora empieza la clase de salsa?',
-      answer: 'Todos los días a las 5 PM. La clase dura 2 a 3 horas e incluye una piña colada gratis al final mientras el sol se esconde sobre el skyline de San Juan.',
+      answer: 'Todos los días a las 5 PM. La clase dura 2 a 3 horas e incluye un refresco tropical al final mientras el sol se esconde sobre el skyline de San Juan.',
     },
     {
       id: 'sal-wear',

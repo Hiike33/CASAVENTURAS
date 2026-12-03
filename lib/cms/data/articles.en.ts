@@ -222,7 +222,7 @@ export const articles: Article[] = [
       {
         kind: 'ul',
         items: [
-          '<strong>5:00 PM</strong> — arrival, free piña colada, brief intro from Zoe (the instructor) about the rooftop and the music.',
+          '<strong>5:00 PM</strong> — arrival, tropical refreshment, brief intro from Zoe (the instructor) about the rooftop and the music.',
           '<strong>5:10–5:40 PM</strong> — the basic step (1-2-3 pause, 5-6-7 pause). Done in a circle, no partners yet. Builds muscle memory before the social pressure.',
           '<strong>5:40–6:00 PM</strong> — partner work. You rotate — nobody is "stuck" with a partner.',
           '<strong>6:00–6:15 PM</strong> — a real song. Everyone dances it through. Photos if you want them.',
@@ -231,7 +231,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'What rooftop salsa feels like (vs a dance studio)' },
       {
         kind: 'p',
-        html: 'A studio with a wall of mirrors and a wooden floor is the worst place to take a first lesson — you watch yourself struggle. A rooftop at sunset, breeze coming off the ocean, San Juan skyline, a drink in hand: the same exact lesson, but you do not feel observed. Anecdotally about 90% of our salsa guests describe it as the most fun activity of their Puerto Rico trip.',
+        html: 'A studio with a wall of mirrors and a wooden floor is the worst place to take a first lesson — you watch yourself struggle. A rooftop at sunset, breeze coming off the ocean, San Juan skyline, a refreshment in hand: the same exact lesson, but you do not feel observed. Anecdotally about 90% of our salsa guests describe it as the most fun activity of their Puerto Rico trip.',
       },
       { kind: 'h2', text: 'The one fear that is wrong' },
       {
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'After the class' },
       {
         kind: 'p',
-        html: 'The rooftop stays open after 6:15 PM. You can hang for a sunset drink, or head out to one of the local salsa bars in Santurce — by 9 PM Calle Loiza opens up. Most guests do exactly that. Now you can hold your own on a floor of strangers.',
+        html: 'The rooftop stays open after 6:15 PM. You can stay for the sunset, or head out to a salsa dance floor in Santurce — by 9 PM Calle Loiza opens up. Most guests do exactly that. Now you can hold your own on a floor of strangers.',
       },
       {
         kind: 'p',
@@ -561,7 +561,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Anchored at Punta Arena (9:30 AM–3:00 PM)' },
       {
         kind: 'p',
-        html: 'Punta Arena is on the western tip of Vieques, sheltered, with a long white sand beach and a coral patch about 100m off the boat. We anchor in 4–5m of water with sand bottom — kid-safe entry from the swim ladder. Activities are organic: snorkel mask + fins are out, you swim to the reef when you want, swim back when you want. On-board lunch is served around 12:30: fresh sandwiches, fruit, drinks. No menu — just what the captain prepped that morning.',
+        html: 'Punta Arena is on the western tip of Vieques, sheltered, with a long white sand beach and a coral patch about 100m off the boat. We anchor in 4–5m of water with sand bottom — kid-safe entry from the swim ladder. Activities are organic: snorkel mask + fins are out, you swim to the reef when you want, swim back when you want. On-board lunch is served around 12:30: fresh sandwiches, fruit, and refreshments. No menu — just what the captain prepped that morning.',
       },
       {
         kind: 'callout',
@@ -571,7 +571,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'The sail back + sunset (3:30–5:30 PM)' },
       {
         kind: 'p',
-        html: 'Anchor up around 3:30 PM. The wind has shifted — afternoon return is a faster sail (downwind), often under sail alone. Sunset over the Puerto Rico mainland silhouette around 5:00–5:30 PM depending on month. Cold drinks on deck. Most guests describe this hour as the best part of the day.',
+        html: 'Anchor up around 3:30 PM. The wind has shifted — afternoon return is a faster sail (downwind), often under sail alone. Sunset over the Puerto Rico mainland silhouette around 5:00–5:30 PM depending on month. Cold refreshments on deck. Most guests describe this hour as the best part of the day.',
       },
       { kind: 'h2', text: 'Back to your hotel (5:30–7:00 PM)' },
       {
@@ -581,7 +581,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'What kills the day' },
       {
         kind: 'p',
-        html: 'Forgetting reef-safe sunscreen (sun on water reflects 2x). Wearing a heavy cotton outfit that gets damp from spray. Skipping breakfast (the 5:30 AM pickup is brutal on an empty stomach). Bringing valuables you do not want to risk overboard. Drinking on the morning sail (Caribbean sun + alcohol + boat motion = the wrong day).',
+        html: 'Forgetting reef-safe sunscreen (sun on water reflects 2x). Wearing a heavy cotton outfit that gets damp from spray. Skipping breakfast (the 5:30 AM pickup is brutal on an empty stomach). Bringing valuables you do not want to risk overboard.',
       },
       {
         kind: 'p',
@@ -670,16 +670,16 @@ export const articles: Article[] = [
   {
     slug: 'best-salsa-bars-in-san-juan-after-your-first-lesson',
     lastUpdated: '2026-05-23',
-    title: 'Best salsa bars in San Juan after your first lesson: where to actually go dance',
+    title: 'Where to dance salsa in San Juan after your first lesson',
     metaDescription:
-      'San Juan salsa bars locals recommend — Calle Loíza, Santurce, Old San Juan. Where beginners are welcome and where you should not show up yet.',
+      'San Juan salsa floors locals recommend: Calle Loíza, Santurce, Old San Juan. Where beginners are welcome and where you should not show up yet.',
     excerpt: 'You took the class. Now where do you go to dance for real? Here are the spots locals actually use.',
     heroImage: '/images/tours/_ta-salsa-2026-05/salsa-couple-club-night.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
         kind: 'p',
-        html: 'After our 5 PM salsa class at Casa Santurce Rooftop, the most common question from guests is "where do we go now?". Most travel blogs list "La Factoria" because it is famous, and skip the salsa-specific bars that actually exist in San Juan. Here is the local list, ranked by beginner-friendliness.',
+        html: 'After our 5 PM salsa class at Casa Santurce Rooftop, the most common question from guests is "where do we go now?". Most travel blogs list "La Factoria" because it is famous, and skip the salsa floors that actually exist in San Juan. Here is the local list, ranked by beginner-friendliness.',
       },
       { kind: 'h2', text: 'The quick answer' },
       {
@@ -693,7 +693,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Factoria (Old San Juan)' },
       {
         kind: 'p',
-        html: 'The world\'s most famous Puerto Rican bar — it has been on Travel Channel best-of lists for years. Multiple rooms, salsa floor in the back, walk-in possible. Crowds peak Thursday-Saturday after 11 PM. Beginner-friendly because the crowd is half-tourist, so nobody judges your basic step. Drinks are pricey by PR standards (~$12) but the rum cocktails are real.',
+        html: 'A well-known salsa room in Old San Juan. It has been on Travel Channel best-of lists for years. Multiple rooms, salsa floor in the back, walk-in possible. Crowds peak Thursday-Saturday after 11 PM. Beginner-friendly because the crowd is half-tourist, so nobody judges your basic step.',
       },
       { kind: 'h2', text: 'Wala Wala (Calle Loíza, Santurce)' },
       {
@@ -703,7 +703,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Respuesta (Calle Loíza)' },
       {
         kind: 'p',
-        html: 'Local serious salsa. The crowd actually came to dance, not to drink and chat. If you took our class and feel confident on the basic, you can hold your own. If you are wobbling on the count, watch from the side first — you will learn more in 30 minutes of observation than another lesson.',
+        html: 'Local serious salsa. The crowd actually came to dance, not to stand and chat. If you took our class and feel confident on the basic, you can hold your own. If you are wobbling on the count, watch from the side first — you will learn more in 30 minutes of observation than another lesson.',
       },
       { kind: 'h2', text: 'Tres Cuartos (Santurce)' },
       {
@@ -713,7 +713,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'Calle Loíza in Santurce is a 10-minute Uber from Old San Juan or Condado. You can do La Factoria for early drinks then Loíza for late-night dancing — common circuit.',
+        html: 'Calle Loíza in Santurce is a 10-minute Uber from Old San Juan or Condado. You can start at La Factoria, then head to Loíza for late-night dancing. Common circuit.',
       },
       { kind: 'h2', text: 'What to expect on the floor' },
       {
@@ -725,7 +725,7 @@ export const articles: Article[] = [
         kind: 'ul',
         items: [
           'Do not bring tourist money clip and flashy watch — pickpocketing is rare but discretion is appreciated.',
-          'Do not order anything fruity-named in a local bar — get a Medalla beer or a rum-and-coke and fit in.',
+          'Do not cut across the middle of the floor while a song is playing. Walk around the dancers.',
           'Do not photograph other dancers without asking. The floor is a private moment for them.',
           'Do not stay past 4 AM your first night out — pace yourself, you came for a week not for one night.',
         ],
@@ -783,7 +783,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'The class includes a free piña colada at arrival, so consider that you will be holding a drink for the first 10 minutes. White outfit on a tropical drink? Calculated risk.',
+        html: 'The class includes a tropical refreshment at arrival, so consider that you will be holding it for the first 10 minutes. A white outfit next to a refreshment is a calculated risk.',
       },
       { kind: 'h2', text: 'What to leave at the hotel' },
       {
@@ -798,7 +798,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'What to bring with' },
       {
         kind: 'p',
-        html: 'Phone (for photos at the end), a little cash for tipping the bar, sunglasses for the rooftop entry while the sun is still up, and an open attitude. The class is more social than instructional — show up curious, leave able to dance a basic.',
+        html: 'Phone (for photos at the end), a little cash for a tip, sunglasses for the rooftop entry while the sun is still up, and an open attitude. The class is more social than instructional — show up curious, leave able to dance a basic.',
       },
       {
         kind: 'p',
@@ -848,7 +848,7 @@ export const articles: Article[] = [
           '<strong>El Gran Combo — "Y No Hago Más Na\'"</strong> (1983). Pure island energy. Half the wedding parties on the island will play this.',
           '<strong>Ruben Blades — "Pedro Navaja"</strong> (1978). Salsa as storytelling. 7-minute urban novella in song form.',
           '<strong>Celia Cruz — "La Vida Es Un Carnaval"</strong> (1998). Late-career Celia, accessible entry point.',
-          '<strong>Marc Anthony — "Vivir Mi Vida"</strong> (2013). Modern salsa, still on every speaker in every San Juan bar.',
+          '<strong>Marc Anthony — "Vivir Mi Vida"</strong> (2013). Modern salsa, still on every speaker in San Juan.',
         ],
       },
       { kind: 'h2', text: 'Salsa vs the other PR genres' },
@@ -996,21 +996,21 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Culture & nightlife' },
       {
         kind: 'p',
-        html: 'Puerto Rican culture is wired through music. You cannot leave without dancing — even badly. Casa Venturas runs <a href="/tours/salsa">a rooftop salsa lesson at sunset</a> with Zoe, our pro instructor, designed for absolute beginners (yes, including those who swear they cannot dance). For the social scene, La Placita de Santurce on Thursday and Friday nights is where locals go — live salsa bands, neon-lit street party. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Our best salsa bars guide</a> has the full list.',
+        html: 'Puerto Rican culture is wired through music. You cannot leave without dancing — even badly. Casa Venturas runs <a href="/tours/salsa">a rooftop salsa lesson at sunset</a> with Zoe, our pro instructor, designed for absolute beginners (yes, including those who swear they cannot dance). For the social scene, La Placita de Santurce on Thursday and Friday nights is where locals go — live salsa bands, neon-lit street party. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Our guide to dancing salsa in San Juan</a> has the full list.',
       },
       {
         kind: 'ul',
         items: [
-          'Salsa rooftop lesson at sunset (Casa Santurce — small-group, free piña colada).',
+          'Salsa rooftop lesson at sunset (Casa Santurce — small group, tropical refreshment).',
           'La Placita Santurce (Thursday and Friday street party).',
           'Conuco in Old San Juan (live music, locals after-work).',
           'Reggaeton clubs in Condado (loud, late, fun if that is your scene).',
         ],
       },
-      { kind: 'h2', text: 'Food & rum culture' },
+      { kind: 'h2', text: 'Food culture' },
       {
         kind: 'p',
-        html: 'Puerto Rican food is starchier than Cuban, less spicy than Dominican, with rum running through everything. Mofongo is the signature dish — mashed green plantains with garlic, often stuffed with shrimp or pork. Lechón (whole roasted pork) is the weekend obsession — drive up to Guavate in the central mountains on a Sunday and you will smell the lechoneras for kilometers. Local markets like La Placita double as food halls and nightlife. And rum: Casa Bacardí (Cataño distillery) is the famous tour, but Don Q in Ponce is also worth the trip if you have a day.',
+        html: 'Puerto Rican food is starchier than Cuban, less spicy than Dominican. Mofongo is the signature dish — mashed green plantains with garlic, often stuffed with shrimp or pork. Lechón (whole roasted pork) is the weekend obsession — drive up to Guavate in the central mountains on a Sunday and you will smell the lechoneras for kilometers. Local markets like La Placita double as food halls and nightlife.',
       },
       {
         kind: 'ul',
@@ -1018,7 +1018,7 @@ export const articles: Article[] = [
           'Lechón at Lechonera Los Pinos (Guavate, Sunday lunch).',
           'Mofongo at El Jibarito (Old San Juan, locals approved).',
           'Pinchos at La Placita street stalls.',
-          'Casa Bacardí tour (Cataño — ferry from Old San Juan).',
+          'Coffee in Old San Juan after a morning walk.',
         ],
       },
       { kind: 'h2', text: 'Old San Juan must-see' },
@@ -1032,13 +1032,13 @@ export const articles: Article[] = [
           'El Morro fortress (sunset golden hour).',
           'Castillo San Cristóbal (less crowded, similar views).',
           'Walk Caleta de San Juan to Calle del Sol.',
-          'Sip a piragua (shaved ice) from a street vendor.',
+          'A piragua (shaved ice) from a street vendor.',
         ],
       },
       { kind: 'h2', text: 'Hidden gems off the tourist trail' },
       {
         kind: 'p',
-        html: 'This is where it gets interesting. The bus tour brochures never mention these — they require a local guide, a rental car, or insider knowledge. A few of our favorites: the natural waterslide and rope swing inside <a href="/tours/el-yunque">El Yunque</a> (we take groups there off the marked trails, a 40-minute walk that big tours cannot do because of group-size constraints); Punta Arena anchorage on Vieques (we sail there on the <a href="/tours/catamaran">catamaran trip</a> — sand bottom, ankle-deep walk-in, no bar, no music, no crowd, the kind of beach you thought only existed in Caribbean stock photos); Cueva Ventana in Arecibo (a cliff cave with a window-shaped opening framing the karst valley — pre-Columbian Taíno petroglyphs are still visible on the rock; visit at sunrise to skip the tour-bus arrival around 10 AM); Charco Frío in San Lorenzo (a series of cold-water pools cascading down the Cordillera, less than 2 hours from San Juan but feels like the back of the island, swimming-grade water from December to May). None of these are on the standard top-10 lists. They reward travelers willing to drive a bit, hike 30-60 minutes, or ask a local where they actually go on weekends.',
+        html: 'This is where it gets interesting. The bus tour brochures never mention these — they require a local guide, a rental car, or insider knowledge. A few of our favorites: the natural waterslide and rope swing inside <a href="/tours/el-yunque">El Yunque</a> (we take groups there off the marked trails, a 40-minute walk that big tours cannot do because of group-size constraints); Punta Arena anchorage on Vieques (we sail there on the <a href="/tours/catamaran">catamaran trip</a> — sand bottom, ankle-deep walk-in, no stall, no music, no crowd, the kind of beach you thought only existed in Caribbean stock photos); Cueva Ventana in Arecibo (a cliff cave with a window-shaped opening framing the karst valley — pre-Columbian Taíno petroglyphs are still visible on the rock; visit at sunrise to skip the tour-bus arrival around 10 AM); Charco Frío in San Lorenzo (a series of cold-water pools cascading down the Cordillera, less than 2 hours from San Juan but feels like the back of the island, swimming-grade water from December to May). None of these are on the standard top-10 lists. They reward travelers willing to drive a bit, hike 30-60 minutes, or ask a local where they actually go on weekends.',
       },
       {
         kind: 'ul',

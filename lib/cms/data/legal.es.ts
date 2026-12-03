@@ -137,6 +137,15 @@ export const privacy: LegalPage = {
         { kind: 'p', html: `Preguntas sobre esta política o sobre sus datos personales:<br />Casa Venturas, San Juan, Puerto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
       ],
     },
+    {
+      n: '12',
+      title: 'Mensajes de texto (SMS)',
+      blocks: [
+        { kind: 'p', html: 'Si envía PICKUP al +1 (787) 417-8721, o si opta de otra forma por recibir mensajes de texto de Casa Venturas, usamos su número de móvil solo para enviar mensajes relacionados con su reserva sobre su tour (confirmación de la dirección de recogida y detalles de la recogida) y para responder a sus mensajes.' },
+        { kind: 'p', html: '<strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong> No vendemos ni compartimos sus datos de opt-in por SMS ni su información personal con terceros para fines de marketing. Ninguna información de móvil se compartirá con terceros o afiliados para fines de marketing o promoción. Los datos de opt-in a mensajes de texto y el consentimiento no se compartirán con ningún tercero. Esto no incluye a los proveedores de servicio que envían mensajes en nuestro nombre (por ejemplo nuestro proveedor de SMS), que solo pueden usar la información para entregar nuestros mensajes.' },
+        { kind: 'p', html: `Puede darse de baja en cualquier momento respondiendo STOP. Responda HELP para obtener ayuda, o escriba a <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.` },
+      ],
+    },
   ],
 }
 
@@ -203,7 +212,7 @@ export const terms: LegalPage = {
       n: '6',
       title: 'Menores',
       blocks: [
-        { kind: 'p', html: 'Los menores de 18 años deben ir acompañados por un padre o tutor legal, que es responsable del menor durante todo el tour. El Yunque y Catamarán aceptan niños a partir de 5 años; Salsa Rooftop es 18+ (se sirve alcohol). El tutor que reserva da consentimiento expreso en nombre de cualquier menor del grupo a estos Términos, incluida la asunción de riesgos de la sección 5.' },
+        { kind: 'p', html: 'Los menores de 18 años deben ir acompañados por un padre o tutor legal, que es responsable del menor durante todo el tour. El Yunque y Catamarán aceptan niños a partir de 5 años; Salsa Rooftop es 18+. El tutor que reserva da consentimiento expreso en nombre de cualquier menor del grupo a estos Términos, incluida la asunción de riesgos de la sección 5.' },
       ],
     },
     {
@@ -270,6 +279,25 @@ export const terms: LegalPage = {
       title: 'Contacto',
       blocks: [
         { kind: 'p', html: `Preguntas sobre estos Términos:<br />Casa Venturas, San Juan, Puerto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
+      ],
+    },
+    {
+      n: '15',
+      title: 'Condiciones de SMS',
+      blocks: [
+        {
+          kind: 'ul',
+          items: [
+            '<strong>Programa:</strong> notificaciones de reserva por SMS de Casa Venturas. Los mensajes confirman su dirección de recogida y los detalles de la recogida para los tours reservados con Casa Venturas (directamente o a través de un socio de reservas como Viator).',
+            '<strong>Cómo unirse:</strong> envíe PICKUP al +1 (787) 417-8721. El consentimiento no es una condición de compra.',
+            '<strong>Frecuencia:</strong> la frecuencia de los mensajes varía, por lo general de 1 a 4 mensajes por reserva.',
+            '<strong>Costo:</strong> pueden aplicarse tarifas de mensajes y datos.',
+            '<strong>Baja:</strong> responda STOP en cualquier momento. Recibirá un mensaje de confirmación y ningún mensaje más. Responda START para volver a suscribirse.',
+            `<strong>Ayuda:</strong> responda HELP, o escriba a <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.`,
+            '<strong>Operadores:</strong> los operadores no son responsables de los mensajes retrasados o no entregados.',
+            '<strong>Privacidad:</strong> consulte nuestra Política de privacidad en <a href="https://casaventuras.com/privacy" class="text-[#248D6C] hover:underline">https://casaventuras.com/privacy</a>.',
+          ],
+        },
       ],
     },
   ],

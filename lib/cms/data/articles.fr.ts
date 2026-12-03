@@ -222,7 +222,7 @@ export const articles: Article[] = [
       {
         kind: 'ul',
         items: [
-          '<strong>17 h 00</strong>, arrivée, piña colada offerte, brève introduction de Zoe (instructrice) sur le rooftop et la musique.',
+          '<strong>17 h 00</strong>, arrivée, rafraîchissement tropical, brève introduction de Zoe (instructrice) sur le rooftop et la musique.',
           '<strong>17 h 10 - 17 h 40</strong>, le pas de base (1-2-3 pause, 5-6-7 pause). En cercle, sans partenaire. La mémoire musculaire s’installe avant que la pression sociale n’intervienne.',
           '<strong>17 h 40 - 18 h 00</strong>, travail en duo. Les partenaires tournent, personne ne reste « coincé » avec quelqu’un.',
           '<strong>18 h 00 - 18 h 15</strong>, une vraie chanson. Toute la salle la danse en entier. Photos si vous le souhaitez.',
@@ -231,7 +231,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Ce que ressentir la salsa sur un rooftop change (par rapport à un studio)' },
       {
         kind: 'p',
-        html: 'Un studio avec un mur de miroirs et un parquet en bois est probablement le pire endroit pour un premier cours, vous vous regardez en train de buter. Un rooftop au coucher du soleil, la brise marine, l’horizon de San Juan, un verre à la main : exactement le même cours, mais sans le sentiment d’être observé. À titre indicatif, environ 90 % de nos participants au cours de salsa le décrivent comme l’activité la plus mémorable de leur séjour à Porto Rico.',
+        html: 'Un studio avec un mur de miroirs et un parquet en bois est probablement le pire endroit pour un premier cours, vous vous regardez en train de buter. Un rooftop au coucher du soleil, la brise marine, l’horizon de San Juan, un rafraîchissement à la main : exactement le même cours, mais sans le sentiment d’être observé. À titre indicatif, environ 90 % de nos participants au cours de salsa le décrivent comme l’activité la plus mémorable de leur séjour à Porto Rico.',
       },
       { kind: 'h2', text: 'L’unique crainte mal placée' },
       {
@@ -255,7 +255,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Après le cours' },
       {
         kind: 'p',
-        html: 'Le rooftop reste ouvert après 18 h 15. Vous pouvez prolonger autour d’un verre face au coucher de soleil, ou rejoindre l’un des bars de salsa locaux dans Santurce, vers 21 h, la Calle Loíza s’anime. La majorité de nos participants procèdent exactement ainsi. Vous avez désormais les bases pour vous tenir sur une piste où personne ne vous connaît.',
+        html: 'Le rooftop reste ouvert après 18 h 15. Vous pouvez rester pour le coucher du soleil, ou rejoindre une piste de salsa à Santurce, vers 21 h, la Calle Loíza s’anime. La majorité de nos participants procèdent exactement ainsi. Vous avez désormais les bases pour vous tenir sur une piste où personne ne vous connaît.',
       },
       {
         kind: 'p',
@@ -561,7 +561,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Au mouillage à Punta Arena (9 h 30 - 15 h)' },
       {
         kind: 'p',
-        html: 'Punta Arena se situe à la pointe ouest de Vieques, abritée, avec une longue plage de sable blanc et un patch de corail à environ 100 m du bateau. Nous mouillons dans 4 à 5 mètres d’eau sur fond sableux, entrée à l’échelle de bain sécurisée pour les enfants. Les activités s’enchaînent naturellement : masques et palmes disponibles, vous rejoignez le récif quand vous le souhaitez, revenez quand vous le souhaitez. Le déjeuner à bord est servi vers 12 h 30 : sandwiches frais, fruits, boissons. Pas de menu, uniquement ce que le capitaine a préparé le matin.',
+        html: 'Punta Arena se situe à la pointe ouest de Vieques, abritée, avec une longue plage de sable blanc et un patch de corail à environ 100 m du bateau. Nous mouillons dans 4 à 5 mètres d’eau sur fond sableux, entrée à l’échelle de bain sécurisée pour les enfants. Les activités s’enchaînent naturellement : masques et palmes disponibles, vous rejoignez le récif quand vous le souhaitez, revenez quand vous le souhaitez. Le déjeuner à bord est servi vers 12 h 30 : sandwiches frais, fruits, rafraîchissements. Pas de menu, uniquement ce que le capitaine a préparé le matin.',
       },
       {
         kind: 'callout',
@@ -571,7 +571,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La navigation retour et le coucher de soleil (15 h 30 - 17 h 30)' },
       {
         kind: 'p',
-        html: 'Levée du mouillage vers 15 h 30. Le vent a tourné, le retour d’après-midi est une navigation plus rapide (au portant), souvent à la voile seule. Le coucher de soleil derrière la silhouette de l’île principale de Porto Rico survient entre 17 h et 17 h 30 selon le mois. Boissons fraîches sur le pont. La majorité des participants décrivent cette heure comme le meilleur moment de la journée.',
+        html: 'Levée du mouillage vers 15 h 30. Le vent a tourné, le retour d’après-midi est une navigation plus rapide (au portant), souvent à la voile seule. Le coucher de soleil derrière la silhouette de l’île principale de Porto Rico survient entre 17 h et 17 h 30 selon le mois. Rafraîchissements frais sur le pont. La majorité des participants décrivent cette heure comme le meilleur moment de la journée.',
       },
       { kind: 'h2', text: 'Retour à votre hôtel (17 h 30 - 19 h)' },
       {
@@ -581,7 +581,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Ce qui gâche la journée' },
       {
         kind: 'p',
-        html: 'Oublier la crème solaire « reef-safe » (le soleil sur l’eau se réfléchit doublement). Porter une tenue épaisse en coton qui s’imprègne d’embruns. Sauter le petit-déjeuner (la prise en charge à 5 h 30 est rude le ventre vide). Apporter des objets de valeur dont vous ne supporteriez pas la perte par-dessus bord. Consommer de l’alcool pendant la navigation du matin (soleil caribéen + alcool + mouvement du bateau = la mauvaise journée).',
+        html: 'Oublier la crème solaire « reef-safe » (le soleil sur l’eau se réfléchit doublement). Porter une tenue épaisse en coton qui s’imprègne d’embruns. Sauter le petit-déjeuner (la prise en charge à 5 h 30 est rude le ventre vide). Apporter des objets de valeur dont vous ne supporteriez pas la perte par-dessus bord..',
       },
       {
         kind: 'p',
@@ -670,16 +670,16 @@ export const articles: Article[] = [
   {
     slug: 'best-salsa-bars-in-san-juan-after-your-first-lesson',
     lastUpdated: '2026-05-23',
-    title: 'Les meilleurs bars de salsa à San Juan après votre premier cours : où aller danser vraiment',
+    title: 'Où danser la salsa à San Juan après votre premier cours',
     metaDescription:
-      'Bars de salsa à San Juan recommandés par les locaux, Calle Loíza, Santurce, Vieux San Juan. Où les débutants sont bienvenus, et où il vaut mieux attendre.',
+      'Pistes de salsa à San Juan recommandées par les locaux : Calle Loíza, Santurce, Vieux San Juan. Où les débutants sont bienvenus, et où il vaut mieux attendre.',
     excerpt: 'Vous avez suivi le cours. Où aller danser pour de vrai ? Voici les adresses que les locaux fréquentent réellement.',
     heroImage: '/images/tours/_ta-salsa-2026-05/salsa-couple-club-night.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
         kind: 'p',
-        html: 'Après notre cours de salsa de 17 h sur le rooftop Casa Santurce, la question la plus fréquente est « où allons-nous maintenant ? ». La plupart des blogs voyage citent « La Factoria » parce que c’est célèbre, et omettent les bars salsa spécifiquement dansants qui existent à San Juan. Voici la liste locale, classée par accessibilité pour débutants.',
+        html: 'Après notre cours de salsa de 17 h sur le rooftop Casa Santurce, la question la plus fréquente est « où allons-nous maintenant ? ». La plupart des blogs voyage citent « La Factoria » parce que c’est célèbre, et omettent les pistes de salsa qui existent vraiment à San Juan. Voici la liste locale, classée par accessibilité pour débutants.',
       },
       { kind: 'h2', text: 'La réponse rapide' },
       {
@@ -693,7 +693,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Factoria (Vieux San Juan)' },
       {
         kind: 'p',
-        html: 'Le bar porto-ricain le plus célèbre au monde, il figure depuis des années dans les classements Travel Channel. Plusieurs salles, piste de salsa au fond, accès sans réservation possible. L’affluence culmine jeudi-samedi après 23 h. Accessible aux débutants car la foule est à moitié touristique, donc personne ne jugera votre pas de base. Les boissons sont onéreuses selon les standards locaux (~12 USD) mais les cocktails au rhum sont sérieux.',
+        html: 'Une salle de salsa parmi les plus connues de Porto Rico. Elle figure depuis des années dans les classements Travel Channel. Plusieurs salles, piste de salsa au fond, accès sans réservation possible. L’affluence culmine jeudi-samedi après 23 h. Accessible aux débutants car la foule est à moitié touristique, donc personne ne jugera votre pas de base.',
       },
       { kind: 'h2', text: 'Wala Wala (Calle Loíza, Santurce)' },
       {
@@ -703,7 +703,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'La Respuesta (Calle Loíza)' },
       {
         kind: 'p',
-        html: 'La salsa locale prise au sérieux. La clientèle est venue pour danser, pas pour boire et bavarder. Si vous avez suivi notre cours et vous sentez à l’aise sur le pas de base, vous tiendrez votre place. Si vous flottez encore sur le décompte, observez depuis le côté d’abord, vous apprendrez plus en 30 minutes d’observation qu’en un cours supplémentaire.',
+        html: 'La salsa locale prise au sérieux. La clientèle est venue pour danser, pas pour rester à bavarder. Si vous avez suivi notre cours et vous sentez à l’aise sur le pas de base, vous tiendrez votre place. Si vous flottez encore sur le décompte, observez depuis le côté d’abord, vous apprendrez plus en 30 minutes d’observation qu’en un cours supplémentaire.',
       },
       { kind: 'h2', text: 'Tres Cuartos (Santurce)' },
       {
@@ -713,7 +713,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'La Calle Loíza à Santurce se trouve à 10 minutes en Uber du Vieux San Juan ou de Condado. Vous pouvez prendre un premier verre à La Factoria puis rejoindre Loíza pour la fin de soirée, circuit classique.',
+        html: 'La Calle Loíza à Santurce se trouve à 10 minutes en Uber du Vieux San Juan ou de Condado. Vous pouvez commencer à La Factoria, puis rejoindre Loíza pour la fin de soirée, circuit classique.',
       },
       { kind: 'h2', text: 'À quoi vous attendre sur la piste' },
       {
@@ -725,7 +725,7 @@ export const articles: Article[] = [
         kind: 'ul',
         items: [
           'Évitez le porte-billets de touriste et la montre voyante, les vols à la tire restent rares mais la discrétion est appréciée.',
-          'Évitez de commander un cocktail aux noms fruités dans un bar local, prenez une bière Medalla ou un rhum-coca et fondez-vous dans le décor.',
+          'Évitez de traverser le milieu de la piste pendant un morceau. Contournez les danseurs.',
           'Évitez de photographier d’autres danseurs sans leur accord. La piste reste un moment privé pour eux.',
           'Évitez de rester au-delà de 4 h du matin la première soirée, gérez le tempo, vous êtes là pour une semaine, pas une nuit.',
         ],
@@ -783,7 +783,7 @@ export const articles: Article[] = [
       {
         kind: 'callout',
         variant: 'info',
-        html: 'Le cours inclut une piña colada offerte à l’arrivée, pensez que vous tiendrez un verre durant les 10 premières minutes. Tenue blanche sur cocktail tropical ? Risque calculé.',
+        html: 'Le cours inclut un rafraîchissement tropical à l’arrivée, pensez que vous le tiendrez durant les 10 premières minutes. Tenue blanche à côté d’un rafraîchissement ? Risque calculé.',
       },
       { kind: 'h2', text: 'À laisser à l’hôtel' },
       {
@@ -798,7 +798,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Ce qu’il convient d’apporter' },
       {
         kind: 'p',
-        html: 'Téléphone (pour les photos en fin de cours), un peu d’espèces pour pourboire au bar, lunettes de soleil pour l’arrivée au rooftop tant que le soleil est encore haut, et une attitude ouverte. Le cours est plus social qu’instructionnel, présentez-vous curieux, repartez capable de danser un pas de base.',
+        html: 'Téléphone (pour les photos en fin de cours), un peu d’espèces pour un pourboire, lunettes de soleil pour l’arrivée au rooftop tant que le soleil est encore haut, et une attitude ouverte. Le cours est plus social qu’instructionnel, présentez-vous curieux, repartez capable de danser un pas de base.',
       },
       {
         kind: 'p',
@@ -848,7 +848,7 @@ export const articles: Article[] = [
           '<strong>El Gran Combo, « Y No Hago Más Na\' »</strong> (1983). Énergie pure de l’île. La moitié des mariages de l’île joueront ce titre.',
           '<strong>Ruben Blades, « Pedro Navaja »</strong> (1978). La salsa comme narration. Roman urbain de 7 minutes en forme de chanson.',
           '<strong>Celia Cruz, « La Vida Es Un Carnaval »</strong> (1998). Celia en fin de carrière, porte d’entrée accessible au genre.',
-          '<strong>Marc Anthony, « Vivir Mi Vida »</strong> (2013). Salsa contemporaine, toujours diffusée sur chaque enceinte de chaque bar à San Juan.',
+          '<strong>Marc Anthony, « Vivir Mi Vida »</strong> (2013). Salsa contemporaine, toujours diffusée sur les enceintes de San Juan.',
         ],
       },
       { kind: 'h2', text: 'La salsa face aux autres genres porto-ricains' },
@@ -996,21 +996,21 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Culture et vie nocturne' },
       {
         kind: 'p',
-        html: 'La culture portoricaine passe par la musique. Vous ne pouvez pas repartir sans avoir dansé — même mal. Casa Venturas organise <a href="/tours/salsa">un cours de salsa sur rooftop au coucher du soleil</a> avec Zoe, notre instructrice professionnelle, conçu pour les débutants absolus (oui, y compris ceux qui jurent ne pas savoir danser). Pour la scène sociale, La Placita de Santurce les jeudis et vendredis soir, c’est là que vont les locaux — groupes de salsa en live, fête de rue aux néons. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Notre guide des meilleurs bars de salsa</a> contient la liste complète.',
+        html: 'La culture portoricaine passe par la musique. Vous ne pouvez pas repartir sans avoir dansé — même mal. Casa Venturas organise <a href="/tours/salsa">un cours de salsa sur rooftop au coucher du soleil</a> avec Zoe, notre instructrice professionnelle, conçu pour les débutants absolus (oui, y compris ceux qui jurent ne pas savoir danser). Pour la scène sociale, La Placita de Santurce les jeudis et vendredis soir, c’est là que vont les locaux — groupes de salsa en live, fête de rue aux néons. <a href="/guides/best-salsa-bars-in-san-juan-after-your-first-lesson">Notre guide pour danser la salsa à San Juan</a> contient la liste complète.',
       },
       {
         kind: 'ul',
         items: [
-          'Cours de salsa rooftop au coucher du soleil (Casa Santurce — petit groupe, piña colada offerte).',
+          'Cours de salsa rooftop au coucher du soleil (Casa Santurce — petit groupe, rafraîchissement tropical).',
           'La Placita de Santurce (fête de rue jeudi et vendredi).',
           'Conuco dans le Vieux San Juan (musique live, locaux en after-work).',
           'Clubs de reggaeton à Condado (fort, tard, sympa si c’est votre univers).',
         ],
       },
-      { kind: 'h2', text: 'Cuisine et culture du rhum' },
+      { kind: 'h2', text: 'Cuisine locale' },
       {
         kind: 'p',
-        html: 'La cuisine portoricaine est plus féculente que la cubaine, moins épicée que la dominicaine, avec du rhum qui traverse tout. Le mofongo est le plat emblématique — bananes plantain vertes pilées avec ail, souvent fourrées de crevettes ou de porc. Le lechón (porc entier rôti) est l’obsession du week-end — montez à Guavate dans les montagnes centrales un dimanche et vous sentirez les lechoneras à des kilomètres. Les marchés locaux comme La Placita font office de food halls et de vie nocturne. Et le rhum : Casa Bacardí (distillerie de Cataño) est le tour célèbre, mais Don Q à Ponce vaut aussi le détour si vous avez une journée.',
+        html: 'La cuisine portoricaine est plus féculente que la cubaine, moins épicée que la dominicaine. Le mofongo est le plat emblématique — bananes plantain vertes pilées avec ail, souvent fourrées de crevettes ou de porc. Le lechón (porc entier rôti) est l’obsession du week-end — montez à Guavate dans les montagnes centrales un dimanche et vous sentirez les lechoneras à des kilomètres. Les marchés locaux comme La Placita font office de food halls et de vie nocturne.',
       },
       {
         kind: 'ul',
@@ -1018,7 +1018,7 @@ export const articles: Article[] = [
           'Lechón à la Lechonera Los Pinos (Guavate, déjeuner dominical).',
           'Mofongo à El Jibarito (Vieux San Juan, validé par les locaux).',
           'Pinchos aux stands de La Placita.',
-          'Tour de Casa Bacardí (Cataño — ferry depuis le Vieux San Juan).',
+          'Un café dans le Vieux San Juan après une promenade du matin.',
         ],
       },
       { kind: 'h2', text: 'Incontournables du Vieux San Juan' },
@@ -1032,13 +1032,13 @@ export const articles: Article[] = [
           'Forteresse El Morro (heure dorée au coucher du soleil).',
           'Castillo San Cristóbal (moins fréquenté, vues similaires).',
           'Marcher de la Caleta de San Juan jusqu’à la Calle del Sol.',
-          'Déguster une piragua (glace pilée) à un vendeur de rue.',
+          'Une piragua (glace pilée) à un vendeur de rue.',
         ],
       },
       { kind: 'h2', text: 'Trésors cachés hors des sentiers battus' },
       {
         kind: 'p',
-        html: 'C’est ici que ça devient intéressant. Les brochures de bus touristiques n’en parlent jamais — il faut un guide local, une voiture de location ou une connaissance d’initié. Quelques-uns de nos favoris : le toboggan naturel et la liane à l’intérieur d’<a href="/tours/el-yunque">El Yunque</a> (nous y emmenons les groupes hors des sentiers balisés, une marche de 40 minutes que les grands tours ne peuvent pas faire pour des raisons de taille de groupe) ; le mouillage de Punta Arena à Vieques (nous y naviguons lors de la <a href="/tours/catamaran">journée catamaran</a> — fond de sable, entrée à pied par eaux peu profondes, pas de bar, pas de musique, pas de foule, le type de plage que vous pensiez n’exister que sur photos de stock des Caraïbes) ; la Cueva Ventana à Arecibo (grotte de falaise avec une ouverture en forme de fenêtre encadrant la vallée karstique — les pétroglyphes taïnos précolombiens sont encore visibles sur la roche ; visitez au lever du soleil pour éviter l’arrivée du bus touristique vers 10 h) ; le Charco Frío à San Lorenzo (une série de vasques d’eau froide cascadant le long de la Cordillère, à moins de 2 heures de San Juan mais avec une sensation de fin du monde, eau baignable de décembre à mai). Aucun n’apparaît dans les top-10 standards. Ils récompensent les voyageurs prêts à conduire un peu, marcher 30 à 60 minutes ou demander à un local où il va vraiment le week-end.',
+        html: 'C’est ici que ça devient intéressant. Les brochures de bus touristiques n’en parlent jamais — il faut un guide local, une voiture de location ou une connaissance d’initié. Quelques-uns de nos favoris : le toboggan naturel et la liane à l’intérieur d’<a href="/tours/el-yunque">El Yunque</a> (nous y emmenons les groupes hors des sentiers balisés, une marche de 40 minutes que les grands tours ne peuvent pas faire pour des raisons de taille de groupe) ; le mouillage de Punta Arena à Vieques (nous y naviguons lors de la <a href="/tours/catamaran">journée catamaran</a> — fond de sable, entrée à pied par eaux peu profondes, pas de kiosque, pas de musique, pas de foule, le type de plage que vous pensiez n’exister que sur photos de stock des Caraïbes) ; la Cueva Ventana à Arecibo (grotte de falaise avec une ouverture en forme de fenêtre encadrant la vallée karstique — les pétroglyphes taïnos précolombiens sont encore visibles sur la roche ; visitez au lever du soleil pour éviter l’arrivée du bus touristique vers 10 h) ; le Charco Frío à San Lorenzo (une série de vasques d’eau froide cascadant le long de la Cordillère, à moins de 2 heures de San Juan mais avec une sensation de fin du monde, eau baignable de décembre à mai). Aucun n’apparaît dans les top-10 standards. Ils récompensent les voyageurs prêts à conduire un peu, marcher 30 à 60 minutes ou demander à un local où il va vraiment le week-end.',
       },
       {
         kind: 'ul',

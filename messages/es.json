@@ -30,6 +30,7 @@
     "craftedBy": "Sitio por KWS Studio",
     "privacy": "Privacidad",
     "terms": "Términos",
+    "sms": "SMS",
     "cookies": "Cookies",
     "tripAdvisor": "TripAdvisor"
   },
@@ -54,7 +55,7 @@
     "guests": "personas",
     "perPerson": "por persona",
     "privacyConsentLabel": "He leído y acepto la <link>Política de privacidad</link>",
-    "alcoholAgeGate18Plus": "Certifico que tengo 18 años o más. Se sirve alcohol en esta experiencia."
+    "alcoholAgeGate18Plus": "Certifico que tengo 18 años o más."
   },
   "StickyCTA": {
     "from": "Desde",

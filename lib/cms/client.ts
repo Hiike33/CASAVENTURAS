@@ -1,6 +1,7 @@
 import type { Tour, SiteConfig, LegalPage, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
+import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 import { tours as toursEn } from './data/tours.en'
 import { tours as toursEs } from './data/tours.es'
@@ -25,9 +26,9 @@ import bokunSnapshot from './data/bokun-snapshot.json'
 // otherwise client components read tours without the live schedule data.
 
 const TOURS: Record<Locale, Tour[]> = {
-  en: enrichToursWithSnapshot(toursEn, bokunSnapshot as BokunSnapshotMap),
-  es: enrichToursWithSnapshot(toursEs, bokunSnapshot as BokunSnapshotMap),
-  fr: enrichToursWithSnapshot(toursFr, bokunSnapshot as BokunSnapshotMap),
+  en: enrichToursWithSnapshot(toursEn, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
+  es: enrichToursWithSnapshot(toursEs, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
+  fr: enrichToursWithSnapshot(toursFr, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
 }
 
 const CONFIG: Record<Locale, SiteConfig> = {
