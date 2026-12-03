@@ -23,6 +23,7 @@ export default function Footer() {
   const legalLinks = [
     { label: t('privacy'), href: '/privacy' },
     { label: t('terms'), href: '/terms' },
+    { label: t('sms'), href: '/sms' },
     { label: t('cookies'), href: '/cookies' },
   ]
 

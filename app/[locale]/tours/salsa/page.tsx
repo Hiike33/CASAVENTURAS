@@ -33,10 +33,10 @@ const COPY = {
     beginner: 'Beginner',
     noExperience: 'No experience',
     aboutEyebrow: 'About this experience',
-    aboutHeading: 'Dance. Laugh.\nSip. Repeat.',
+    aboutHeading: 'Dance. Laugh.\nConnect. Repeat.',
     aboutP1: "Even if you've never danced before, our professional instructor Zoe will have you moving to the rhythm in no time. Have a blast, get some exercise, meet new people, and gain confidence with the power of Latin dance.",
     aboutP2: 'Zoe loves teaching beginners because she knows the first impression salsa makes stays forever. She has the skills to make that first impression memorable, enjoyable, and fun, in a social atmosphere that feels nothing like a formal class.',
-    aboutP3: "The class takes place on the rooftop of Casa Santurce in San Juan, Puerto Rico, at sunset: city panorama, warm breeze, golden light. At the end you enjoy a free Piña Colada while the sun dips into the San Juan skyline.",
+    aboutP3: "The class takes place on the rooftop of Casa Santurce in San Juan, Puerto Rico, at sunset: city panorama, warm breeze, golden light. At the end you enjoy a tropical refreshment while the sun dips into the San Juan skyline.",
     includedHeader: "What's included",
     gettingThereHeader: 'Getting there',
     uberNote: '20-min Uber or taxi from Old San Juan.',
@@ -64,10 +64,10 @@ const COPY = {
     beginner: 'Principiante',
     noExperience: 'Sin experiencia',
     aboutEyebrow: 'Sobre esta experiencia',
-    aboutHeading: 'Baile. Ría.\nBrinde. Repita.',
+    aboutHeading: 'Baile. Ría.\nConecta. Repita.',
     aboutP1: 'Aunque nunca haya bailado, nuestra instructora profesional Zoe le tiene moviéndose al ritmo en un ratito. Diviértase, haga algo de ejercicio, conozca gente nueva y gane confianza con la fuerza del baile latino.',
     aboutP2: 'A Zoe le encanta enseñar a principiantes porque sabe que la primera impresión que deja la salsa se queda para siempre. Tiene el toque para que esa primera impresión sea inolvidable, divertida y ligera, en un ambiente social que no tiene nada que ver con una clase formal de estudio.',
-    aboutP3: 'La clase es en la azotea de Casa Santurce en San Juan, Puerto Rico, al atardecer: panorama urbano, brisa cálida, luz dorada. Al final, disfruta de una piña colada gratis mientras el sol se mete por el skyline de San Juan.',
+    aboutP3: 'La clase es en la azotea de Casa Santurce en San Juan, Puerto Rico, al atardecer: panorama urbano, brisa cálida, luz dorada. Al final, disfruta de un refresco tropical mientras el sol se mete por el skyline de San Juan.',
     includedHeader: 'Qué está incluido',
     gettingThereHeader: 'Cómo llegar',
     uberNote: 'Uber o taxi de 20 minutos desde el Viejo San Juan.',
@@ -95,10 +95,10 @@ const COPY = {
     beginner: 'Débutant',
     noExperience: 'Aucune expérience',
     aboutEyebrow: 'À propos de cette expérience',
-    aboutHeading: 'Dansez. Riez.\nSavourez. Recommencez.',
+    aboutHeading: 'Dansez. Riez.\nPartagez. Recommencez.',
     aboutP1: "Même si vous n'avez jamais dansé, notre instructrice pro Zoe vous fait bouger sur le rythme en un rien de temps. Amusez-vous, bougez un peu, rencontrez du monde, et prenez confiance avec la force de la danse latine.",
     aboutP2: "Zoe adore enseigner aux débutants parce qu'elle sait que la première impression que la salsa laisse reste pour toujours. Elle a le tact pour rendre cette première impression mémorable, agréable et décontractée, dans une ambiance sociale qui n'a rien d'un cours de studio formel.",
-    aboutP3: "Le cours se passe sur le rooftop de Casa Santurce à San Juan, Porto Rico, au coucher du soleil : panorama urbain, brise tiède, lumière dorée. À la fin, vous profitez d'une piña colada offerte pendant que le soleil glisse sur le skyline de San Juan.",
+    aboutP3: "Le cours se passe sur le rooftop de Casa Santurce à San Juan, Porto Rico, au coucher du soleil : panorama urbain, brise tiède, lumière dorée. À la fin, vous profitez d'un rafraîchissement tropical pendant que le soleil glisse sur le skyline de San Juan.",
     includedHeader: 'Ce qui est inclus',
     gettingThereHeader: 'Comment y aller',
     uberNote: 'Uber ou taxi de 20 minutes depuis le Vieux San Juan.',
@@ -134,16 +134,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : locale === 'fr'
       ? 'Cours de salsa sur rooftop à San Juan'
       : 'Sunset Salsa Lesson San Juan Rooftop'
+  const socialDescription = locale === 'es'
+    ? 'Vista panorámica de San Juan, ambiente social.'
+    : locale === 'fr'
+      ? 'Vue panoramique sur San Juan, ambiance conviviale.'
+      : 'Panoramic San Juan view, social atmosphere.'
   return {
     title,
     description: tour.seoDescription ?? tour.description,
     alternates: localizedAlternates('/tours/salsa', locale as Locale, siteConfig.url),
     openGraph: {
       title: tour.name,
-      description: tour.description,
+      description: socialDescription,
       url: `${siteConfig.url}/tours/salsa`,
       images: [{ url: tour.photos[0], width: 1200, height: 800 }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: tour.name,
+      description: socialDescription,
+      images: [tour.photos[0]],
     },
   }
 }

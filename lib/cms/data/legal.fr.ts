@@ -152,6 +152,15 @@ export const privacy: LegalPage = {
         { kind: 'p', html: `Questions sur cette politique ou vos données personnelles :<br />Casa Venturas, San Juan, Porto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
       ],
     },
+    {
+      n: '12',
+      title: 'Messages texte (SMS)',
+      blocks: [
+        { kind: 'p', html: "Si vous envoyez PICKUP au +1 (787) 417-8721, ou si vous choisissez autrement de recevoir des SMS de Casa Venturas, nous utilisons votre numéro de mobile uniquement pour envoyer des messages liés à votre réservation au sujet de votre tour (confirmation de l'adresse de prise en charge et détails de la prise en charge) et pour répondre à vos messages." },
+        { kind: 'p', html: "<strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong> Nous ne vendons ni ne partageons vos données d'opt-in SMS ni vos informations personnelles avec des tiers à des fins de marketing. Aucune information de mobile ne sera partagée avec des tiers ou des affiliés à des fins de marketing ou de promotion. Les données d'opt-in aux SMS et le consentement ne seront partagés avec aucun tiers. En sont exclus les prestataires qui envoient les messages pour notre compte (par exemple notre fournisseur SMS), qui ne peuvent utiliser ces informations que pour délivrer nos messages." },
+        { kind: 'p', html: `Vous pouvez vous désinscrire à tout moment en répondant STOP. Répondez HELP pour obtenir de l'aide, ou écrivez à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.` },
+      ],
+    },
   ],
 }
 
@@ -285,6 +294,25 @@ export const terms: LegalPage = {
       title: 'Contact',
       blocks: [
         { kind: 'p', html: `Questions sur ces Conditions :<br />Casa Venturas, San Juan, Porto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
+      ],
+    },
+    {
+      n: '15',
+      title: 'Conditions SMS',
+      blocks: [
+        {
+          kind: 'ul',
+          items: [
+            '<strong>Programme :</strong> notifications de réservation par SMS de Casa Venturas. Les messages confirment votre adresse de prise en charge et les détails de la prise en charge pour les tours réservés auprès de Casa Venturas (directement ou via un partenaire de réservation tel que Viator).',
+            '<strong>Comment rejoindre le programme :</strong> envoyez PICKUP au +1 (787) 417-8721. Le consentement n\'est pas une condition d\'achat.',
+            '<strong>Fréquence :</strong> la fréquence des messages varie, en général 1 à 4 messages par réservation.',
+            '<strong>Coût :</strong> des frais de message et de données peuvent s\'appliquer.',
+            '<strong>Désinscription :</strong> répondez STOP à tout moment. Vous recevrez un message de confirmation, puis plus aucun message. Répondez START pour vous réinscrire.',
+            `<strong>Aide :</strong> répondez HELP, ou écrivez à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.`,
+            '<strong>Opérateurs :</strong> les opérateurs ne sont pas responsables des messages retardés ou non délivrés.',
+            '<strong>Confidentialité :</strong> consultez notre politique de confidentialité sur <a href="https://casaventuras.com/privacy" class="text-[#248D6C] hover:underline">https://casaventuras.com/privacy</a>.',
+          ],
+        },
       ],
     },
   ],

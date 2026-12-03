@@ -137,6 +137,15 @@ export const privacy: LegalPage = {
         { kind: 'p', html: `Questions about this policy or your personal information:<br />Casa Venturas, San Juan, Puerto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
       ],
     },
+    {
+      n: '12',
+      title: 'Text messages (SMS)',
+      blocks: [
+        { kind: 'p', html: 'If you text PICKUP to +1 (787) 417-8721, or otherwise opt in to receive text messages from Casa Venturas, we use your mobile number only to send booking-related messages about your tour (pickup address confirmation and pickup details) and to respond to your replies.' },
+        { kind: 'p', html: '<strong>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</strong> No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging opt-in data and consent will not be shared with any third parties. This excludes service providers that send messages on our behalf (e.g. our SMS provider), who may use the information only to deliver our messages.' },
+        { kind: 'p', html: `You can opt out at any time by replying STOP. Reply HELP for help or email <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.` },
+      ],
+    },
   ],
 }
 
@@ -270,6 +279,25 @@ export const terms: LegalPage = {
       title: 'Contact',
       blocks: [
         { kind: 'p', html: `Questions about these Terms:<br />Casa Venturas, San Juan, Puerto Rico<br /><a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}` },
+      ],
+    },
+    {
+      n: '15',
+      title: 'SMS Terms',
+      blocks: [
+        {
+          kind: 'ul',
+          items: [
+            '<strong>Program:</strong> Casa Venturas SMS Booking Notifications. Messages confirm your pickup address and pickup details for tours you booked with Casa Venturas (directly or through a booking partner such as Viator).',
+            '<strong>How to join:</strong> Text PICKUP to +1 (787) 417-8721. Consent is not a condition of purchase.',
+            '<strong>Frequency:</strong> Message frequency varies, usually 1–4 messages per booking.',
+            '<strong>Cost:</strong> Msg & data rates may apply.',
+            '<strong>Opt out:</strong> Reply STOP at any time. You will receive one confirmation message and no further messages. Reply START to re-subscribe.',
+            `<strong>Help:</strong> Reply HELP, or email <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>.`,
+            '<strong>Carriers:</strong> Carriers are not liable for delayed or undelivered messages.',
+            '<strong>Privacy:</strong> See our Privacy Policy at <a href="https://casaventuras.com/privacy" class="text-[#248D6C] hover:underline">https://casaventuras.com/privacy</a>.',
+          ],
+        },
       ],
     },
   ],
