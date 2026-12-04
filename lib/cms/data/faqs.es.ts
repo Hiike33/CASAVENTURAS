@@ -103,7 +103,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'ey-duration',
       question: '¿Cuánto dura el tour de El Yunque?',
-      answer: 'De 6 a 7 horas en total, incluyendo la recogida en su hotel de San Juan, la caminata guiada por la selva con comentario ecológico, el tiempo en el tobogán natural y las pozas del río, y el regreso en transporte.',
+      answer: 'De 4 a 5 horas en total, incluyendo la recogida en su hotel de San Juan, la caminata guiada por la selva con comentario ecológico, el tiempo en el tobogán natural y las pozas del río, y el regreso en transporte.',
     },
     {
       id: 'ey-why-us',

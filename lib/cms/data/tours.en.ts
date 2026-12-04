@@ -35,7 +35,7 @@ const rawTours: Tour[] = [
     price: 89,
     maxOccupancy: 13,
     priceNote: 'per person · transport incl.',
-    duration: '6–7h',
+    duration: '4–5h',
     groupSize: '≤ 13',
     level: 'Moderate',
     pickup: 'Hotel pickup included from any San Juan-area hotel',

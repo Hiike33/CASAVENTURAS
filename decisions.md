@@ -1698,6 +1698,35 @@ Côté Google Search Console (P0.1), action déléguée à Elie via message clé
 
 ---
 
+### D-057 · [CONTENT/duration] Durée El Yunque 4–5 h, schéma PT5H par la borne haute
+
+**Décidé** (2026-12-04) : La durée produit du tour El Yunque passe de `6–7h` à `4–5h` (tiret demi-cadratin U+2013, identique à l'ancienne chaîne) dans `lib/cms/data/tours.en.ts:38`, `tours.es.ts:40` et `tours.fr.ts:40`. Les réponses FAQ `ey-duration` sont réécrites dans les trois langues en ne changeant que la plage horaire, le reste de la phrase (prise en charge, randonnée, toboggan, pozas, retour) est conservé : `faqs.en.ts` « 4 to 5 hours », `faqs.es.ts` « De 4 a 5 horas », `faqs.fr.ts` « 4 à 5 heures ». `toISO8601Duration` (`components/SchemaOrg.tsx`) n'est pas modifié : elle émet `PT` + `Math.max` de tous les nombres de la chaîne. `4–5h` devient donc `PT5H` sans nouvelle logique. La salsa reste `1h` (`tours.en.ts:150`, `tours.es.ts:148`, `tours.fr.ts:148`), donc `PT1H`. Le catamaran reste « Full day » / « Día completo » / « Journée complète » (aucun chiffre, champ `duration` JSON-LD omis).
+
+**Raison** :
+- Relecture au commit `71c86fa` (main, 2026-12-04). Les prémisses du prompt (vérifiées le 2026-12-03 sur `86f2612`) tiennent encore aux mêmes lignes : `duration: '6–7h'` et les trois réponses FAQ « 6 to 7 » / « De 6 a 7 » / « 6 à 7 ».
+- `lib/bokun/snapshot.ts:4-8` : le CMS possède le champ `duration`. Bókun ne l'écrase pas. Changer la chaîne CMS est la source qui alimente les cartes, la page tour, Cavi (`makeDurationOverview` lit `t.duration`) et le JSON-LD.
+- Grep des guides `lib/cms/data/articles.{en,es,fr}.ts` : une seule durée produit contradictoire, l'itinéraire 3 jours de `how-many-days-in-san-juan-puerto-rico` (ligne 427) : EN « pick you up at 8 AM, back by 4 PM », ES « 8:00 … 16:00 », FR « 8 h … 16 h » (fenêtre de 8 h, alors que la FAQ inclut déjà la prise en charge et le retour dans les 4–5 h). Réécrit en « 4 to 5 hours » / « de 4 a 5 horas » / « 4 à 5 heures », sans inventer de nouveaux horaires d'horloge. `lastUpdated` de l'article reste `2026-05-23` : `app/sitemap.test.ts` exige une date strictement antérieure à aujourd'hui, et la date de sitemap est le sujet du Point 9.
+- Laissé tel quel, ce ne sont pas des durées du produit : séchage des chaussures « 24 hours » (`articles.en.ts:163` et équivalents), marche de 40 minutes jusqu'au toboggan (`articles.*.ts:1041`), « rainforest day » / « jornada » / « journée » sans heure (`:432`), « Spend a full day » (`articles.en.ts:959` et équivalents ES/FR). Les horaires 6:30–18:00 de la ligne 432 sont ceux du catamaran.
+- `CLAUDE.md:85` dit encore « Duration: 6–7h ». Hors de ce changement (Point 11 du prompt).
+
+**Alternative rejetée** :
+- Émettre `PT4H` (borne basse) ou une durée ISO sur mesure. Le commentaire de `toISO8601Duration` et le Point 4 imposent la borne haute déjà en place.
+- Inventer une nouvelle fenêtre horaire (par exemple 9 h–14 h) pour remplacer 8 h–16 h. Aucune source ne donne ces heures.
+- Modifier la durée salsa. Elle est `1h` volontairement.
+
+**Impact** :
+- Fichiers : `tours.{en,es,fr}.ts`, `faqs.{en,es,fr}.ts`, `articles.{en,es,fr}.ts` (une phrase), commentaire d'exemple dans `SchemaOrg.tsx` (le corps de `toISO8601Duration` est inchangé), tests dans `faqs.test.ts`, `articles.test.ts`, `SchemaOrg.test.ts`.
+- Baseline avant changement sur `71c86fa` : **790 pass / 0 fail** (`npm test`). Après : **795 pass / 0 fail** (5 tests ajoutés). Le prompt citait 745 au 2026-12-03 ; le dépôt a avancé.
+- Rendu local `next dev` port 3737 : le JSON-LD TouristTrip de `/tours/el-yunque`, `/es/tours/el-yunque` et `/fr/tours/el-yunque` contient `"duration":"PT5H"`, et la FAQPage reprend les trois réponses 4–5 h. `/tours/salsa` reste `"duration":"PT1H"`. La grille visible affiche `4–5h` (EN Duration, ES Duración, FR Durée) en desktop et mobile. La salsa affiche `1h`.
+
+**Invalide si** :
+- Eli confirme que la durée réelle porte-à-porte est encore 6–7 h. Dans ce cas cette décision est remplacée, pas éditée.
+- Une durée El Yunque en heures réapparaît dans un guide (fenêtre 8 h–16 h ou « 6 to 7 »).
+
+**Refs** : Point 4 du prompt GEO. `components/SchemaOrg.tsx:20-23`. D-020 (le snapshot Bókun ne possède pas `duration`).
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`

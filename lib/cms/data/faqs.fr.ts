@@ -106,7 +106,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'ey-duration',
       question: "Combien de temps dure le tour El Yunque ?",
-      answer: "6 à 7 heures au total, incluant la prise en charge à l'hôtel à San Juan, la randonnée guidée en jungle avec commentaires sur l'écosystème, le temps au toboggan naturel et aux vasques de la rivière, puis le retour en transport.",
+      answer: "4 à 5 heures au total, incluant la prise en charge à l'hôtel à San Juan, la randonnée guidée en jungle avec commentaires sur l'écosystème, le temps au toboggan naturel et aux vasques de la rivière, puis le retour en transport.",
     },
     {
       id: 'ey-why-us',

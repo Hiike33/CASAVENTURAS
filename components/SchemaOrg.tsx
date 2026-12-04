@@ -11,7 +11,7 @@ const SCHEMA_LANG: Record<Locale, string> = {
   fr: 'fr-FR',
 }
 
-// '6–7h' / '2–3h' → ISO 8601 'PT7H' (upper bound — honest "allow up to",
+// '4–5h' / '2–3h' → ISO 8601 'PT5H' / 'PT3H' (upper bound — honest "allow up to",
 // never under-promises the experience length). Returns undefined when no
 // numeric hour is present (e.g. 'Full day' / 'Journée complète'), so the
 // `duration` field is omitted rather than emitting a bogus value.

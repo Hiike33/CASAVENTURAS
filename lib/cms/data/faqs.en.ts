@@ -104,7 +104,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     {
       id: 'ey-duration',
       question: 'How long is the El Yunque tour?',
-      answer: '6 to 7 hours total including hotel pickup from San Juan, the guided jungle hike with ecosystem commentary, time at the natural waterslide and the river pools, and return transport.',
+      answer: '4 to 5 hours total including hotel pickup from San Juan, the guided jungle hike with ecosystem commentary, time at the natural waterslide and the river pools, and return transport.',
     },
     {
       id: 'ey-why-us',

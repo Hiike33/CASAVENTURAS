@@ -424,7 +424,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: '3-day itinerary (the "long weekend" trip)' },
       {
         kind: 'p',
-        html: 'Day 1: arrival mid-day, settle in Condado or Old San Juan, evening walk through the colonial fortifications and dinner in La Placita. Day 2: El Yunque rainforest full-day tour (we pick you up at 8 AM, back by 4 PM). Day 3: morning beach (Condado, Ocean Park, or short drive to Piñones), late afternoon salsa lesson rooftop, evening flight out. Three days is enough if you only want a flavor.',
+        html: 'Day 1: arrival mid-day, settle in Condado or Old San Juan, evening walk through the colonial fortifications and dinner in La Placita. Day 2: El Yunque rainforest tour, 4 to 5 hours including hotel pickup and the return to San Juan. Day 3: morning beach (Condado, Ocean Park, or short drive to Piñones), late afternoon salsa lesson rooftop, evening flight out. Three days is enough if you only want a flavor.',
       },
       { kind: 'h2', text: '5-day itinerary (the recommended length)' },
       {

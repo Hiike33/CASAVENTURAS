@@ -424,7 +424,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Itinerario 3 días (el "fin de semana largo")' },
       {
         kind: 'p',
-        html: 'Día 1: llegada a media jornada, instalación en Condado o Viejo San Juan, paseo nocturno por las fortificaciones coloniales y cena en La Placita. Día 2: jornada completa en bosque tropical a El Yunque (recogemos a las 8:00, regreso a las 16:00). Día 3: mañana de playa (Condado, Ocean Park o trayecto corto a Piñones), clase de salsa rooftop al atardecer, vuelo nocturno. Tres días bastan para un anticipo.',
+        html: 'Día 1: llegada a media jornada, instalación en Condado o Viejo San Juan, paseo nocturno por las fortificaciones coloniales y cena en La Placita. Día 2: tour de El Yunque en bosque tropical, de 4 a 5 horas con la recogida en el hotel y el regreso a San Juan. Día 3: mañana de playa (Condado, Ocean Park o trayecto corto a Piñones), clase de salsa rooftop al atardecer, vuelo nocturno. Tres días bastan para un anticipo.',
       },
       { kind: 'h2', text: 'Itinerario 5 días (la duración recomendada)' },
       {
