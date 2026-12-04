@@ -20,7 +20,7 @@ const siteUrl = 'https://casaventuras.com'
  */
 
 export const privacy: LegalPage = {
-  lastUpdated: '2026-05-29',
+  lastUpdated: '2026-12-04',
   metaDescription:
     'Comment Casa Venturas collecte, utilise et protège vos données personnelles. Conforme aux Act 39 et Act 111-2005 de Porto Rico, CalOPPA et RGPD.',
   introHtml: `Casa Venturas (« nous ») exploite ${siteUrl} et propose des tours en petit groupe à Porto Rico. Cette politique explique quelles données personnelles nous collectons, pourquoi, comment nous les protégeons et quels sont vos droits. Elle est conçue pour respecter le Puerto Rico Act 39 (notification de politique de confidentialité) et le Act 111-2005 (sécurité des banques de données des citoyens), le California Online Privacy Protection Act (CalOPPA) et le Règlement Général sur la Protection des Données (RGPD) de l'UE pour les visiteurs de l'Espace économique européen.`,
@@ -45,7 +45,7 @@ export const privacy: LegalPage = {
             "<strong>Données techniques</strong> : adresse IP, type de navigateur, pages visitées. Collectées automatiquement par notre hébergeur (Cloudflare) pour la sécurité et la performance.",
           ],
         },
-        { kind: 'p', html: "Nous ne vendons <strong>jamais</strong> vos données personnelles. Nous n'utilisons ni cookies publicitaires ni traceurs inter-sites." },
+        { kind: 'p', html: "Nous ne vendons <strong>jamais</strong> vos données personnelles. Les cookies Google Ads ne sont déposés que si vous cliquez sur <em>Accepter</em> dans la bannière. Refuser, Do Not Track et Global Privacy Control les laissent désactivés." },
       ],
     },
     {
@@ -59,6 +59,7 @@ export const privacy: LegalPage = {
             "Pour répondre aux questions envoyées via notre formulaire de contact ou le chat (intérêt légitime).",
             "Pour respecter les obligations fiscales et touristiques de Porto Rico (obligation légale).",
             "Pour protéger le site contre la fraude et les abus (intérêt légitime).",
+            "Pour mesurer les visites et les conversions publicitaires, et personnaliser les annonces, uniquement après un clic sur Accepter (consentement, art. 6(1)(a) RGPD).",
           ],
         },
       ],
@@ -76,6 +77,7 @@ export const privacy: LegalPage = {
             "<strong>Resend</strong>, envoi d'emails transactionnels (confirmations de réservation, réponses aux messages de contact).",
             "<strong>Cloudflare</strong>, hébergement du site, CDN et protection DDoS.",
             "<strong>Google Analytics 4</strong>, analyse d'audience du site, activé uniquement après votre consentement explicite via la bannière cookies. Identifiant de mesure <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">G-02DN83KF2B</code>, adresses IP anonymisées. Voir notre <a href=\"/cookies\" class=\"text-[#248D6C] hover:underline\">Politique cookies</a> pour les détails.",
+            "<strong>Google Ads</strong> (Google LLC), mesure des conversions et personnalisation des annonces, activé uniquement après le même consentement explicite (art. 6(1)(a) RGPD). Un ancien Accepter limité à la mesure d'audience ne suffit pas : la bannière redemande le consentement avant d'activer le stockage publicitaire. Voir notre <a href=\"/cookies\" class=\"text-[#248D6C] hover:underline\">Politique cookies</a>.",
             "<strong>Nominatim (OpenStreetMap)</strong>, autocomplétion d'adresses géographiques pour le champ de prise en charge des réservations. Les requêtes transitent par notre serveur ; nous ne conservons pas les réponses Nominatim au-delà de la requête en cours. Exploité par la Fondation OpenStreetMap (Royaume-Uni) sous licence Open Data Commons.",
             "<strong>YouTube</strong>, intégration vidéo sur nos pages de tour. Les vidéos sont chargées depuis <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">youtube-nocookie.com</code> par défaut pour minimiser le tracking ; youtube.com complet est autorisé en repli pour la compatibilité.",
           ],
@@ -112,9 +114,9 @@ export const privacy: LegalPage = {
             "Déposer une plainte auprès d'une autorité de protection des données (par exemple DACO à Porto Rico, ou votre autorité locale en UE).",
           ],
         },
-        { kind: 'p', html: `Pour exercer l'un de ces droits, écrivez à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>. Nous répondons sous 30 jours. Les résidents de Californie peuvent demander un opt-out « Do Not Sell or Share » ; à noter que nous ne vendons ni ne partageons de données personnelles à des fins publicitaires.` },
-        { kind: 'p', html: "Si vous résidez en Virginia, Colorado, Connecticut, Utah, Texas, Florida, Oregon, Montana, Iowa, Tennessee, Indiana, Delaware, Nebraska, New Hampshire, New Jersey, Maryland ou Minnesota, votre État peut vous accorder des droits similaires à ceux ci-dessus (accès, rectification, suppression, portabilité, opt-out de la vente / partage / publicité ciblée). Nous traitons ces demandes dans le même délai de 30 jours et via la même adresse email. Nous ne pratiquons ni publicité ciblée, ni profilage à effets juridiques, ni vente de données personnelles." },
-        { kind: 'p', html: "Nous respectons les signaux « Do Not Track » du navigateur : nous n'utilisons pas de cookies de suivi inter-sites, aucune action supplémentaire n'est donc nécessaire au-delà de notre collecte minimale de base." },
+        { kind: 'p', html: `Pour exercer l'un de ces droits, écrivez à <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>. Nous répondons sous 30 jours. Les résidents de Californie peuvent demander un opt-out « Do Not Sell or Share ». Nous ne vendons pas de données personnelles. La publicité personnalisée ne fonctionne qu'après un clic sur Accepter. Pour retirer ce choix, effacez le stockage du navigateur pour ce site afin de réafficher la bannière, ou écrivez-nous. Le site n'a pas de bouton de retrait séparé.` },
+        { kind: 'p', html: "Si vous résidez en Virginia, Colorado, Connecticut, Utah, Texas, Florida, Oregon, Montana, Iowa, Tennessee, Indiana, Delaware, Nebraska, New Hampshire, New Jersey, Maryland ou Minnesota, votre État peut vous accorder des droits similaires à ceux ci-dessus (accès, rectification, suppression, portabilité, opt-out de la vente / partage / publicité ciblée). Nous traitons ces demandes dans le même délai de 30 jours et via la même adresse email. La publicité personnalisée (Google Ads) ne fonctionne qu'après Accepter. Refuser, Do Not Track et Global Privacy Control la laissent désactivée. Nous ne pratiquons ni profilage à effets juridiques, ni vente de données personnelles." },
+        { kind: 'p', html: "Nous respectons « Do Not Track » et Global Privacy Control : si l'un de ces signaux est actif, le stockage analytique et le stockage publicitaire restent refusés, même après un ancien clic sur Accepter." },
       ],
     },
     {
@@ -128,7 +130,7 @@ export const privacy: LegalPage = {
       n: '8',
       title: 'Transferts internationaux',
       blocks: [
-        { kind: 'p', html: "Plusieurs de nos sous-traitants (<a href=\"https://www.bokun.io/terms\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Bókun</a>, <a href=\"https://stripe.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Stripe</a>, <a href=\"https://resend.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Resend</a>, <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Cloudflare</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Google Analytics 4</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">YouTube</a>) sont basés ou opérés depuis les États-Unis ; chaque nom renvoie à l'accord de traitement des données (DPA) du sous-traitant concerné. Si vous résidez dans l'Espace économique européen, au Royaume-Uni ou en Suisse, vos données peuvent être transférées et traitées aux États-Unis dans le cadre des Clauses Contractuelles Types (CCT) approuvées par la Commission européenne. De plus, Stripe, Google LLC (Google Analytics et YouTube), Resend et Cloudflare sont certifiés au titre du EU-U.S. Data Privacy Framework (DPF) et de son extension Royaume-Uni, ce qui fournit une base légale complémentaire aux CCT ; vous pouvez vérifier la certification en vigueur de toute entreprise sur <a href=\"https://www.dataprivacyframework.gov\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">dataprivacyframework.gov</a>. Bókun s'appuie sur les CCT uniquement. Nominatim est opéré depuis le Royaume-Uni par la Fondation OpenStreetMap sous licence Open Data Commons ; aucun mécanisme de transfert n'est requis pour ce service." },
+        { kind: 'p', html: "Plusieurs de nos sous-traitants (<a href=\"https://www.bokun.io/terms\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Bókun</a>, <a href=\"https://stripe.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Stripe</a>, <a href=\"https://resend.com/legal/dpa\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Resend</a>, <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Cloudflare</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">Google Analytics 4</a>, <a href=\"https://business.safety.google/processorterms/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">YouTube</a>) sont basés ou opérés depuis les États-Unis ; chaque nom renvoie à l'accord de traitement des données (DPA) du sous-traitant concerné. Si vous résidez dans l'Espace économique européen, au Royaume-Uni ou en Suisse, vos données peuvent être transférées et traitées aux États-Unis dans le cadre des Clauses Contractuelles Types (CCT) approuvées par la Commission européenne. De plus, Stripe, Google LLC (Google Analytics, Google Ads et YouTube), Resend et Cloudflare sont certifiés au titre du EU-U.S. Data Privacy Framework (DPF) et de son extension Royaume-Uni, ce qui fournit une base légale complémentaire aux CCT ; vous pouvez vérifier la certification en vigueur de toute entreprise sur <a href=\"https://www.dataprivacyframework.gov\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-[#248D6C] hover:underline\">dataprivacyframework.gov</a>. Bókun s'appuie sur les CCT uniquement. Nominatim est opéré depuis le Royaume-Uni par la Fondation OpenStreetMap sous licence Open Data Commons ; aucun mécanisme de transfert n'est requis pour ce service." },
       ],
     },
     {
@@ -142,7 +144,7 @@ export const privacy: LegalPage = {
       n: '10',
       title: 'Modifications de cette politique',
       blocks: [
-        { kind: 'p', html: "Nous pouvons mettre à jour cette politique de temps en temps. La date « Dernière mise à jour » en haut de la page reflète la révision la plus récente. Pour toute modification substantielle, nous publierons un avis sur cette page au moins 30 jours avant la prise d'effet." },
+        { kind: 'p', html: "Nous pouvons mettre à jour cette politique de temps en temps. La date « Dernière mise à jour » en haut de la page reflète la révision la plus récente. Pour toute modification substantielle, nous publierons un avis sur cette page au moins 30 jours avant la prise d'effet. La révision du 2026-12-04 ajoute Google Ads (mesure des conversions et personnalisation des annonces) après un nouvel Accepter. Un ancien Accepter limité à la mesure d'audience n'autorise pas les cookies publicitaires : la bannière redemande le consentement." },
       ],
     },
     {
@@ -319,9 +321,9 @@ export const terms: LegalPage = {
 }
 
 export const cookies: LegalPage = {
-  lastUpdated: '2026-04-26',
+  lastUpdated: '2026-12-04',
   metaDescription:
-    "Comment Casa Venturas utilise les cookies et technologies similaires. Cookies strictement nécessaires pour la sécurité, cookies Google Analytics optionnels après consentement explicite, et cookies du widget Bókun activés à l'interaction.",
+    "Comment Casa Venturas utilise les cookies et technologies similaires. Cookies strictement nécessaires pour la sécurité, cookies Google Analytics et Google Ads optionnels après consentement explicite, et cookies du widget Bókun activés à l'interaction.",
   introHtml: `Cette politique cookies explique comment Casa Venturas et ses prestataires tiers utilisent les cookies et technologies similaires lorsque vous visitez ${siteUrl}. Elle complète notre <a href="/privacy" class="text-[#248D6C] hover:underline">politique de confidentialité</a>.`,
   sections: [
     {
@@ -339,7 +341,8 @@ export const cookies: LegalPage = {
           kind: 'ul',
           items: [
             "<strong>Analyse, uniquement après consentement</strong> : lorsque vous cliquez sur <em>Accepter</em> dans la bannière cookies, nous activons Google Analytics 4 (ID de mesure <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">G-02DN83KF2B</code>) qui dépose des cookies nommés <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">_ga</code> et <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">_ga_*</code> dans votre navigateur pour compter les visites et comprendre comment les visiteurs trouvent le site. Les IP sont anonymisées. Conservation : 14 mois. Si vous cliquez sur <em>Refuser</em> ou n'interagissez pas avec la bannière, aucun cookie GA n'est déposé et seuls des pings cookieless agrégés (sans identifiant) sont envoyés. Vous pouvez changer d'avis à tout moment en effaçant le stockage du navigateur pour ce site afin de réafficher la bannière.",
-            "<strong>État du consentement</strong> : une seule entrée <em>localStorage</em> <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">cv-analytics-consent</code> mémorise votre décision pour que la bannière ne réapparaisse pas à chaque page. Ce n'est pas un cookie et il n'est envoyé à aucun serveur.",
+            "<strong>Publicité, uniquement après l'Accepter actuel</strong> : le même Accepter active aussi Google Ads (Google LLC) pour la mesure des conversions et la publicité personnalisée. Google peut déposer des cookies Google Ads (préfixe <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">_gcl_</code> et cookies doubleclick.net). Nous ne listons pas ici chaque nom ni chaque durée, car la liste publiée par Google change. Refuser, ou l'absence de choix, laisse le stockage publicitaire refusé. Un ancien Accepter limité à l'audience n'active pas les cookies publicitaires : la bannière redemande le consentement. Pour retirer votre consentement, effacez le stockage du navigateur pour ce site afin de réafficher la bannière. Il n'y a pas de bouton de retrait séparé.",
+            "<strong>État du consentement</strong> : une seule entrée <em>localStorage</em> <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">cv-analytics-consent</code> contient <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">denied</code> ou <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">granted-v2</code>. Une ancienne valeur <code class=\"bg-[#F5F5F5] px-1.5 py-0.5 text-[12px]\">granted</code> signifie mesure d'audience seule et réaffiche la bannière. Ce n'est pas un cookie et il n'est envoyé à aucun serveur.",
             "<strong>Chat avec Cavi (en session)</strong> : le <em>localStorage</em> du navigateur conserve votre conversation avec Cavi (notre guide AI) le temps d'un onglet, supprimé automatiquement à la fermeture.",
           ],
         },
@@ -366,11 +369,10 @@ export const cookies: LegalPage = {
         {
           kind: 'ul',
           items: [
-            "Pas de Google Ads, pas d'audiences de remarketing, pas de DoubleClick.",
             "Pas de Meta Pixel, pas de suivi Facebook.",
-            "Pas de réseaux publicitaires, pas de cookies de reciblage.",
+            "Pas d'autre réseau publicitaire que Google Ads, et Google Ads uniquement après l'Accepter actuel.",
             "Pas d'enregistrement de session (Hotjar, FullStory, etc.).",
-            "Aucun suivi inter-sites, aucun fingerprinting.",
+            "Pas de fingerprinting. Les cookies Google Ads inter-sites (doubleclick.net) ne sont déposés qu'après l'Accepter actuel.",
           ],
         },
       ],
@@ -383,7 +385,7 @@ export const cookies: LegalPage = {
           kind: 'ul',
           items: [
             "<strong>Paramètres du navigateur</strong> : tout navigateur moderne permet de bloquer ou supprimer les cookies par site. Comme nous ne comptons pas sur les cookies propriétaires pour les fonctionnalités essentielles, les bloquer ne casse pas le site.",
-            "<strong>Do Not Track (DNT)</strong> : nous respectons le signal DNT. Puisque nous n'exécutons déjà aucun suivi inter-sites, DNT est effectivement toujours actif pour nos données propriétaires.",
+            "<strong>Do Not Track (DNT)</strong> : nous respectons le signal DNT. Si DNT ou Global Privacy Control est actif, le stockage analytique et le stockage publicitaire restent refusés.",
             "<strong>Global Privacy Control (GPC)</strong> : nous respectons les signaux GPC et les traitons comme un opt-out valide pour les résidents de Californie au titre du CCPA / CPRA.",
             "<strong>Cookies tiers Bókun</strong> : pour les bloquer, vous pouvez soit éviter d'interagir avec les widgets de réservation, soit configurer votre navigateur pour bloquer les cookies tiers globalement.",
           ],
@@ -394,7 +396,7 @@ export const cookies: LegalPage = {
       n: '7',
       title: 'Résidents UE / EEE / Royaume-Uni',
       blocks: [
-        { kind: 'p', html: "Pour les visiteurs de l'Espace économique européen, du Royaume-Uni ou de Suisse : seuls les cookies <em>strictement nécessaires</em> (sécurité Cloudflare) sont déposés sans consentement. Google Analytics est chargé avec le <strong>Consent Mode v2</strong> de Google en état <em>refusé</em> par défaut. Aucun cookie analytique n'est écrit tant que vous n'avez pas cliqué sur <em>Accepter</em> dans la bannière. Les cookies tiers Bókun ne sont déposés que lorsque vous interagissez activement avec un widget de réservation, ce qui est considéré comme un consentement par action au sens de la directive ePrivacy. Vous pouvez retirer votre consentement à tout moment en effaçant le stockage du navigateur pour ce site ou via les paramètres du navigateur." },
+        { kind: 'p', html: "Pour les visiteurs de l'Espace économique européen, du Royaume-Uni ou de Suisse : seuls les cookies <em>strictement nécessaires</em> (sécurité Cloudflare) sont déposés sans consentement. Google Analytics et Google Ads sont chargés avec le <strong>Consent Mode v2</strong> de Google en état <em>refusé</em> par défaut. Aucun cookie analytique ni publicitaire n'est écrit tant que vous n'avez pas cliqué sur l'<em>Accepter</em> actuel. Un ancien Accepter limité à l'audience n'autorise pas les cookies publicitaires. Les cookies tiers Bókun ne sont déposés que lorsque vous interagissez activement avec un widget de réservation, ce qui est considéré comme un consentement par action au sens de la directive ePrivacy. Vous pouvez retirer votre consentement à tout moment en effaçant le stockage du navigateur pour ce site (la bannière revient ; il n'y a pas de bouton de retrait séparé) ou via les paramètres du navigateur." },
       ],
     },
     {
@@ -417,7 +419,7 @@ export const cookies: LegalPage = {
       n: '9',
       title: 'Modifications de cette politique',
       blocks: [
-        { kind: 'p', html: "Nous pouvons mettre à jour cette politique de temps en temps, généralement quand nous ajoutons ou retirons un service qui dépose des cookies. La date « Dernière mise à jour » en haut de la page reflète la révision la plus récente. La révision du 2026-04-26 a introduit Google Analytics 4 avec le Consent Mode v2 de Google en état refusé par défaut, ainsi que la bannière cookies que vous voyez à la première visite. Pour les modifications substantielles ajoutant de nouvelles catégories de cookies, nous publierons un avis et, le cas échéant, demanderons votre consentement avant activation." },
+        { kind: 'p', html: "Nous pouvons mettre à jour cette politique de temps en temps, généralement quand nous ajoutons ou retirons un service qui dépose des cookies. La date « Dernière mise à jour » en haut de la page reflète la révision la plus récente. La révision du 2026-04-26 a introduit Google Analytics 4 avec le Consent Mode v2 de Google en état refusé par défaut, ainsi que la bannière cookies que vous voyez à la première visite. La révision du 2026-12-04 ajoute Google Ads après un nouvel Accepter et redemande le consentement lorsqu'un ancien Accepter ne couvrait que l'audience. Pour les modifications substantielles ajoutant de nouvelles catégories de cookies, nous publierons un avis et, le cas échéant, demanderons votre consentement avant activation." },
       ],
     },
     {

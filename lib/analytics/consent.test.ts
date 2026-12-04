@@ -6,6 +6,7 @@ import {
   readConsent,
   writeConsent,
   STORAGE_KEY,
+  GRANTED_V2,
 } from './consent.ts'
 
 // ─── parseConsentValue (pure) ─────────────────────────────────────────────
@@ -121,9 +122,24 @@ test('readConsent: returns pending when window is undefined (SSR)', () => {
 
 // ─── writeConsent ────────────────────────────────────────────────────────
 
-test('writeConsent: writes the decision to STORAGE_KEY', () => {
+test('writeConsent: writes granted-v2 so a legacy analytics-only accept is not reused', () => {
   writeConsent('granted')
-  assert.equal(g.window!.localStorage.getItem(STORAGE_KEY), 'granted')
+  assert.equal(g.window!.localStorage.getItem(STORAGE_KEY), GRANTED_V2)
+})
+
+test('writeConsent: writes denied unchanged', () => {
+  writeConsent('denied')
+  assert.equal(g.window!.localStorage.getItem(STORAGE_KEY), 'denied')
+})
+
+test('readConsent: legacy granted stays pending so the banner asks again', () => {
+  g.window!.localStorage.setItem(STORAGE_KEY, 'granted')
+  assert.equal(readConsent(), 'pending')
+})
+
+test('readConsent: granted-v2 is the current accept', () => {
+  g.window!.localStorage.setItem(STORAGE_KEY, GRANTED_V2)
+  assert.equal(readConsent(), 'granted')
 })
 
 test('writeConsent: no-op when window is undefined (SSR)', () => {

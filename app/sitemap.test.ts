@@ -16,21 +16,25 @@ test('sitemap: legal page lastUpdated are ISO date strings', () => {
   assert.match(cookies.lastUpdated, ISO_DATE, 'cookies.lastUpdated not ISO')
 })
 
-test('sitemap: legal page dates are historical (not today or future)', () => {
-  // Dates must be < today so the sitemap signals stable, past content — not
-  // "always modified right now" which was the original bug (new Date()).
+test('sitemap: legal page dates are not in the future', () => {
+  // Dates must not be in the future, and must not be generated with
+  // new Date() on every request. A real revision may be dated the day
+  // it ships, so privacy and cookies may equal today. Terms were not
+  // revised in this change and stay strictly in the past. The pinned
+  // assertions below stop the date from silently becoming "whatever
+  // today is" without a review.
   const today = new Date().toISOString().split('T')[0]
-  assert.ok(privacy.lastUpdated < today, `privacy.lastUpdated ${privacy.lastUpdated} >= today`)
+  assert.ok(privacy.lastUpdated <= today, `privacy.lastUpdated ${privacy.lastUpdated} is in the future`)
   assert.ok(terms.lastUpdated < today, `terms.lastUpdated ${terms.lastUpdated} >= today`)
-  assert.ok(cookies.lastUpdated < today, `cookies.lastUpdated ${cookies.lastUpdated} >= today`)
+  assert.ok(cookies.lastUpdated <= today, `cookies.lastUpdated ${cookies.lastUpdated} is in the future`)
 })
 
 test('sitemap: cookies lastUpdated matches legal.en.ts value', () => {
-  assert.equal(cookies.lastUpdated, '2026-04-26')
+  assert.equal(cookies.lastUpdated, '2026-12-04')
 })
 
 test('sitemap: privacy lastUpdated matches legal.en.ts value', () => {
-  assert.equal(privacy.lastUpdated, '2026-05-29')
+  assert.equal(privacy.lastUpdated, '2026-12-04')
 })
 
 test('sitemap: articles all have historical lastUpdated dates', () => {

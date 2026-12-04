@@ -232,8 +232,8 @@
     }
   },
   "CookieBanner": {
-    "title": "Cookies y analíticas",
-    "body": "Usamos Google Analytics para entender cómo los visitantes encuentran Casa Venturas y mejorar el sitio. Las cookies analíticas solo se activan si las acepta.",
+    "title": "Cookies",
+    "body": "Aceptar autoriza la medición de audiencia (Google Analytics) y la medición publicitaria (Google Ads: seguimiento de conversiones y publicidad personalizada). Rechazar deja ambas desactivadas.",
     "learnMore": "Más información",
     "accept": "Aceptar",
     "decline": "Rechazar"

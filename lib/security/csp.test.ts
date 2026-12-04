@@ -39,6 +39,47 @@ describe('CSP_DIRECTIVES — script-src', () => {
   })
 })
 
+describe('CSP_DIRECTIVES — Google Ads origins', () => {
+  // One assertion per origin added from
+  // developers.google.com/tag-platform/security/guides/csp.
+  // img-src already allows https: and is left unchanged.
+  it('script-src allows https://www.googleadservices.com', () => {
+    assert.ok(CSP_DIRECTIVES['script-src']?.includes('https://www.googleadservices.com'))
+  })
+
+  it('script-src allows https://www.google.com', () => {
+    assert.ok(CSP_DIRECTIVES['script-src']?.includes('https://www.google.com'))
+  })
+
+  it('connect-src allows https://www.googletagmanager.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://www.googletagmanager.com'))
+  })
+
+  it('connect-src allows https://www.googleadservices.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://www.googleadservices.com'))
+  })
+
+  it('connect-src allows https://googleads.g.doubleclick.net', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://googleads.g.doubleclick.net'))
+  })
+
+  it('connect-src allows https://pagead2.googlesyndication.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://pagead2.googlesyndication.com'))
+  })
+
+  it('connect-src allows https://www.google.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://www.google.com'))
+  })
+
+  it('connect-src allows https://ad.doubleclick.net', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://ad.doubleclick.net'))
+  })
+
+  it('frame-src allows https://www.googletagmanager.com', () => {
+    assert.ok(CSP_DIRECTIVES['frame-src']?.includes('https://www.googletagmanager.com'))
+  })
+})
+
 describe('CSP_DIRECTIVES — connect-src', () => {
   it('authorizes Google Analytics event hits', () => {
     // gtag sends measurement hits to www.google-analytics.com (legacy

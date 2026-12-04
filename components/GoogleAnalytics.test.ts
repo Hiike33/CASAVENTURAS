@@ -51,6 +51,25 @@ test('GoogleAnalytics.tsx: consent default still denies ads storage and analytic
   assert.match(source, /analytics_storage:\s*'denied'/)
 })
 
+test('GoogleAnalytics.tsx: granted-v2 replays analytics and ad storage together', () => {
+  assert.match(source, /stored === 'granted-v2'/)
+  const block = source.match(/stored === 'granted-v2'\) \{[\s\S]{0,240}/)
+  assert.ok(block, 'granted-v2 branch missing')
+  assert.match(block[0], /analytics_storage: 'granted'/)
+  assert.match(block[0], /ad_storage: 'granted'/)
+  assert.match(block[0], /ad_user_data: 'granted'/)
+  assert.match(block[0], /ad_personalization: 'granted'/)
+})
+
+test('GoogleAnalytics.tsx: legacy granted replays analytics_storage only', () => {
+  const block = source.match(/else if \(stored === 'granted'\) \{[\s\S]{0,160}/)
+  assert.ok(block, 'legacy granted branch missing')
+  assert.match(block[0], /analytics_storage: 'granted'/)
+  assert.equal(block[0].includes('ad_storage'), false)
+  assert.equal(block[0].includes('ad_user_data'), false)
+  assert.equal(block[0].includes('ad_personalization'), false)
+})
+
 test('GoogleAnalytics.tsx: opt-out path forces analytics_storage denied', () => {
   // Sanity : detecting an opt-out signal must trigger the gtag denied update,
   // not merely compute the boolean. The regex matches the structural pattern

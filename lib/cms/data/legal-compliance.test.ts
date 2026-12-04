@@ -307,6 +307,50 @@ test('MINEUR-2: §8 processor names link to their Data Processing Agreements', (
 
 // ─── IMPROVE-1: Multi-state coverage paragraph ────────────────────────
 
+test('CONSENT-V2: each locale names Google Ads, the consent basis, and the generic cookie phrase', () => {
+  const REQUIRED = ['Google Ads', 'Google LLC', '_gcl_', 'doubleclick.net', '2026-12-04']
+  for (const loc of LOCALES) {
+    const src = load(loc)
+    for (const phrase of REQUIRED) {
+      assert.ok(
+        src.includes(phrase),
+        `legal.${loc}.ts must mention "${phrase}" after the Google Ads consent revision`,
+      )
+    }
+  }
+})
+
+test('CONSENT-V2: policies no longer promise that no advertising cookies are set', () => {
+  const FORBIDDEN: Record<'en' | 'es' | 'fr', string[]> = {
+    en: [
+      'We do not use advertising cookies',
+      'No Google Ads',
+      'No advertising networks, no retargeting cookies',
+      'we do not use cross-site tracking cookies',
+    ],
+    fr: [
+      "ni cookies publicitaires ni traceurs",
+      'Pas de Google Ads',
+      'Pas de réseaux publicitaires, pas de cookies de reciblage',
+    ],
+    es: [
+      'No usamos cookies publicitarias',
+      'Sin Google Ads',
+      'Sin redes publicitarias, sin cookies de retargeting',
+    ],
+  }
+  for (const loc of LOCALES) {
+    const src = load(loc)
+    for (const phrase of FORBIDDEN[loc]) {
+      assert.equal(
+        src.includes(phrase),
+        false,
+        `legal.${loc}.ts must not keep the outdated promise "${phrase}"`,
+      )
+    }
+  }
+})
+
 test('IMPROVE-1: privacy §6 mentions multi-state privacy rights (VA/CO/CT/etc.)', () => {
   // The new paragraph should mention at least 5 of the 17 post-CCPA
   // state privacy laws by state name (Virginia / Colorado / Connecticut

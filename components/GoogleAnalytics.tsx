@@ -60,10 +60,12 @@ export default function GoogleAnalytics() {
                          (navigator.doNotTrack === '1');
             if (optOut) {
               window.localStorage.setItem('cv-analytics-consent', 'denied');
-              gtag('consent', 'update', { analytics_storage: 'denied' });
+              gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
             } else {
               var stored = window.localStorage.getItem('cv-analytics-consent');
-              if (stored === 'granted') {
+              if (stored === 'granted-v2') {
+                gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+              } else if (stored === 'granted') {
                 gtag('consent', 'update', { analytics_storage: 'granted' });
               }
             }

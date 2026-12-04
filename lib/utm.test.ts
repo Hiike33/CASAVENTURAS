@@ -124,6 +124,22 @@ test('captureAttribution: stores nothing when Global Privacy Control is set', ()
   assert.deepEqual(getAttribution(), {})
 })
 
+test('captureAttribution: a legacy analytics-only accept is not a refusal', () => {
+  const storage = makeMemoryStorage()
+  install(LANDING, storage)
+  storage.setItem('cv-analytics-consent', 'granted')
+  captureAttribution()
+  assert.equal(getAttribution().utm_source, 'google')
+})
+
+test('captureAttribution: granted-v2 still stores', () => {
+  const storage = makeMemoryStorage()
+  install(LANDING, storage)
+  storage.setItem('cv-analytics-consent', 'granted-v2')
+  captureAttribution()
+  assert.equal(getAttribution().gclid, 'abc123')
+})
+
 test('captureAttribution: stores while consent is still pending', () => {
   const storage = makeMemoryStorage()
   install(LANDING, storage)

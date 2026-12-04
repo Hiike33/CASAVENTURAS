@@ -1,6 +1,8 @@
 // lib/utm.ts — garde la source du visiteur (UTM + gclid) 30 jours pour la joindre à la réservation Bokun.
 // Consent: nothing is stored (and any previous capture is dropped) when the
-// visitor refused analytics or a DNT/GPC opt-out signal is present.
+// visitor refused or a DNT/GPC opt-out signal is present. A legacy
+// analytics-only accept (`granted`) reads as pending, not denied, so capture
+// still runs; only `denied` and the opt-out signals block it.
 import { hasOptOutSignal, readConsent } from './analytics/consent.ts'
 
 const KEY = 'cv_attribution'

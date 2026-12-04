@@ -23,6 +23,10 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
     // so cookies are only set after explicit user consent (CookieConsentBanner).
     'https://www.googletagmanager.com',
     'https://www.google-analytics.com',
+    // Google Ads — script hosts from the tag-platform CSP guide
+    // (developers.google.com/tag-platform/security/guides/csp).
+    'https://www.googleadservices.com',
+    'https://www.google.com',
   ],
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -47,6 +51,13 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
     'https://www.google-analytics.com',
     'https://*.google-analytics.com',
     'https://analytics.google.com',
+    // Google Ads conversion and remarketing endpoints (same CSP guide).
+    'https://www.googletagmanager.com',
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://pagead2.googlesyndication.com',
+    'https://www.google.com',
+    'https://ad.doubleclick.net',
   ],
   'frame-src': [
     'https://js.stripe.com',
@@ -54,6 +65,8 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
     'https://widgets.bokun.io',
     'https://www.youtube-nocookie.com',
     'https://www.youtube.com',
+    // Google Ads — conversion linker / floodlight frames.
+    'https://www.googletagmanager.com',
   ],
   'media-src': ["'self'", 'blob:', 'data:'],
   'object-src': ["'none'"],
