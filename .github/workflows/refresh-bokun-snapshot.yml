@@ -5,10 +5,14 @@ name: Refresh Bokun Snapshot
 # AND can be triggered manually from the Actions tab when you know Bokun
 # admin just changed and want to propagate immediately.
 #
-# If the snapshot diff is non-empty, the workflow auto-commits the updated
-# JSON to main , which cascades into deploy-cloudflare.yml redeploying with
-# the fresh values. If the Bokun API is unreachable or credentials are
-# missing, the script exits 0 silently and nothing is committed.
+# If the snapshot diff is non-empty, the workflow commits the updated JSON
+# and pushes it. A push authenticated with the default GITHUB_TOKEN does not
+# start other workflows, so deploy-cloudflare.yml's on: push trigger never
+# fires for that commit. After the push, this workflow dispatches
+# deploy-cloudflare.yml on main. workflow_dispatch is the documented
+# exception GITHUB_TOKEN may start, and it requires actions: write.
+# If the Bokun API is unreachable or credentials are missing, the fetch
+# script exits 0 and nothing is committed or deployed.
 
 on:
   schedule:
@@ -25,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     env:
       BOKUN_ACCESS_KEY: ${{ secrets.BOKUN_ACCESS_KEY }}
       BOKUN_SECRET_KEY: ${{ secrets.BOKUN_SECRET_KEY }}
@@ -49,9 +54,11 @@ jobs:
         run: npm run bokun:snapshot
 
       - name: Auto-commit if snapshot changed
+        id: snapshot
         run: |
           if [ -z "$(git status --porcelain lib/cms/data/bokun-snapshot.json)" ]; then
             echo "No snapshot changes, nothing to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -59,3 +66,10 @@ jobs:
           git add lib/cms/data/bokun-snapshot.json
           git commit -m "[CHORE/bokun] auto-refresh snapshot (cron)"
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Cloudflare deploy
+        if: steps.snapshot.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-cloudflare.yml --ref main

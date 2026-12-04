@@ -1698,6 +1698,29 @@ Côté Google Search Console (P0.1), action déléguée à Elie via message clé
 
 ---
 
+### D-057 · [DEPLOY/bokun] Déclencher le deploy Cloudflare après le push du snapshot
+
+**Décidé** (2026-12-04) : Après `git push` du snapshot Bokun, le workflow `refresh-bokun-snapshot.yml` déclenche `deploy-cloudflare.yml` par `workflow_dispatch` (`gh workflow run deploy-cloudflare.yml --ref main`, `GH_TOKEN: ${{ github.token }}`, permission `actions: write`). Le commentaire d'en-tête qui affirmait qu'un push vers `main` enchaînait tout seul le redeploy est corrigé. Aucun prix ni contenu du site n'est modifié. Le workflow planifié n'est pas réactivé, et aucun deploy de production n'est lancé par ce changement.
+
+**Raison** :
+- Relecture au commit `71c86fa` (Hiike33/CASAVENTURAS, 2026-12-04). Le job n'avait que `contents: write` et terminait par `git push` avec le `GITHUB_TOKEN` du checkout. Documentation GitHub (« Triggering a workflow from a workflow ») : un événement produit par `GITHUB_TOKEN` ne crée pas de run, sauf `workflow_dispatch` et `repository_dispatch`. `POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches` exige la permission Actions `write`.
+- `deploy-cloudflare.yml` écoute `push` sur `main` et `workflow_dispatch` sans input requis. Le push du cron ne peut donc pas le démarrer ; le dispatch, si.
+- Preuve d'historique : les 10 derniers runs « Refresh Bokun Snapshot » (runs 469–478, dernier le 2026-09-18) sont des `schedule` sur le SHA `9f1d665`, sans run deploy correspondant. Les deploys réussis du 2026-12-02 au 2026-12-04 sont des `push` de `cursor[bot]`, pas du cron. Le workflow de refresh est `disabled_inactivity` (dernière mise à jour 2026-09-18). Les SHA cités dans le prompt du 2026-12-03 (`2bd65d5`, `d76dcad`, `772a4a5`, `86f2612`) ne sont pas dans l'historique de ce dépôt ; le snapshot courant est arrivé par `5c6015e`.
+- Le dispatch n'est émis que si le snapshot a réellement été poussé (`pushed=true` après `git push`). Un snapshot inchangé sort avant, avec `pushed=false`.
+
+**Alternative rejetée** :
+- **PAT ou GitHub App** pour que le `git push` déclenche `on: push` : secret supplémentaire, plus large que nécessaire. Le `workflow_dispatch` est l'exception documentée, et `deploy-cloudflare.yml` l'écoute déjà.
+- **Réactiver le workflow `disabled_inactivity` dans cette PR** : la prochaine exécution planifiée pourrait déployer la production. Hors périmètre, et interdit par la consigne « ne pas lancer de deploy de production ».
+
+**Impact** :
+- Fichiers : `.github/workflows/refresh-bokun-snapshot.yml`, `lib/bokun/refresh-snapshot-deploy.test.ts`, `package.json` (script `test`), `docs/PROJECT_TREE.md`.
+- Tant que « Refresh Bokun Snapshot » reste `disabled_inactivity`, le cron ne tourne pas. Quelqu'un avec droit d'admin devra le réactiver dans l'onglet Actions pour que le correctif s'applique au prochain changement de snapshot. Cette réactivation n'est pas faite ici.
+- Invalide si GitHub retire l'exception `workflow_dispatch` pour `GITHUB_TOKEN`, ou si `deploy-cloudflare.yml` cesse d'écouter `workflow_dispatch`.
+
+**Refs** : https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow ; https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps#actions (`POST .../workflows/{workflow_id}/dispatches` = write). État workflow : `gh api repos/Hiike33/CASAVENTURAS/actions/workflows/refresh-bokun-snapshot.yml` → `disabled_inactivity`.
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`
