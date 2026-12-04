@@ -27,6 +27,9 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
     // (developers.google.com/tag-platform/security/guides/csp).
     'https://www.googleadservices.com',
     'https://www.google.com',
+    // googleads.g.doubleclick.net is fetched as a script once ad_storage
+    // is granted (tag-platform CSP guide, Google Ads hosts).
+    'https://googleads.g.doubleclick.net',
   ],
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -58,6 +61,14 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
     'https://pagead2.googlesyndication.com',
     'https://www.google.com',
     'https://ad.doubleclick.net',
+    // GA4 table (developers.google.com/tag-platform/security/guides/csp)
+    // lists *.google.com and *.g.doubleclick.net for advertising features.
+    // *.analytics.google.com covers regional collect hosts such as
+    // region1.analytics.google.com/g/collect, blocked in production once
+    // ad_storage is granted.
+    'https://*.analytics.google.com',
+    'https://*.g.doubleclick.net',
+    'https://*.google.com',
   ],
   'frame-src': [
     'https://js.stripe.com',

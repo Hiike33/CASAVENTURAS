@@ -78,6 +78,25 @@ describe('CSP_DIRECTIVES — Google Ads origins', () => {
   it('frame-src allows https://www.googletagmanager.com', () => {
     assert.ok(CSP_DIRECTIVES['frame-src']?.includes('https://www.googletagmanager.com'))
   })
+
+  // GA4 table, same guide. One assertion per origin. *.analytics.google.com
+  // is the regional collect host (region1.analytics.google.com/g/collect)
+  // blocked in production once ad_storage is granted.
+  it('connect-src allows https://*.analytics.google.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://*.analytics.google.com'))
+  })
+
+  it('connect-src allows https://*.g.doubleclick.net', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://*.g.doubleclick.net'))
+  })
+
+  it('connect-src allows https://*.google.com', () => {
+    assert.ok(CSP_DIRECTIVES['connect-src']?.includes('https://*.google.com'))
+  })
+
+  it('script-src allows https://googleads.g.doubleclick.net', () => {
+    assert.ok(CSP_DIRECTIVES['script-src']?.includes('https://googleads.g.doubleclick.net'))
+  })
 })
 
 describe('CSP_DIRECTIVES — connect-src', () => {
