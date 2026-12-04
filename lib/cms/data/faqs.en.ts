@@ -131,7 +131,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     },
     {
       id: 'cat-inclusions',
-      question: `What is included in the $${priceOf('catamaran')} per person price?`,
+      question: `What is included in the $${priceOf('catamaran')} price for the whole boat?`,
       answer: 'Full-day private charter, sailing to Punta Arena beach in Vieques, swimming, snorkeling, and paddleboarding equipment, sunset return sail, and professional crew with captain.',
     },
     {

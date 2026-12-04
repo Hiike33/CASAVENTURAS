@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { generalFaqs, tourFaqs } from './faqs.en.ts'
+import { tourFaqs as tourFaqsEs } from './faqs.es.ts'
+import { tourFaqs as tourFaqsFr } from './faqs.fr.ts'
 import { resolvePriceTokens, type HourlyPricePayload } from '../../bokun/hourly-prices.ts'
 import type { BokunSnapshotMap } from '../../bokun/snapshot.ts'
 import snapshotJson from './bokun-snapshot.json' with { type: 'json' }
@@ -35,13 +37,41 @@ test('pickup answer prefers the hourly price and falls back to the snapshot', ()
   assert.match(resolvePriceTokens(faq.answer, null, snapshot), /\$77\/person/)
 })
 
-test('tourFaqs.catamaran price question resolves the flat snapshot amount', () => {
-  const faq = tourFaqs['catamaran'].find(f => /per person price\?/.test(f.question))
-  assert.ok(faq, 'catamaran price FAQ must exist')
-  assert.match(faq.question, /\{\{price:catamaran\}\}/)
-  // The sentence still says "per person" (locked copy). The amount is the
-  // per-booking snapshot price, not a per-person rate.
-  assert.match(resolvePriceTokens(faq.question, null, snapshot), /\$2000 per person/)
+test('tourFaqs.catamaran price question is the flat boat price, not per person', () => {
+  const cases = [
+    {
+      faqs: tourFaqs,
+      boat: /whole boat/,
+      perPerson: /per person/i,
+    },
+    {
+      faqs: tourFaqsEs,
+      boat: /todo el barco/,
+      perPerson: /por persona/i,
+    },
+    {
+      faqs: tourFaqsFr,
+      boat: /tout le bateau/,
+      perPerson: /par personne/i,
+    },
+  ]
+  const hourlyBoat: HourlyPricePayload = {
+    v: 1,
+    updatedAt: '2026-12-05T00:00:00.000Z',
+    tours: {
+      catamaran: { price: 2100, pricedPerPerson: false, currency: 'USD', productId: 1134501 },
+    },
+  }
+  for (const { faqs, boat, perPerson } of cases) {
+    const faq = faqs['catamaran'].find(f => f.id === 'cat-inclusions')
+    assert.ok(faq, 'catamaran inclusions FAQ must exist')
+    assert.match(faq.question, /\{\{price:catamaran\}\}/)
+    assert.match(faq.question, boat)
+    assert.doesNotMatch(faq.question, perPerson)
+    assert.match(resolvePriceTokens(faq.question, hourlyBoat, snapshot), /\$2100/)
+    assert.match(resolvePriceTokens(faq.question, null, snapshot), /\$2000/)
+    assert.doesNotMatch(resolvePriceTokens(faq.question, null, snapshot), perPerson)
+  }
 })
 
 // ─── E2E (source-level regression): no hardcoded price literals ───
