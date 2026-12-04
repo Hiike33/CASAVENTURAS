@@ -86,6 +86,8 @@ function buildOrganization() {
     '@type': 'TravelAgency',
     '@id': ORG_ID,
     name: siteConfig.name,
+    // schema.org/foundingDate. A bare ISO 8601 year is a valid Date (D-057).
+    foundingDate: '2021',
     ...(siteConfig.legalName && { legalName: siteConfig.legalName }),
     url: siteConfig.url,
     email: siteConfig.email,
