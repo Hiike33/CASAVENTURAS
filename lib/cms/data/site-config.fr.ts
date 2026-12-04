@@ -1,1 +1,1 @@
-export { siteConfig } from './site-config.en'
+export { siteConfig } from './site-config.en.ts'

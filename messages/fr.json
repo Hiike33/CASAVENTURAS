@@ -32,7 +32,9 @@
     "terms": "Conditions",
     "sms": "SMS",
     "cookies": "Cookies",
-    "tripAdvisor": "TripAdvisor"
+    "tripAdvisor": "TripAdvisor",
+    "viatorRating": "{rating} sur Viator",
+    "certifiedBy": "Certifiée par {name}"
   },
   "LocaleSwitcher": {
     "label": "Langue",

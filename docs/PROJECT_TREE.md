@@ -222,6 +222,7 @@
 │   │   │   ├── site-config.en.ts
 │   │   │   ├── site-config.es.ts
 │   │   │   ├── site-config.fr.ts
+│   │   │   ├── site-config.test.ts
 │   │   │   ├── tours-vs-bokun.test.ts
 │   │   │   ├── tours.en.ts
 │   │   │   ├── tours.es.ts

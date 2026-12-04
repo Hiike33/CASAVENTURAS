@@ -69,6 +69,12 @@ export default function Footer() {
             {siteConfig.phone}
           </a>
           <span>{siteConfig.location}</span>
+          {siteConfig.viator && (
+            <span>{t('viatorRating', { rating: siteConfig.viator.rating.toFixed(1) })}</span>
+          )}
+          {siteConfig.certification && (
+            <span>{t('certifiedBy', { name: siteConfig.certification.recognizedBy })}</span>
+          )}
         </div>
       </div>
 

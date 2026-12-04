@@ -15,16 +15,29 @@ export const siteConfig: SiteConfig = {
   hours: 'Mon–Sun · 7:00 AM – 8:00 PM AST',
   url: 'https://casaventuras.com',
   ogImage: '/images/og/casa-ventura-adventures.png',
-  // Registered legal name and address from the Puerto Rico LLC filing
-  // (OpenCorporates PR/460115-1511). Apt 801 omitted on purpose — it's
-  // the founder's residential unit, not a customer-facing pin.
+  // Registered legal name from the Puerto Rico LLC filing
+  // (OpenCorporates PR/460115-1511).
   legalName: 'Casa Venturas LLC',
+  // Office only. Customers do not go here. Not a tour meeting point,
+  // pickup point, or a place guests should visit.
+  // Coordinates: OpenStreetMap Nominatim for the building
+  // "1118, Calle Piccioni", cited 2026-12-04. See decisions.md.
   registeredAddress: {
-    streetAddress: '274 Calle Canals',
+    streetAddress: '1118 Calle Piccioni',
     postalCode: '00907',
     addressLocality: 'San Juan',
     addressRegion: 'PR',
     addressCountry: 'US',
+  },
+  geo: {
+    latitude: 18.4549408,
+    longitude: -66.0741193,
+  },
+  viator: {
+    rating: 4.9,
+  },
+  certification: {
+    recognizedBy: 'Puerto Rico Tourism Company',
   },
   founders: [
     { name: 'Elie Belkheir', jobTitle: 'Founder & President' },
