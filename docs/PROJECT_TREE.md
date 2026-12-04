@@ -260,6 +260,7 @@
 │   ├── cavi-intents.ts
 │   ├── csp-report.test.ts
 │   ├── csp-report.ts
+│   ├── llms-txt.test.ts
 │   └── tours.ts
 ├── messages
 │   ├── en.json
@@ -354,7 +355,8 @@
 │   │   ├── hero-home.mp4
 │   │   ├── hero-salsa.av1.mp4
 │   │   └── hero-salsa.mp4
-│   └── favicon.ico
+│   ├── favicon.ico
+│   └── llms.txt
 ├── scripts
 │   ├── fetch-bokun-snapshot.ts
 │   └── validate-translations.sh

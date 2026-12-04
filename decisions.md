@@ -1698,6 +1698,40 @@ Côté Google Search Console (P0.1), action déléguée à Elie via message clé
 
 ---
 
+### D-057 · [CONTENT/llms] Publication de `public/llms.txt`
+
+**Décidé** (2026-12-04) : Publier `public/llms.txt` en UTF-8 à la racine publique, et exclure `/llms.txt` du matcher `middleware.ts` (même traitement que `robots.txt`) pour que next-intl ne réécrive pas le fichier en page localisée. Le texte part du brouillon Eli, corrigé avant commit :
+
+1. Salsa : **1 heure**, sur le rooftop Casa Santurce (1050 Calle Marianna). Aucune mention de piña colada, alcool, rhum, cocktail, sip ou drink. Pas de prix `$22` : la ligne renvoie au prix live de la page tour, comme El Yunque. Le `$2,000 per booking` du catamaran reste, parce que la page live affiche `$2000` / `Per booking` (2026-12-04).
+2. Viator : **4.9/5**, sans décompte d'avis. La page produit Viator n'a pas pu être ouverte (DataDome, curl 403 et Chrome). Le brouillon « 4.8 / 3,000+ » n'est pas repris. Eli a confirmé le 4.9, pas le volume d'avis.
+3. Certification : « Casa Venturas is certified by the Puerto Rico Tourism Company. » Pas de nom de licence inventé (« tourist ground transportation » retiré).
+4. Adresse : `1118 Calle Piccioni, San Juan, PR 00907` est le **bureau**. Les clients n'y vont pas. Le fichier ne le décrit pas comme point de rendez-vous ni point de prise en charge. La prise en charge El Yunque reste l'hôtel à San Juan.
+5. Durée El Yunque : **6–7 hours**, pas les 4–5 h du brouillon. La page live `https://casaventuras.com/tours/el-yunque` affiche `6–7h` (HTML du 2026-12-04), et `lib/cms/data/tours.en.ts` a encore `duration: '6–7h'`.
+6. Fondation : **2018**, pas 2021. L'accueil live et `messages/en.json` disent `Est. 2018`. La date d'incorporation OpenCorporates (PR/460115-1511) est derrière un login. Le bureau registre affiche aussi l'unité `5A` ; elle n'est pas publiée ici (Eli a nommé la rue seule).
+
+Tripadvisor 5.0 / 1 458, groupe ≤ 13, annulation 24 h, catamaran 40 ft Bali / ≤ 12 / Palmas del Mar, et les slugs `/guides/*` du brouillon sont ceux du site. La clause « bring your own food and drinks » est retirée : elle n'est pas sur la page catamaran, et « drinks » est un mot interdit pour ce fichier.
+
+**Raison** : `https://casaventuras.com/llms.txt` répond 404. Le brouillon contenait des faits contredits par le site live (salsa 2–3 h, piña colada, `$22`) et une licence non confirmée. Point 8 du brief GEO, avec les confirmations Eli du 2026-12-04.
+
+**Alternative rejetée** :
+- Garder 4–5 h et « Founded: 2021 » du brouillon : contredit la page tour et l'accueil tels qu'ils sont servis aujourd'hui. Ces deux corrections de site sont d'autres points du brief, pas ce fichier.
+- Garder « 4.8 / 3,000+ » : page Viator non ouverte, donc la clause ne peut pas rester. Un extrait de recherche (pas une ouverture de page) montrait environ 5.0 et ~2 011 avis sur ce produit, ce qui ne confirme ni 4.8 ni 3,000+.
+- Nommer une licence « tourist ground transportation » : Eli a confirmé la certification par la Puerto Rico Tourism Company, pas ce libellé.
+- Hardcoder `$22` : le reste des prix par personne renvoie à la page tour ; le CMS salsa est encore à 65 pendant que la page live affiche 22.
+
+**Impact** :
+- `public/llms.txt` (UTF-8), `middleware.ts` (matcher), `lib/llms-txt.test.ts`, `package.json` (script `test`), `docs/PROJECT_TREE.md`.
+- Après déploiement : `curl -sI https://casaventuras.com/llms.txt` doit répondre 200, `content-type: text/plain; charset=utf-8`.
+
+**Invalide si** :
+- La page El Yunque passe à 4–5 h, ou l'accueil à 2021 : mettre à jour ce fichier dans le même changement.
+- Eli confirme un décompte Viator lu sur la page ouverte, ou un autre chiffre que 4.9.
+- Le bureau cesse d'être 1118 Calle Piccioni, ou les clients y sont reçus.
+
+**Refs** : brief GEO point 8 ; page live `/tours/el-yunque`, `/tours/salsa`, `/tours/catamaran`, `/` le 2026-12-04 ; OpenCorporates PR/460115-1511 (adresse, date d'incorporation masquée) ; `tours.en.ts` (`duration: '6–7h'`, salsa `duration: '1h'`) ; `messages/en.json` `estLabel` ; `faqs.en.ts` `sal-time`.
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`
