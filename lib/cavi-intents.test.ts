@@ -240,6 +240,22 @@ test('matchIntent preserves hand-picked suggestions on composed replies', () => 
   assert.ok(r.suggestions!.some(s => /included|catamaran/i.test(s)))
 })
 
+test('price overview uses the snapshot price and prices the catamaran per boat', () => {
+  for (const [locale, probe, boat] of [
+    ['en', 'how much does it all cost?', '/boat'],
+    ['es', '¿cuánto cuesta?', '/barco'],
+    ['fr', 'combien ça coûte ?', '/bateau'],
+  ] as const) {
+    const r = matchIntent(probe, locale)
+    const cat = r.text.split('\n').find(line => /catamaran|catamarán/i.test(line))
+    assert.ok(cat, `${locale}: catamaran line missing`)
+    assert.match(cat, new RegExp(`\\$\\d+${boat}`))
+    assert.doesNotMatch(cat, /\$249\b/)
+    assert.doesNotMatch(r.text, /\$89\b/)
+    assert.doesNotMatch(r.text, /per person:|por persona:|par personne :/)
+  }
+})
+
 test('getContactReply returns the contact message with email + whatsapp CTAs', () => {
   for (const loc of ['en', 'es', 'fr'] as const) {
     const r = getContactReply(loc)

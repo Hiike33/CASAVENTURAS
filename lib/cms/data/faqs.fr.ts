@@ -1,10 +1,19 @@
 import type { FAQ } from '@/lib/types/cms'
-import { tours } from './tours.fr.ts'
+import { tours as cmsTours } from './tours.fr.ts'
+import { snapshotPricedTours } from './snapshot-price.ts'
 
-const priceOf = (slug: string): number => {
+const tours = snapshotPricedTours(cmsTours)
+
+const tourOf = (slug: string) => {
   const t = tours.find(x => x.slug === slug)
   if (!t) throw new Error(`tour not found: ${slug}`)
-  return t.price
+  return t
+}
+
+/** Le tarif par personne garde la forme en toutes lettres. Un forfait est le bateau entier. */
+const priced = (slug: string): string => {
+  const t = tourOf(slug)
+  return t.pricedPerPerson === false ? `$${t.price} par bateau` : `$${t.price} par personne`
 }
 
 /**
@@ -31,7 +40,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: "Proposez-vous une prise en charge à l'hôtel ?",
-    answer: `Oui pour le tour El Yunque. La prise en charge depuis n'importe quel hôtel de la zone San Juan est incluse dans le prix de $${priceOf('el-yunque')} par personne. Pour le catamaran, nous pouvons organiser une prise en charge depuis San Juan sur demande (la marina est à 1h de San Juan, à Humacao). La salsa est en auto-accès sur le rooftop de Casa Santurce à San Juan.`,
+    answer: `Oui pour le tour El Yunque. La prise en charge depuis n'importe quel hôtel de la zone San Juan est incluse dans le prix de ${priced('el-yunque')}. Pour le catamaran, nous pouvons organiser une prise en charge depuis San Juan sur demande (la marina est à 1h de San Juan, à Humacao). La salsa est en auto-accès sur le rooftop de Casa Santurce à San Juan.`,
   },
   {
     id: 'gen-cancellation',
@@ -137,7 +146,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     },
     {
       id: 'cat-inclusions',
-      question: `Qu'est-ce qui est inclus dans le prix de $${priceOf('catamaran')} ?`,
+      question: `Qu'est-ce qui est inclus dans le prix de ${priced('catamaran')} ?`,
       answer: "Charter privé de journée complète, navigation vers la plage de Punta Arena à Vieques, équipement de natation, snorkel et paddle, retour au coucher du soleil, équipage professionnel avec capitaine.",
     },
     {

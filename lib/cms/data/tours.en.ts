@@ -40,7 +40,7 @@ const rawTours: Tour[] = [
     level: 'Moderate',
     pickup: 'Hotel pickup included from any San Juan-area hotel',
     description: 'Natural waterslides, deep river pools, rope swings, and muddy jungle trails. Local guide, hidden spots, hotel transport from San Juan included.',
-    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From $89.',
+    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From ${price}.',
     highlights: [
       'Natural waterslide carved into the rainforest river',
       'Deep crystal-clear pools for swimming under the canopy',
