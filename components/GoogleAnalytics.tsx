@@ -18,6 +18,7 @@ import Script from 'next/script'
 
 export default function GoogleAnalytics() {
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+  const gadsId = process.env.NEXT_PUBLIC_GADS_ID
   if (!measurementId) return null
 
   return (
@@ -44,6 +45,7 @@ export default function GoogleAnalytics() {
           });
           gtag('js', new Date());
           gtag('config', '${measurementId}', { anonymize_ip: true });
+          ${gadsId ? `gtag('config', '${gadsId}');` : ''}
           // FTC §5 + CCPA §1798.135(b) — honor DNT (legacy) and GPC
           // (CCPA-recognized) browser opt-out signals BEFORE replaying any
           // stored Accept decision. Sephora 2022 settlement ($1.2M, Cal AG)
@@ -58,10 +60,12 @@ export default function GoogleAnalytics() {
                          (navigator.doNotTrack === '1');
             if (optOut) {
               window.localStorage.setItem('cv-analytics-consent', 'denied');
-              gtag('consent', 'update', { analytics_storage: 'denied' });
+              gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
             } else {
               var stored = window.localStorage.getItem('cv-analytics-consent');
-              if (stored === 'granted') {
+              if (stored === 'granted-v2') {
+                gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+              } else if (stored === 'granted') {
                 gtag('consent', 'update', { analytics_storage: 'granted' });
               }
             }

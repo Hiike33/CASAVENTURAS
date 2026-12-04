@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing'
 import './globals.css'
 import BokunScript from '@/components/BokunScript'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
+import AttributionCapture from '@/components/AttributionCapture'
 import CookieConsentBanner from '@/components/CookieConsentBanner'
 
 // Locale-aware root layout. Every UI route is wrapped here, so <html lang>,
@@ -113,6 +114,7 @@ export default async function LocaleLayout({
         </NextIntlClientProvider>
         <BokunScript />
         <GoogleAnalytics />
+        <AttributionCapture />
       </body>
     </html>
   )

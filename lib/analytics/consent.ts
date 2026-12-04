@@ -6,9 +6,13 @@
  * cookies until the user explicitly opts in via CookieConsentBanner.
  *
  * State machine :
- *   • 'pending' — first visit, no decision recorded; banner is shown
- *   • 'granted' — user clicked Accept; gtag('consent','update',granted)
- *   • 'denied'  — user clicked Decline; gtag stays denied; banner hidden
+ *   • 'pending' — no decision, or a legacy analytics-only Accept
+ *     (stored value `granted`). The banner is shown again. The inline
+ *     gtag script still grants analytics_storage for that legacy value.
+ *   • 'granted' — current Accept, stored as `granted-v2`. Analytics
+ *     and ads storage are both granted. Banner stays hidden.
+ *   • 'denied'  — Decline, or DNT/GPC. Everything stays denied.
+ *     Banner stays hidden.
  *
  * Persistence : localStorage under STORAGE_KEY. We deliberately avoid
  * a 1st-party cookie because (a) GDPR is simpler with no cookies of
@@ -22,6 +26,13 @@
 export type ConsentState = 'pending' | 'granted' | 'denied'
 
 export const STORAGE_KEY = 'cv-analytics-consent'
+
+/**
+ * Value written by the current Accept button. The previous Accept wrote
+ * the bare string `granted` and covered analytics only. That legacy
+ * value must not unlock ad storage.
+ */
+export const GRANTED_V2 = 'granted-v2'
 
 const VALID = new Set<ConsentState>(['pending', 'granted', 'denied'])
 
@@ -57,9 +68,10 @@ export function readConsent(): ConsentState {
   if (hasOptOutSignal()) return 'denied'
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (raw && VALID.has(raw as ConsentState) && raw !== 'pending') {
-      return raw as ConsentState
-    }
+    if (raw === 'denied') return 'denied'
+    if (raw === GRANTED_V2) return 'granted'
+    // Legacy `granted` (analytics only) and anything else → pending,
+    // so the banner asks again before ads storage can be granted.
   } catch {
     // localStorage unavailable — treat as pending, ask again next visit
   }
@@ -74,7 +86,7 @@ export function readConsent(): ConsentState {
 export function writeConsent(state: 'granted' | 'denied'): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(STORAGE_KEY, state)
+    window.localStorage.setItem(STORAGE_KEY, state === 'granted' ? GRANTED_V2 : 'denied')
   } catch {
     // Silent — the banner will reappear next visit, acceptable degraded UX
   }

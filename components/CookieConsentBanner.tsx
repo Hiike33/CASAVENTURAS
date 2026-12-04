@@ -13,8 +13,11 @@ import { readConsent, writeConsent, type ConsentState } from '@/lib/analytics/co
  * Behaviour :
  *   • SSR / first paint : banner not in the DOM → no CLS impact on LCP
  *   • Hydration : reads stored decision; renders only when state==='pending'
- *   • Accept   : writeConsent('granted') + gtag('consent','update', granted)
- *   • Decline  : writeConsent('denied')  + gtag stays denied (default)
+ *   • Accept   : writeConsent('granted') stores granted-v2 and grants
+ *     analytics_storage plus ad_storage, ad_user_data, ad_personalization
+ *   • Decline  : writeConsent('denied') and forces those four signals denied
+ *   • Legacy stored "granted" reads as pending, so the banner returns.
+ *     The inline GA script still grants analytics only until they choose.
  *
  * Visual style aligned with the project palette (CLAUDE.md D-012):
  *   #FFFFFF surface, #248D6C accent, #4F4F4E text, hairline 1px border.
@@ -45,6 +48,9 @@ export default function CookieConsentBanner() {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('consent', 'update', {
         analytics_storage: 'granted',
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
       })
     }
     setState('granted')
@@ -52,6 +58,14 @@ export default function CookieConsentBanner() {
 
   const decline = () => {
     writeConsent('denied')
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      })
+    }
     setState('denied')
   }
 

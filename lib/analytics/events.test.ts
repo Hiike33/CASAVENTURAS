@@ -167,6 +167,112 @@ test('track.purchase: respects explicit currency', () => {
   assert.equal(params.items[0].price, 50)
 })
 
+test('track.purchase: sends coupon in uppercase when present', () => {
+  track.purchase({
+    tourSlug: 'el-yunque',
+    value: 130,
+    confirmationCode: 'CV-PROMO',
+    coupon: 'venturas15g',
+  })
+  const params = calls[0]?.[2] as { coupon?: string; value: number }
+  assert.equal(params.coupon, 'VENTURAS15G')
+  assert.equal(params.value, 130)
+})
+
+test('track.purchase: omits coupon when absent or blank', () => {
+  track.purchase({
+    tourSlug: 'salsa',
+    value: 65,
+    confirmationCode: 'CV-NOCOUPON',
+  })
+  const without = calls[0]?.[2] as Record<string, unknown>
+  assert.equal('coupon' in without, false)
+
+  track.purchase({
+    tourSlug: 'salsa',
+    value: 65,
+    confirmationCode: 'CV-BLANK',
+    coupon: '   ',
+  })
+  const blank = calls[1]?.[2] as Record<string, unknown>
+  assert.equal('coupon' in blank, false)
+})
+
+function withAdsEnv(
+  id: string | undefined,
+  label: string | undefined,
+  run: () => void,
+): void {
+  const prevId = process.env.NEXT_PUBLIC_GADS_ID
+  const prevLabel = process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL
+  if (id === undefined) delete process.env.NEXT_PUBLIC_GADS_ID
+  else process.env.NEXT_PUBLIC_GADS_ID = id
+  if (label === undefined) delete process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL
+  else process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL = label
+  try {
+    run()
+  } finally {
+    if (prevId === undefined) delete process.env.NEXT_PUBLIC_GADS_ID
+    else process.env.NEXT_PUBLIC_GADS_ID = prevId
+    if (prevLabel === undefined) delete process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL
+    else process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL = prevLabel
+  }
+}
+
+test('track.adsPurchaseConversion: no-op when Ads id or label is empty', () => {
+  withAdsEnv(undefined, undefined, () => {
+    track.adsPurchaseConversion({ value: 130, transactionId: 'CV-1' })
+  })
+  withAdsEnv('AW-18613495560', undefined, () => {
+    track.adsPurchaseConversion({ value: 130, transactionId: 'CV-1' })
+  })
+  withAdsEnv(undefined, 'RnZgCL_Gl8UdEIjOzatF', () => {
+    track.adsPurchaseConversion({ value: 130, transactionId: 'CV-1' })
+  })
+  withAdsEnv('AW-18613495560', '', () => {
+    track.adsPurchaseConversion({ value: 130, transactionId: 'CV-1' })
+  })
+  assert.equal(calls.length, 0)
+})
+
+test('track.adsPurchaseConversion: emits conversion with send_to, paid value, and transaction_id', () => {
+  withAdsEnv('AW-18613495560', 'RnZgCL_Gl8UdEIjOzatF', () => {
+    track.adsPurchaseConversion({ value: 130, transactionId: 'CV-PAID' })
+  })
+  assert.deepEqual(calls[0], [
+    'event',
+    'conversion',
+    {
+      send_to: 'AW-18613495560/RnZgCL_Gl8UdEIjOzatF',
+      value: 130,
+      currency: 'USD',
+      transaction_id: 'CV-PAID',
+    },
+  ])
+})
+
+test('track.adsPurchaseConversion: respects explicit currency', () => {
+  withAdsEnv('AW-18613495560', 'RnZgCL_Gl8UdEIjOzatF', () => {
+    track.adsPurchaseConversion({
+      value: 50,
+      currency: 'EUR',
+      transactionId: 'CV-EUR',
+    })
+  })
+  const params = calls[0]?.[2] as { currency: string }
+  assert.equal(params.currency, 'EUR')
+})
+
+test('track.adsPurchaseConversion: no-op when window.gtag is missing', () => {
+  ;(globalThis as unknown as { window: object }).window = {}
+  withAdsEnv('AW-18613495560', 'RnZgCL_Gl8UdEIjOzatF', () => {
+    assert.doesNotThrow(() =>
+      track.adsPurchaseConversion({ value: 89, transactionId: 'CV-SSR' }),
+    )
+  })
+  assert.equal(calls.length, 0)
+})
+
 // ─── Funnel — 3 events fire in correct order without throwing ─────────────
 
 test('integration: full funnel fires 4 events with consistent tour_slug', () => {
