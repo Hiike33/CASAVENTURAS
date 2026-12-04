@@ -6,13 +6,19 @@ import Footer from '@/components/Footer'
 import SchemaOrg from '@/components/SchemaOrg'
 import Breadcrumb from '@/components/Breadcrumb'
 import ContactForm from '@/components/ContactForm'
-import { toursFor, siteConfigFor } from '@/lib/cms/client'
+import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
+import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { resolvePriceTokens } from '@/lib/bokun/hourly-prices'
+import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
+import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { generalFaqs as generalFaqsEn } from '@/lib/cms/data/faqs.en'
 import { generalFaqs as generalFaqsEs } from '@/lib/cms/data/faqs.es'
 import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale }> }
+
+export const revalidate = 60
 
 const FAQS_BY_LOCALE = {
   en: generalFaqsEn,
@@ -53,10 +59,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
-  const tours = toursFor(locale)
+  const hourlyPrices = await getRequestHourlyPrices()
+  const tours = toursForHourly(locale, hourlyPrices)
   const siteConfig = siteConfigFor(locale)
   const t = await getTranslations({ locale, namespace: 'ContactPage' })
-  const faqs = FAQS_BY_LOCALE[locale]
+  const snapshot = bokunSnapshot as BokunSnapshotMap
+  const faqs = FAQS_BY_LOCALE[locale].map(faq => ({
+    ...faq,
+    question: resolvePriceTokens(faq.question, hourlyPrices, snapshot),
+    answer: resolvePriceTokens(faq.answer, hourlyPrices, snapshot),
+  }))
 
   const info = [
     { k: t('lbl_email'), v: <a href={`mailto:${siteConfig.email}`} className="text-[#248D6C] hover:underline">{siteConfig.email}</a> },

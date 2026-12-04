@@ -4,31 +4,44 @@ import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { generalFaqs, tourFaqs } from './faqs.en.ts'
-import { tours } from './tours.en.ts'
+import { resolvePriceTokens, type HourlyPricePayload } from '../../bokun/hourly-prices.ts'
+import type { BokunSnapshotMap } from '../../bokun/snapshot.ts'
+import snapshotJson from './bokun-snapshot.json' with { type: 'json' }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(here, '../../..')
+const snapshot = snapshotJson as BokunSnapshotMap
 
-const priceOf = (slug: string): number => {
-  const t = tours.find(x => x.slug === slug)
-  if (!t) throw new Error(`tour not found: ${slug}`)
-  return t.price
+const hourly: HourlyPricePayload = {
+  v: 1,
+  updatedAt: '2026-12-05T00:00:00.000Z',
+  tours: {
+    'el-yunque': { price: 91, pricedPerPerson: true, currency: 'USD', productId: 448405 },
+  },
 }
 
-// ─── Functional (regression): rendered strings still contain current prices ───
+// ─── Functional: price tokens resolve from KV, then the snapshot file ───
 
-test('generalFaqs pickup answer contains current el-yunque price from tours.ts', () => {
-  const price = priceOf('el-yunque')
+test('generalFaqs pickup answer keeps a price token instead of a hardcoded amount', () => {
   const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
   assert.ok(faq, 'pickup FAQ must exist')
-  assert.match(faq.answer, new RegExp(`\\$${price}/person`))
+  assert.match(faq.answer, /\{\{price:el-yunque\}\}\/person/)
 })
 
-test('tourFaqs.catamaran price question contains current catamaran price from tours.ts', () => {
-  const price = priceOf('catamaran')
+test('pickup answer prefers the hourly price and falls back to the snapshot', () => {
+  const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
+  assert.ok(faq)
+  assert.match(resolvePriceTokens(faq.answer, hourly, snapshot), /\$91\/person/)
+  assert.match(resolvePriceTokens(faq.answer, null, snapshot), /\$77\/person/)
+})
+
+test('tourFaqs.catamaran price question resolves the flat snapshot amount', () => {
   const faq = tourFaqs['catamaran'].find(f => /per person price\?/.test(f.question))
   assert.ok(faq, 'catamaran price FAQ must exist')
-  assert.match(faq.question, new RegExp(`\\$${price} per person`))
+  assert.match(faq.question, /\{\{price:catamaran\}\}/)
+  // The sentence still says "per person" (locked copy). The amount is the
+  // per-booking snapshot price, not a per-person rate.
+  assert.match(resolvePriceTokens(faq.question, null, snapshot), /\$2000 per person/)
 })
 
 // ─── E2E (source-level regression): no hardcoded price literals ───

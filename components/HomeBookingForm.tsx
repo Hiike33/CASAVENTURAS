@@ -5,7 +5,8 @@ import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/t
 import type { StartingPriceResponse } from '@/app/api/bokun/starting-price/route'
 import { CLIENT_CHECKOUT_MODE } from '@/lib/bokun/checkout-mode'
 import CheckoutPanel from '@/components/CheckoutPanel'
-import { toursFor, siteConfigFor } from '@/lib/cms/client'
+import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
+import { useHourlyPricePayload } from '@/components/HourlyPriceProvider'
 import { applyLivePrices } from '@/lib/bokun/display-price'
 import { getDisplayTime, getDisplayDaysLabel, formatStartTime, getBookingTotal } from '@/lib/bokun/snapshot'
 import {
@@ -37,16 +38,13 @@ export default function HomeBookingForm() {
   const t = useTranslations('HomeBookingForm')
   const tCommon = useTranslations('Common')
   const locale = useLocale() as Locale
-  const snapshotTours = toursFor(locale)
+  const hourlyPrices = useHourlyPricePayload()
+  const snapshotTours = toursForHourly(locale, hourlyPrices)
   const siteConfig = siteConfigFor(locale)
 
-  // Live-price bridge (D-020 gap): toursFor() carries ONLY the ≤6h-stale
-  // build-time snapshot price — a client component can't await the server
-  // live enrichment (next/cache) that LocalAdapter.getTours runs. Without
-  // this, the dropdown label + total showed the snapshot while the checkout
-  // charged the live Bokun rate. We fetch the live "starting from" price per
-  // tour (see effect below) and fold it on; any tour without a fresh live
-  // price silently keeps its snapshot value (applyLivePrices).
+  // The list above is the hourly KV price, or the snapshot file when KV is
+  // empty. Checkout still prices the selected slot live. This fetch keeps the
+  // quote on the form aligned with that charge; a miss keeps the hourly price.
   const [livePrices, setLivePrices] = useState<ReadonlyMap<number, number>>(
     () => new Map(),
   )
@@ -79,10 +77,9 @@ export default function HomeBookingForm() {
   const bokunConfigured = Boolean(productId && BOKUN_CHANNEL_UUID)
   const requiresAgeGate = selectedTour?.slug === 'salsa'
 
-  // Fetch live "starting from" prices for every Bokun tour once on mount (and
-  // on locale change). getLiveStartingPrice is cached 60s server-side, so this
-  // is ~1 upstream Bokun call per product regardless of traffic. Errors are
-  // already logged server-side and surface here as null → snapshot fallback.
+  // Fetch the live starting price for the quote on this form. The list above
+  // is already the hourly price. A null response keeps that hourly (or snapshot)
+  // number. This does not change checkout submit, which still asks Bókun.
   useEffect(() => {
     const ids = Array.from(
       new Set(

@@ -42,7 +42,7 @@ const rawTours: Tour[] = [
     level: 'Moderado',
     pickup: 'Recogida en el hotel incluida desde cualquier hotel del área de San Juan',
     description: 'Toboganes naturales, pozas profundas del río, lianas y senderos fangosos en selva. Su guía local abre rincones escondidos. Transporte desde su hotel incluido.',
-    seoDescription: 'Tour El Yunque desde San Juan — cascadas naturales, pozas de río, senderismo guiado en selva tropical. Guía local, transporte desde su hotel. Desde $89.',
+    seoDescription: 'Tour El Yunque desde San Juan — cascadas naturales, pozas de río, senderismo guiado en selva tropical. Guía local, transporte desde su hotel. Desde {price}.',
     highlights: [
       'Tobogán natural tallado en el río del bosque',
       'Pozas profundas en agua cristalina para nadar bajo la canopea',
@@ -151,7 +151,7 @@ const rawTours: Tour[] = [
     pickup: 'Acceso libre en la azotea Casa Santurce, San Juan',
     includes: 'Refresco tropical',
     description: 'La instructora Zoe enseña los primeros pasos de salsa en la azotea de Casa Santurce al atardecer. Vista panorámica de San Juan, ambiente social.',
-    seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Desde ${price} por persona.',
+    seoDescription: 'Clase de salsa en San Juan — principiantes bienvenidos en azotea al atardecer con la instructora Zoe. Desde {price} por persona.',
     highlights: [
       'Iniciación a la salsa de 1h con la instructora Zoe',
       'Refresco tropical al final de la clase',

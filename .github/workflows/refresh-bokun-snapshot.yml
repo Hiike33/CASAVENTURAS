@@ -5,6 +5,10 @@ name: Refresh Bokun Snapshot
 # AND can be triggered manually from the Actions tab when you know Bokun
 # admin just changed and want to propagate immediately.
 #
+# The live site prefers the hourly Workers KV document (workers/index.ts).
+# This file stays as the committed fallback. GitHub pauses a scheduled
+# workflow after 60 days without a commit; the Worker cron does not.
+#
 # If the snapshot diff is non-empty, the workflow auto-commits the updated
 # JSON to main , which cascades into deploy-cloudflare.yml redeploying with
 # the fresh values. If the Bokun API is unreachable or credentials are

@@ -5,6 +5,8 @@ import { siteConfig as siteConfigEs } from './cms/data/site-config.es.ts'
 import { faqById as faqByIdEn } from './cms/data/faqs.en.ts'
 import { faqById as faqByIdEs } from './cms/data/faqs.es.ts'
 import { faqById as faqByIdFr } from './cms/data/faqs.fr.ts'
+import { resolveDisplayAmount, resolvePriceTokens, type HourlyPricePayload } from './bokun/hourly-prices.ts'
+import type { BokunSnapshotMap } from './bokun/snapshot.ts'
 
 // Deterministic multilingual intent matcher for Cavi. No LLM.
 //
@@ -26,6 +28,12 @@ export type CaviReply = {
   text: string
   suggestions?: string[]
   ctas?: CaviCta[]
+}
+
+/** Hourly KV prices plus the snapshot used when KV has no entry for a slug. */
+export type CaviPriceContext = {
+  hourly: HourlyPricePayload | null
+  snapshot: BokunSnapshotMap
 }
 
 // Guided navigation tree. Cavi ships without a free-text input
@@ -525,13 +533,34 @@ export function getFollowups(intentId: string, locale: Locale, askedQuestion = '
 
 // ─── Shared dynamic replies (composed from tours[locale]) ───────────
 
-function priceLines(locale: Locale) {
+function priceUnit(locale: Locale, pricedPerPerson: boolean): string {
+  if (!pricedPerPerson) {
+    if (locale === 'es') return 'reserva'
+    if (locale === 'fr') return 'réservation'
+    return 'booking'
+  }
+  if (locale === 'es') return 'persona'
+  if (locale === 'fr') return 'personne'
+  return 'person'
+}
+
+function priceLines(locale: Locale, prices: CaviPriceContext | null) {
   return TOURS[locale]
-    .map(t => `• ${t.name}: $${t.price}/${locale === 'es' ? 'persona' : locale === 'fr' ? 'personne' : 'person'} (${t.duration}, ${t.groupSize})`)
+    .map(t => {
+      const resolved = prices
+        ? resolveDisplayAmount(t.slug, prices.hourly, prices.snapshot, {
+            price: t.price,
+            pricedPerPerson: t.pricedPerPerson,
+          })
+        : { price: t.price, pricedPerPerson: t.pricedPerPerson !== false }
+      const price = resolved?.price ?? t.price
+      const perPerson = resolved ? resolved.pricedPerPerson : t.pricedPerPerson !== false
+      return `• ${t.name}: $${price}/${priceUnit(locale, perPerson)} (${t.duration}, ${t.groupSize})`
+    })
     .join('\n')
 }
 
-function makePriceOverview(locale: Locale): CaviReply {
+function makePriceOverview(locale: Locale, prices: CaviPriceContext | null = null): CaviReply {
   const header = {
     en: 'Here are our published rates per person:',
     es: 'Estas son nuestras tarifas por persona:',
@@ -547,7 +576,7 @@ function makePriceOverview(locale: Locale): CaviReply {
     es: ['¿Qué incluye El Yunque?', '¿Cuánto dura el catamarán?'],
     fr: ["Qu'est-ce qui est inclus pour El Yunque ?", 'Combien de temps dure le catamaran ?'],
   }[locale]
-  return { text: `${header}\n\n${priceLines(locale)}\n\n${footer}`, suggestions }
+  return { text: `${header}\n\n${priceLines(locale, prices)}\n\n${footer}`, suggestions }
 }
 
 function makeFamilyOverview(locale: Locale): CaviReply {
@@ -650,7 +679,7 @@ const FALLBACK: Record<Locale, CaviReply> = {
 
 // ─── Public API ─────────────────────────────────────────────────────
 
-export function matchIntent(message: string, locale?: Locale): CaviReply {
+export function matchIntent(message: string, locale?: Locale, prices?: CaviPriceContext | null): CaviReply {
   const msg = lc(message).trim()
   const effective: Locale = locale ?? detectLocale(message)
   if (!msg) return FALLBACK[effective]
@@ -658,10 +687,18 @@ export function matchIntent(message: string, locale?: Locale): CaviReply {
     if (intent.match(msg)) {
       if (intent.faqId) {
         const faq = FAQS[effective][intent.faqId]
-        if (faq) return {
-          text: faq.answer,
-          suggestions: getFollowups(intent.id, effective, message),
+        if (faq) {
+          const text = prices ? resolvePriceTokens(faq.answer, prices.hourly, prices.snapshot) : faq.answer
+          return {
+            text,
+            suggestions: getFollowups(intent.id, effective, message),
+          }
         }
+      }
+      if (intent.id === 'price-overview') {
+        const r = makePriceOverview(effective, prices ?? null)
+        if (r.suggestions && r.suggestions.length > 0) return r
+        return { ...r, suggestions: getFollowups(intent.id, effective, message) }
       }
       if (intent.reply) {
         const r = intent.reply()

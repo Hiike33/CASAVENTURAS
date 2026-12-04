@@ -1,6 +1,7 @@
 import type { Tour, SiteConfig, LegalPage, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
+import { applyHourlyPrices, type HourlyPricePayload } from '@/lib/bokun/hourly-prices'
 import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 import { tours as toursEn } from './data/tours.en'
@@ -25,10 +26,16 @@ import bokunSnapshot from './data/bokun-snapshot.json'
 // Bokun snapshot enrichment must happen HERE too, not just in LocalAdapter,
 // otherwise client components read tours without the live schedule data.
 
+const ENRICHED: Record<Locale, Tour[]> = {
+  en: enrichToursWithSnapshot(toursEn, bokunSnapshot as BokunSnapshotMap),
+  es: enrichToursWithSnapshot(toursEs, bokunSnapshot as BokunSnapshotMap),
+  fr: enrichToursWithSnapshot(toursFr, bokunSnapshot as BokunSnapshotMap),
+}
+
 const TOURS: Record<Locale, Tour[]> = {
-  en: enrichToursWithSnapshot(toursEn, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
-  es: enrichToursWithSnapshot(toursEs, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
-  fr: enrichToursWithSnapshot(toursFr, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice),
+  en: ENRICHED.en.map(withResolvedSeoPrice),
+  es: ENRICHED.es.map(withResolvedSeoPrice),
+  fr: ENRICHED.fr.map(withResolvedSeoPrice),
 }
 
 const CONFIG: Record<Locale, SiteConfig> = {
@@ -39,6 +46,16 @@ const CONFIG: Record<Locale, SiteConfig> = {
 
 export function toursFor(locale: Locale): Tour[] {
   return TOURS[locale] ?? TOURS.en
+}
+
+/**
+ * Snapshot tours with the hourly KV prices applied. A null payload (KV empty
+ * or unread) returns the stable snapshot list from toursFor().
+ */
+export function toursForHourly(locale: Locale, hourly: HourlyPricePayload | null | undefined): Tour[] {
+  if (!hourly) return toursFor(locale)
+  const base = ENRICHED[locale] ?? ENRICHED.en
+  return applyHourlyPrices(base, hourly).map(withResolvedSeoPrice)
 }
 
 export function siteConfigFor(locale: Locale): SiteConfig {

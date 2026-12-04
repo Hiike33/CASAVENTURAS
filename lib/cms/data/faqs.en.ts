@@ -1,11 +1,7 @@
 import type { FAQ } from '@/lib/types/cms'
-import { tours } from './tours.en.ts'
 
-const priceOf = (slug: string): number => {
-  const t = tours.find(x => x.slug === slug)
-  if (!t) throw new Error(`tour not found: ${slug}`)
-  return t.price
-}
+// Filled at read time from the hourly KV price, then the Bokun snapshot.
+const priceOf = (slug: string): string => `{{price:${slug}}}`
 
 /**
  * General FAQs — shown on home/contact, apply to the brand overall.

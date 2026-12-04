@@ -40,7 +40,7 @@ const rawTours: Tour[] = [
     level: 'Moderate',
     pickup: 'Hotel pickup included from any San Juan-area hotel',
     description: 'Natural waterslides, deep river pools, rope swings, and muddy jungle trails. Local guide, hidden spots, hotel transport from San Juan included.',
-    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From $89.',
+    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From {price}.',
     highlights: [
       'Natural waterslide carved into the rainforest river',
       'Deep crystal-clear pools for swimming under the canopy',
@@ -153,7 +153,7 @@ const rawTours: Tour[] = [
     pickup: 'Self-access at the Casa Santurce rooftop, San Juan',
     includes: 'Tropical refreshment',
     description: 'Instructor Zoe teaches absolute beginners on the Casa Santurce rooftop at sunset. Panoramic San Juan view, social atmosphere.',
-    seoDescription: 'Salsa class in San Juan — beginner-friendly rooftop lesson with instructor Zoe at sunset. ${price}/person at Casa Santurce rooftop.',
+    seoDescription: 'Salsa class in San Juan — beginner-friendly rooftop lesson with instructor Zoe at sunset. {price}/person at Casa Santurce rooftop.',
     highlights: [
       '1h salsa initiation with instructor Zoe',
       'Tropical refreshment at the end of the class',

@@ -2,14 +2,16 @@
 import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { toursFor } from '@/lib/cms/client'
+import { toursForHourly } from '@/lib/cms/client'
+import { useHourlyPricePayload } from '@/components/HourlyPriceProvider'
 import type { Locale } from '@/i18n/routing'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 
 export default function Nav() {
   const t = useTranslations('Nav')
   const locale = useLocale() as Locale
-  const tours = toursFor(locale)
+  const hourlyPrices = useHourlyPricePayload()
+  const tours = toursForHourly(locale, hourlyPrices)
 
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)

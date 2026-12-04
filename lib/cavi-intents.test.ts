@@ -240,6 +240,59 @@ test('matchIntent preserves hand-picked suggestions on composed replies', () => 
   assert.ok(r.suggestions!.some(s => /included|catamaran/i.test(s)))
 })
 
+test('price overview prefers hourly KV and uses per-booking for the catamaran', () => {
+  const r = matchIntent('how much does it all cost?', 'en', {
+    hourly: {
+      v: 1,
+      updatedAt: '2026-12-05T00:00:00.000Z',
+      tours: {
+        'el-yunque': { price: 91, pricedPerPerson: true, currency: 'USD', productId: 448405 },
+      },
+    },
+    snapshot: {
+      catamaran: {
+        productId: 1134501,
+        ratePrices: [
+          { activityRateId: 1, pricedPerPerson: false, pricePerBooking: { amount: 2000, currency: 'USD' } },
+        ],
+      },
+      salsa: {
+        productId: 680641,
+        ratePrices: [
+          {
+            activityRateId: 2,
+            pricedPerPerson: true,
+            pricePerCategoryUnit: [{ categoryId: 1, amount: 22, currency: 'USD' }],
+          },
+        ],
+      },
+    },
+  })
+  assert.match(r.text, /\$91\/person/)
+  assert.match(r.text, /\$2000\/booking/)
+  assert.match(r.text, /\$22\/person/)
+})
+
+test('faq reply replaces the price token from the snapshot when KV is empty', () => {
+  const r = matchIntent('do you include hotel pickup?', 'en', {
+    hourly: null,
+    snapshot: {
+      'el-yunque': {
+        productId: 448405,
+        ratePrices: [
+          {
+            activityRateId: 1,
+            pricedPerPerson: true,
+            pricePerCategoryUnit: [{ categoryId: 1, amount: 77, currency: 'USD' }],
+          },
+        ],
+      },
+    },
+  })
+  assert.match(r.text, /\$77\/person/)
+  assert.doesNotMatch(r.text, /\{\{price:/)
+})
+
 test('getContactReply returns the contact message with email + whatsapp CTAs', () => {
   for (const loc of ['en', 'es', 'fr'] as const) {
     const r = getContactReply(loc)

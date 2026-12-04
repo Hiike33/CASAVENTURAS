@@ -8,11 +8,14 @@ import Breadcrumb from '@/components/Breadcrumb'
 import SchemaOrg from '@/components/SchemaOrg'
 import ArticleRenderer from '@/components/ArticleRenderer'
 import { Link } from '@/i18n/navigation'
-import { articleBySlug, articlesFor, siteConfigFor, toursFor } from '@/lib/cms/client'
+import { articleBySlug, articlesFor, siteConfigFor, toursForHourly } from '@/lib/cms/client'
+import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { routing, type Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
+
+export const revalidate = 60
 
 export async function generateStaticParams() {
   // Slugs are identical across locales (see articles.*.ts), so one locale
@@ -48,8 +51,9 @@ export default async function ArticlePage({ params }: Props) {
   const article = articleBySlug(locale, slug)
   if (!article) notFound()
   const t = await getTranslations({ locale, namespace: 'Guides' })
+  const hourlyPrices = await getRequestHourlyPrices()
   const relatedTour = article.relatedTourSlug
-    ? toursFor(locale).find(tour => tour.slug === article.relatedTourSlug)
+    ? toursForHourly(locale, hourlyPrices).find(tour => tour.slug === article.relatedTourSlug)
     : undefined
 
   return (

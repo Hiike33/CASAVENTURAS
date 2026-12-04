@@ -1,11 +1,7 @@
 import type { FAQ } from '@/lib/types/cms'
-import { tours } from './tours.es.ts'
 
-const priceOf = (slug: string): number => {
-  const t = tours.find(x => x.slug === slug)
-  if (!t) throw new Error(`tour not found: ${slug}`)
-  return t.price
-}
+// Se rellena al leer: precio horario en KV, luego el snapshot de Bókun.
+const priceOf = (slug: string): string => `{{price:${slug}}}`
 
 /**
  * FAQs generales en español.

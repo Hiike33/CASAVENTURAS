@@ -13,10 +13,8 @@ import { routing, type Locale } from '@/i18n/routing'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { setRequestLocale } from 'next-intl/server'
 
-// ISR — page is regenerated at most once every 60 s. The first request
-// after expiry triggers a background re-render against fresh Bokun data
-// (live "starting from" price via getLiveStartingPrice); all subsequent
-// visitors during that window are served the cached HTML.
+// ISR — regenerated at most once every 60 s so the hourly KV prices show up
+// without a deploy. If KV is empty or the read fails, the snapshot file is used.
 export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
