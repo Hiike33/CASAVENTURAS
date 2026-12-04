@@ -98,17 +98,21 @@ export const track = {
    * GA4 standard `purchase` event — feeds the built-in e-commerce reports.
    * `transaction_id` MUST be unique per booking (we use Bokun's
    * confirmationCode, e.g. "CV-A1B2C3").
+   * `coupon`, when present, is sent uppercased (GA4 promo reports).
    */
   purchase(params: {
     tourSlug: string
     value: number
     currency?: string
     confirmationCode: string
+    coupon?: string
   }): void {
+    const coupon = params.coupon?.trim().toUpperCase()
     emit('purchase', {
       transaction_id: params.confirmationCode,
       value: params.value,
       currency: params.currency ?? 'USD',
+      ...(coupon ? { coupon } : {}),
       items: [
         {
           item_id: params.tourSlug,
@@ -117,6 +121,27 @@ export const track = {
           quantity: 1,
         },
       ],
+    })
+  },
+
+  /**
+   * Google Ads "purchase" conversion on the same gtag as GA4.
+   * No-op unless both public identifiers are set. Consent Mode v2 still
+   * decides whether Google may store ads cookies; this only emits the event.
+   */
+  adsPurchaseConversion(params: {
+    value: number
+    currency?: string
+    transactionId: string
+  }): void {
+    const id = process.env.NEXT_PUBLIC_GADS_ID
+    const label = process.env.NEXT_PUBLIC_GADS_PURCHASE_LABEL
+    if (!id || !label) return
+    emit('conversion', {
+      send_to: `${id}/${label}`,
+      value: params.value,
+      currency: params.currency ?? 'USD',
+      transaction_id: params.transactionId,
     })
   },
 }

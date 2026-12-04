@@ -18,6 +18,7 @@ import Script from 'next/script'
 
 export default function GoogleAnalytics() {
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+  const gadsId = process.env.NEXT_PUBLIC_GADS_ID
   if (!measurementId) return null
 
   return (
@@ -44,6 +45,7 @@ export default function GoogleAnalytics() {
           });
           gtag('js', new Date());
           gtag('config', '${measurementId}', { anonymize_ip: true });
+          ${gadsId ? `gtag('config', '${gadsId}');` : ''}
           // FTC §5 + CCPA §1798.135(b) — honor DNT (legacy) and GPC
           // (CCPA-recognized) browser opt-out signals BEFORE replaying any
           // stored Accept decision. Sephora 2022 settlement ($1.2M, Cal AG)

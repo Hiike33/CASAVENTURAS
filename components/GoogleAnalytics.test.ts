@@ -34,6 +34,23 @@ test('GoogleAnalytics.tsx: inline script honors GPC signal (cookies.en.ts:340 + 
   )
 })
 
+test('GoogleAnalytics.tsx: adds Google Ads to the existing gtag, and only when the id is set', () => {
+  assert.match(source, /const gadsId = process\.env\.NEXT_PUBLIC_GADS_ID/)
+  assert.match(
+    source,
+    /gtag\('config', '\$\{measurementId\}', \{ anonymize_ip: true \}\);\n\s*\$\{gadsId \? `gtag\('config', '\$\{gadsId\}'\);` : ''\}/,
+  )
+  const loaders = source.match(/googletagmanager\.com\/gtag\/js/g)
+  assert.equal(loaders?.length, 1, 'must not load a second gtag.js for Ads')
+})
+
+test('GoogleAnalytics.tsx: consent default still denies ads storage and analytics storage', () => {
+  assert.match(source, /ad_storage:\s*'denied'/)
+  assert.match(source, /ad_user_data:\s*'denied'/)
+  assert.match(source, /ad_personalization:\s*'denied'/)
+  assert.match(source, /analytics_storage:\s*'denied'/)
+})
+
 test('GoogleAnalytics.tsx: opt-out path forces analytics_storage denied', () => {
   // Sanity : detecting an opt-out signal must trigger the gtag denied update,
   // not merely compute the boolean. The regex matches the structural pattern
