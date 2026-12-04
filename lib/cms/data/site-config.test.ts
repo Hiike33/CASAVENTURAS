@@ -44,8 +44,15 @@ function assertOfficeFacts(config: typeof en, label: string) {
     ['recognizedBy'],
     `${label} certification has no license number`,
   )
-  assert.equal(config.social.viator, undefined, `${label} has no Viator sameAs placeholder`)
-  assert.equal(config.social.instagram, undefined, `${label} has no Instagram sameAs placeholder`)
+  assert.equal(
+    config.social.viator,
+    'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    `${label} Viator sameAs`,
+  )
+  assert.equal(config.social.instagram, 'https://www.instagram.com/casa_venturas/', `${label} Instagram sameAs`)
+  assert.equal(config.social.getYourGuide, undefined, `${label} has no extra social placeholder`)
+  assert.equal(config.social.facebook, undefined, `${label} has no Facebook placeholder`)
+  assert.equal(config.social.wikidata, undefined, `${label} has no Wikidata placeholder`)
   assert.equal('foundingDate' in config, false, `${label} founding stays unset`)
   assert.doesNotMatch(config.location, /Piccioni|1118/, `${label} public location is not the office street`)
 }
@@ -74,6 +81,34 @@ test('footer publishes the Viator rating and certification, not the office stree
   assert.match(footerSource, /t\('viatorRating', \{ rating: siteConfig\.viator\.rating\.toFixed\(1\) \}\)/)
   assert.match(footerSource, /t\('certifiedBy', \{ name: siteConfig\.certification\.recognizedBy \}\)/)
   assert.doesNotMatch(footerSource, /streetAddress|Calle Piccioni|1118/)
+})
+
+test('Organization sameAs reads the two supplied profiles and no others are set', () => {
+  const schema = readFileSync(resolve(here, '../../../components/SchemaOrg.tsx'), 'utf-8')
+  const orgStart = schema.indexOf('function buildOrganization')
+  const tripStart = schema.indexOf('function buildTouristTrip')
+  const org = schema.slice(orgStart, tripStart)
+  assert.match(org, /siteConfig\.social\.viator/)
+  assert.match(org, /siteConfig\.social\.instagram/)
+  for (const config of [en, es, fr]) {
+    const sameAs = [
+      config.tripAdvisor.url,
+      config.social.youtube,
+      config.social.viator,
+      config.social.getYourGuide,
+      config.social.opencorporates,
+      config.social.instagram,
+      config.social.facebook,
+      config.social.wikidata,
+    ].filter((url): url is string => Boolean(url))
+    assert.deepEqual(sameAs, [
+      config.tripAdvisor.url,
+      config.social.youtube,
+      'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+      'https://opencorporates.com/companies/pr/460115-1511',
+      'https://www.instagram.com/casa_venturas/',
+    ])
+  }
 })
 
 test('footer copy keeps the certifier name in config and does not invent a count', () => {

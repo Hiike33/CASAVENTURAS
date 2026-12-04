@@ -1723,6 +1723,24 @@ Côté Google Search Console (P0.1), action déléguée à Elie via message clé
 
 ---
 
+### D-059 · [DATA/sameAs] Instagram et Viator fournis par Elie
+
+**Décidé** (2026-12-04) : `Organization.sameAs` publie exactement deux liens supplémentaires, ceux qu'Elie a fournis. Cela remplace le refus de `sameAs` dans D-058.
+- Instagram : `https://www.instagram.com/casa_venturas/`
+- Viator : `https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1`
+
+Les deux sont `social.instagram` et `social.viator` dans `site-config.en.ts` et `site-config.es.ts` (FR réexporte EN). `SchemaOrg.tsx` les étale déjà dans `sameAs` quand ils sont présents. Aucun autre profil (Google Business, Airbnb, GetYourGuide, Facebook, Wikidata) n'est ajouté. YouTube, TripAdvisor et OpenCorporates, déjà publiés, restent.
+
+**Raison** : Elie a fourni ces deux URL. D-058 les avait laissées de côté tant qu'elles n'étaient pas dans le spec et dans `llms.txt` à la fois.
+
+**Alternative rejetée** : Inventer d'autres URLs sociales, ou remplacer les `sameAs` déjà en production.
+
+**Impact** : `lib/cms/data/site-config.{en,es}.ts`, `lib/cms/data/site-config.test.ts`.
+
+**Invalide si** : Elie retire ou corrige l'une des deux URL.
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`

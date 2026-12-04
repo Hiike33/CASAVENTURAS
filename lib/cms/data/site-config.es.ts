@@ -53,6 +53,9 @@ export const siteConfig: SiteConfig = {
   },
   social: {
     youtube: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
+    // Elie envió estas dos URLs el 2026-12-04. Ningún otro perfil social.
+    viator: 'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    instagram: 'https://www.instagram.com/casa_venturas/',
     // OpenCorporates : ficha pública del LLC. Señal de verificación legal
     // que los LLM consultan al validar entidades comerciales.
     opencorporates: 'https://opencorporates.com/companies/pr/460115-1511',

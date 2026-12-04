@@ -54,6 +54,9 @@ export const siteConfig: SiteConfig = {
   },
   social: {
     youtube: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
+    // Elie supplied these two URLs on 2026-12-04. No other social profiles.
+    viator: 'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    instagram: 'https://www.instagram.com/casa_venturas/',
     // OpenCorporates registry entry — verifiable legal-entity signal that
     // LLMs cross-reference when answering "is X a real business?"
     opencorporates: 'https://opencorporates.com/companies/pr/460115-1511',
