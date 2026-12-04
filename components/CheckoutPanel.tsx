@@ -22,6 +22,8 @@ import { CLIENT_CHECKOUT_MODE } from '@/lib/bokun/checkout-mode'
 import type { RuntimeRatePrice } from '@/lib/bokun/checkout-prices'
 import { formatCheckoutErrorMessage } from '@/lib/bokun/checkout-payload'
 import { track } from '@/lib/analytics/events'
+import { trackBeginCheckout, trackPurchase } from '@/lib/analytics'
+import { attributionNote } from '@/lib/utm'
 import PromoCodeBlock from '@/components/checkout/PromoCodeBlock'
 import WhatsIncludedPanel from '@/components/checkout/WhatsIncludedPanel'
 import StripeCard from '@/components/checkout/StripeCard'
@@ -252,6 +254,22 @@ function CheckoutPanelInner({
     setErrorMsg('')
     track.bookingAttempt({ tourSlug: tour.slug, value: effectiveTotal })
 
+    const coupon =
+      promoState === 'valid' && promoBreakdown ? promoBreakdown.code : undefined
+    const gaItems = (value: number) => [
+      {
+        id: String(ctx!.productId),
+        name: tour.name,
+        price: totalGuests > 0 ? value / totalGuests : value,
+        quantity: totalGuests,
+      },
+    ]
+    trackBeginCheckout({
+      value: effectiveTotal,
+      coupon,
+      items: gaItems(effectiveTotal),
+    })
+
     const { token, error: stripeError } = await stripe!.createToken(card!, {
       name: `${form.firstName} ${form.lastName}`.trim(),
     })
@@ -266,8 +284,14 @@ function CheckoutPanelInner({
       // route via the CheckoutSubmitRequest type — buildSubmitBody is
       // the single source of truth for client → server payload mapping
       // (15 unit tests cover the cascade rules around customPickup).
+      const attribution = attributionNote()
       const body = buildSubmitBody({
-        form,
+        form: attribution
+          ? {
+              ...form,
+              requests: [form.requests.trim(), attribution].filter(Boolean).join('\n'),
+            }
+          : form,
         qty,
         ctx: ctx!,
         startTimeId,
@@ -330,6 +354,12 @@ function CheckoutPanelInner({
         ...(mismatch ? { mismatch: { preview: mismatch.preview, bokun: mismatch.bokun } } : {}),
       })
       setStep('success')
+      trackPurchase({
+        transactionId: data.booking.confirmationCode,
+        value: finalTotal,
+        coupon,
+        items: gaItems(finalTotal),
+      })
       // GA4 standard `purchase` event — feeds the built-in e-commerce
       // reports automatically (conversion rate, revenue, abandoned cart).
       track.purchase({
