@@ -1,4 +1,4 @@
-// Guards public/llms.txt (D-057) and the middleware exclusion that lets
+// Guards public/llms.txt (D-059) and the middleware exclusion that lets
 // Next serve it as a static file instead of a localized HTML 404.
 
 import { test } from 'node:test'
@@ -15,7 +15,7 @@ const middleware = readFileSync(resolve(root, 'middleware.ts'), 'utf8')
 test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.equal(Buffer.from(text, 'utf8').equals(llms), true)
   assert.equal(text.includes('\uFFFD'), false)
-  assert.ok(text.includes('6\u20137 hours'))
+  assert.ok(text.includes('4\u20135 hours'))
   assert.ok(text.includes('Espa\u00f1ol'))
   assert.match(text, /1 hour beginner salsa class/)
   assert.match(text, /4\.9\/5 on Viator/)
@@ -23,7 +23,7 @@ test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.match(text, /certified by the Puerto Rico Tourism Company/)
   assert.match(text, /1118 Calle Piccioni, San Juan, PR 00907/)
   assert.match(text, /Customers do not go to this address/)
-  assert.match(text, /Founded: 2018/)
+  assert.match(text, /Founded: 2021/)
   assert.match(text, /\$2,000 per booking/)
   assert.match(text, /Live price is on the tour page/)
   assert.doesNotMatch(text, /\$22\b/)
