@@ -38,7 +38,7 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://casaventuras.elie-belkheir.workers.dev
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node
         uses: actions/setup-node@v6
