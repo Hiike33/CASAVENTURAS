@@ -305,6 +305,19 @@ test('MINEUR-2: §8 processor names link to their Data Processing Agreements', (
   }
 })
 
+test('MINEUR-2: §8 lists Google Ads with the same Google processor-terms link', () => {
+  // Same anchor shape as Google Analytics 4 and YouTube in the US-processor list.
+  const link = /<a href=\\?"https:\/\/business\.safety\.google\/processorterms\/\\?"[^>]*>Google Ads<\/a>/
+  for (const loc of LOCALES) {
+    const src = load(loc)
+    assert.match(
+      src,
+      link,
+      `legal.${loc}.ts §8 must link "Google Ads" to business.safety.google/processorterms/`,
+    )
+  }
+})
+
 // ─── IMPROVE-1: Multi-state coverage paragraph ────────────────────────
 
 test('CONSENT-V2: each locale names Google Ads, the consent basis, and the generic cookie phrase', () => {
