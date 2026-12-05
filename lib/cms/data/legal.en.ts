@@ -1,7 +1,7 @@
 import type { LegalPage } from '@/lib/types/cms'
 
 const email = 'micasaventuras@gmail.com'
-const phone = '+1 929 372 4529'
+const phone = '+1 787 417 8721'
 const siteUrl = 'https://casaventuras.com'
 
 export const privacy: LegalPage = {

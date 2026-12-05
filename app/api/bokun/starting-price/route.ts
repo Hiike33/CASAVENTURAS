@@ -5,9 +5,9 @@ import { isAllowedProductId } from '@/lib/bokun/product-allowlist.runtime'
 
 // GET /api/bokun/starting-price?productId=448405
 //
-// Exposes the live "starting from" price (lowest bookable rate over the next
-// 30 days) for a Bokun product so CLIENT components can show the same number
-// the checkout will charge — instead of the ≤6h-stale build-time snapshot.
+// Exposes the same retail price the page shows: first date that is not sold
+// out, El Yunque adult category 725662 on rate 918982 when those ids are
+// present, channel UUID included. Not the cheapest category over 30 days.
 //
 // Used by the home booking form so the quote matches the live slot price
 // checkout will charge. Page headlines, FAQ, meta, Cavi, and schema use the

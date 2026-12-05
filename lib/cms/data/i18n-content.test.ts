@@ -263,7 +263,7 @@ test('legal.fr.ts preserves inline HTML tags and URLs', () => {
     // Email + phone constants must survive translation
     const joined = allLegalFrStrings(page).join(' ')
     assert.ok(joined.includes('micasaventuras@gmail.com'), 'email lost in FR')
-    assert.ok(joined.includes('+1 929 372 4529'), 'phone lost in FR')
+    assert.ok(joined.includes('+1 787 417 8721'), 'phone lost in FR')
   }
 })
 
@@ -355,5 +355,18 @@ test('tours.seoDescription: present, length [100,160], keyword + location covera
         `${t.slug} ${loc}: seoDescription missing location (San Juan or Vieques)`,
       )
     }
+  }
+})
+
+test('el yunque seoDescription keeps a dollar sign in front of the price token', () => {
+  assert.match(toursEn.find(t => t.slug === 'el-yunque')!.seoDescription!, /From \$\{price\}\./)
+  assert.match(toursEs.find(t => t.slug === 'el-yunque')!.seoDescription!, /Desde \$\{price\}\./)
+})
+
+test('catamaran seoDescription names Palmas del Mar (Humacao) as the departure', () => {
+  for (const [loc, arr] of [['en', toursEn], ['es', toursEs], ['fr', toursFr]] as const) {
+    const seo = arr.find(t => t.slug === 'catamaran')!.seoDescription!
+    assert.match(seo, /Palmas del Mar \(Humacao\)/, `${loc}: departure missing`)
+    assert.doesNotMatch(seo, /(?:from|desde|depuis) San Juan/i, `${loc}: still says San Juan departure`)
   }
 })

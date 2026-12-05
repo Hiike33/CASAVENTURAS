@@ -705,7 +705,7 @@ Rejeté car (1) plus propre formellement mais 0 bug actif résolu, (2) HIGH risk
 - **Tests** : `lib/bokun/checkout-payload.test.ts` étendu de 12 tests (528 → 540) :
   - 8 tests locale-aware (FR mobile/fixe, ES mobile, US régression, defaultCountry omitted, FR 10-digit rejection strict).
   - 4 tests preuve d'extension via libphonenumber-js (IT, GB, DE, BE).
-  - 1 test PII existant ajusté (`+15555550101` Hollywood fictif → `+19293724529` numéro public Casa Venturas, libphonenumber-js rejette les 555-01XX via `isValid()`).
+  - 1 test PII existant ajusté (`+15555550101` Hollywood fictif → `+17874178721` numéro public Casa Venturas, libphonenumber-js rejette les 555-01XX via `isValid()`).
 
 **Alternative rejetée** :
 - **Option A (locale-aware manuel FR/ES/US uniquement)** : ~10 lignes, 0 dépendance externe, mais couvre seulement les 3 locales actuelles. Italien/Anglais/Allemand en format national restent cassés. Rejetée par Stan après audit qui a montré le scope étendu du bug (8/14 cas).

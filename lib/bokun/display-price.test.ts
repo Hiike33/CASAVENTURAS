@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveDisplayPrice, applyLivePrices } from './display-price.ts'
+import { resolveDisplayPrice, applyLivePrices, withResolvedSeoPrice } from './display-price.ts'
 import type { Tour } from '../types/cms.ts'
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────
@@ -86,6 +86,14 @@ test('applyLivePrices — per-booking (flat) tour: overrides the flat amount onl
   const [t] = applyLivePrices([cat], new Map([[1134501, 2100]]))
   assert.equal(t.price, 2100)
   assert.equal(t.pricedPerPerson, false)
+})
+
+test('withResolvedSeoPrice keeps a dollar sign written before {price}', () => {
+  const out = withResolvedSeoPrice({
+    price: 77,
+    seoDescription: 'From ${price}.',
+  })
+  assert.equal(out.seoDescription, 'From $77.')
 })
 
 test('applyLivePrices — mixed fleet resolves each tour independently', () => {

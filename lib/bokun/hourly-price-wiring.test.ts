@@ -43,6 +43,16 @@ test('CMS tours prefer the hourly payload and do not overlay the per-request liv
   assert.ok(snapshot >= 0 && hourly > snapshot)
 })
 
+test('starting-price uses the hourly retail rule and the channel UUID', () => {
+  const live = read('lib/bokun/live-prices-cached.ts')
+  assert.match(live, /extractRetailPrice/)
+  assert.match(live, /bookingChannelUUID/)
+  assert.match(live, /WINDOW_DAYS = 60/)
+  assert.doesNotMatch(live, /computeMinStartingPrice/)
+  const route = read('app/api/bokun/starting-price/route.ts')
+  assert.match(route, /getLiveStartingPrice/)
+})
+
 test('GitHub snapshot workflow is still present', () => {
   const workflow = read('.github/workflows/refresh-bokun-snapshot.yml')
   assert.match(workflow, /schedule:/)

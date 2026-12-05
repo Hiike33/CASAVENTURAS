@@ -152,6 +152,49 @@ test('extractRetailPrice uses the per-person category amount and skips sold-out 
   assert.deepEqual(extractRetailPrice(activity, slots), { price: 77, pricedPerPerson: true, currency: 'USD' })
 })
 
+test('extractRetailPrice prefers El Yunque adult rate on the first open date', () => {
+  const activity = {
+    rates: [{ id: 918982, pricedPerPerson: true }],
+  }
+  const slots = [
+    {
+      soldOut: true,
+      pricesByRate: [
+        {
+          activityRateId: 918982,
+          pricePerCategoryUnit: [{ id: 725662, amount: { amount: 1, currency: 'USD' } }],
+        },
+      ],
+    },
+    {
+      soldOut: false,
+      pricesByRate: [
+        {
+          activityRateId: 1,
+          pricePerCategoryUnit: [{ id: 1, amount: { amount: 10, currency: 'USD' } }],
+        },
+        {
+          activityRateId: 918982,
+          pricePerCategoryUnit: [
+            { id: 801219, amount: { amount: 40, currency: 'USD' } },
+            { id: 725662, amount: { amount: 77, currency: 'USD' } },
+          ],
+        },
+      ],
+    },
+    {
+      soldOut: false,
+      pricesByRate: [
+        {
+          activityRateId: 918982,
+          pricePerCategoryUnit: [{ id: 725662, amount: { amount: 50, currency: 'USD' } }],
+        },
+      ],
+    },
+  ]
+  assert.deepEqual(extractRetailPrice(activity, slots), { price: 77, pricedPerPerson: true, currency: 'USD' })
+})
+
 test('extractRetailPrice uses pricePerBooking when pricedPerPerson is false', () => {
   const activity = { rates: [{ id: 4, pricedPerPerson: false }] }
   const slots = [

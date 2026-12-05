@@ -42,6 +42,13 @@ const touristTripBlock = (() => {
 
 // ─── REGRESSION GUARDS (Option D fix) ─────────────────────────────────
 
+test('El Yunque TouristTrip emits the Viator alternateName only', () => {
+  assert.match(
+    touristTripBlock,
+    /tour\.slug === 'el-yunque'[\s\S]*alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport'/,
+  )
+})
+
 test('buildTouristTrip does NOT emit review[] (GSC parent-type fix preserved)', () => {
   // TouristTrip is NOT in Google's accepted-parent list for review/
   // aggregateRating snippets. Re-adding `review:` here will resurrect

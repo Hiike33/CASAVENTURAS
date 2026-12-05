@@ -42,7 +42,7 @@ const rawTours: Tour[] = [
     level: 'Moderado',
     pickup: 'Recogida en el hotel incluida desde cualquier hotel del área de San Juan',
     description: 'Toboganes naturales, pozas profundas del río, lianas y senderos fangosos en selva. Su guía local abre rincones escondidos. Transporte desde su hotel incluido.',
-    seoDescription: 'Tour El Yunque desde San Juan — cascadas naturales, pozas de río, senderismo guiado en selva tropical. Guía local, transporte desde su hotel. Desde {price}.',
+    seoDescription: 'Tour El Yunque desde San Juan — cascadas naturales, pozas de río, senderismo guiado en selva tropical. Guía local, transporte desde su hotel. Desde ${price}.',
     highlights: [
       'Tobogán natural tallado en el río del bosque',
       'Pozas profundas en agua cristalina para nadar bajo la canopea',
@@ -98,7 +98,7 @@ const rawTours: Tour[] = [
     pickup: 'Recogida desde San Juan bajo petición (la marina está a 1h en Humacao)',
     includes: 'Chárter privado',
     description: 'Catamarán Bali de 40 pies privado hasta Vieques. Navegue a Punta Arena, snorkel y regreso al atardecer. Reservado solo para su grupo, máximo 12 personas.',
-    seoDescription: 'Catamarán privado a Vieques desde San Juan — Bali 40 pies, snorkel, regreso al atardecer. Hasta 12 personas, precio fijo de chárter. Reserva el barco entero.',
+    seoDescription: 'Catamarán privado a Vieques desde Palmas del Mar (Humacao) — Bali 40 pies, snorkel, regreso al atardecer. Hasta 12 personas, precio fijo de chárter.',
     highlights: [
       'Chárter privado de día completo en catamarán Bali de 40 pies',
       'Navegación a Punta Arena, una de las playas más escondidas de Vieques',
