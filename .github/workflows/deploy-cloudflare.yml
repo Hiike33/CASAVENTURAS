@@ -76,3 +76,10 @@ jobs:
             exit 1
           fi
           echo "All smoke tests passed."
+
+      # POST https://api.indexnow.org/indexnow after the worker is live.
+      # The script logs the HTTP status. A non-200, a timeout, or a thrown
+      # error is logged and must not fail this deploy.
+      - name: Submit sitemap to IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow-notify.ts
