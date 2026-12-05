@@ -1,10 +1,19 @@
 import type { FAQ } from '@/lib/types/cms'
-import { tours } from './tours.en.ts'
+import { tours as cmsTours } from './tours.en.ts'
+import { snapshotPricedTours } from './snapshot-price.ts'
 
-const priceOf = (slug: string): number => {
+const tours = snapshotPricedTours(cmsTours)
+
+const tourOf = (slug: string) => {
   const t = tours.find(x => x.slug === slug)
   if (!t) throw new Error(`tour not found: ${slug}`)
-  return t.price
+  return t
+}
+
+/** Per-person rates keep the slash form. A flat charter is the whole boat. */
+const priced = (slug: string): string => {
+  const t = tourOf(slug)
+  return t.pricedPerPerson === false ? `$${t.price} per boat` : `$${t.price}/person`
 }
 
 /**
@@ -30,7 +39,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: 'Do you include hotel pickup?',
-    answer: `Yes for the El Yunque tour. Pickup from any San Juan-area hotel is included in the $${priceOf('el-yunque')}/person price. Catamaran pickup from San Juan can be arranged on request (the marina is 1h from San Juan in Humacao). Salsa is self-access at the Casa Santurce rooftop in San Juan.`,
+    answer: `Yes for the El Yunque tour. Pickup from any San Juan-area hotel is included in the ${priced('el-yunque')} price. Catamaran pickup from San Juan can be arranged on request (the marina is 1h from San Juan in Humacao). Salsa is self-access at the Casa Santurce rooftop in San Juan.`,
   },
   {
     id: 'gen-cancellation',
@@ -135,7 +144,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     },
     {
       id: 'cat-inclusions',
-      question: `What is included in the $${priceOf('catamaran')} per person price?`,
+      question: `What is included in the ${priced('catamaran')} price?`,
       answer: 'Full-day private charter, sailing to Punta Arena beach in Vieques, swimming, snorkeling, and paddleboarding equipment, sunset return sail, and professional crew with captain.',
     },
     {

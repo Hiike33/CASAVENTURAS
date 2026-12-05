@@ -1822,6 +1822,37 @@ Tripadvisor 5.0 / 1 458, groupe ≤ 13, annulation 24 h, catamaran 40 ft Bali / 
 
 **Refs** : brief GEO point 8 ; confirmations Eli du 2026-12-04 (4–5 h, 2021, salsa 1 h, bureau, Viator 4.9, certification) ; page live `/tours/el-yunque`, `/tours/salsa`, `/tours/catamaran`, `/` le 2026-12-04 ; `fix/founded-2021` ; OpenCorporates PR/460115-1511 ; `faqs.en.ts` `sal-time`.
 
+### D-062 · [FIX/bokun] FAQ, meta et Cavi lisent le prix du snapshot
+
+**Décidé** (2026-12-04) : Le texte des FAQ (EN, ES, FR), la meta description El Yunque (EN, ES) et le récapitulatif de tarifs de Cavi prennent le prix et l'unité (`pricedPerPerson`) du snapshot Bókun via `enrichToursWithSnapshot`, plus jamais le fallback CMS `$89` / `$249`. Le catamaran reste un forfait par bateau tant que `pricedPerPerson === false`.
+
+**Prémisses revérifiées** sur `main` `71c86fa` (le prompt citait `86f2612`, 2026-12-03, et un prix live El Yunque à $85). À ce commit :
+- `lib/cms/data/tours.en.ts` et `tours.es.ts` avaient encore `price: 89` et une meta « From $89 » / « Desde $89 ». `tours.fr.ts` n'a jamais mis de montant dans la meta El Yunque.
+- `faqs.{en,es,fr}.ts` calculaient `priceOf()` sur le tableau CMS brut, donc la FAQ affichait $89/personne et, pour le catamaran, « per person » / « por persona » (le FR n'avait pas d'unité).
+- Le snapshot commité dit autre chose : El Yunque `pricedPerPerson: true`, `amount: 77` (`bokun-snapshot.json`) ; catamaran `pricedPerPerson: false`, `pricePerBooking.amount: 2000`. Le fallback numérique CMS (`price: 89`, `price: 249`) reste en place : `enrichToursWithSnapshot` ne s'en sert que si le snapshot n'a pas de rate.
+- Cavi (`priceLines`) lisait les mêmes tours CMS et suffixait chaque ligne `/person`, y compris le catamaran. Le bouton « How much does each tour cost? » contredisait donc la FAQ.
+
+**Raison** : Le prix affiché doit être celui que `enrichToursWithSnapshot` pose sur `tour.price`. Les modules FAQ et Cavi sont synchrones (pas d'appel live). La meta garde le jeton `{price}`, rempli par `withResolvedSeoPrice` sur le tour déjà enrichi (snapshot, puis prix live si Bókun répond). Aucun littéral `$89` ou `$249` ne reste dans les fichiers de contenu.
+
+**Alternative rejetée** :
+- Retirer le montant du texte (« voir les prix en direct ») : le prompt l'autorisait, mais la consigne de cette passe demande le prix du snapshot.
+- Figer $77 et $2000 en dur : le prochain refresh du snapshot les rendrait faux sans toucher au texte.
+- Changer la durée, l'adresse, l'année de fondation ou `llms.txt` : hors de ce point.
+
+**Impact** :
+- FAQ El Yunque : `$77/person`, `$77/persona`, `$77 par personne` (pickup).
+- FAQ catamaran : `$2000 per boat`, `$2000 por barco`, `$2000 par bateau`.
+- Meta EN/ES : `From ${price}` / `Desde ${price}`, résolu en `$77` tant que le snapshot dit 77.
+- Cavi : en-tête sans « per person » ; ligne catamaran `$2000/boat` (ES `/barco`, FR `/bateau`).
+- Tests : 790 → 796 pass / 0 fail. `grep -rnE '\$(89|249)\b' lib messages app components` ne matche plus que des fichiers de test.
+- Le chiffre CMS `price: 89` / `price: 249` n'est pas un littéral `$` rendu. Il reste le fallback documenté.
+
+**Invalide si** :
+- Le snapshot repasse le catamaran en `pricedPerPerson: true` (le texte redevient « per person » tout seul).
+- Une surface encore branchée sur `tours.{locale}.ts` brut réaffiche $89 ou $249. À ce commit, le récap Cavi et les FAQ n'en font plus partie.
+
+**Refs** : `lib/cms/data/snapshot-price.ts`, `lib/bokun/snapshot.ts` (`enrichToursWithSnapshot`), `lib/bokun/display-price.ts` (`withResolvedSeoPrice`), `lib/cms/data/bokun-snapshot.json`.
+
 ---
 
 ## Règles pour ajouter une décision

@@ -1,5 +1,6 @@
 import { tours as toursEn } from './cms/data/tours.en.ts'
 import { tours as toursEs } from './cms/data/tours.es.ts'
+import { snapshotPricedTours } from './cms/data/snapshot-price.ts'
 import { siteConfig as siteConfigEn } from './cms/data/site-config.en.ts'
 import { siteConfig as siteConfigEs } from './cms/data/site-config.es.ts'
 import { faqById as faqByIdEn } from './cms/data/faqs.en.ts'
@@ -76,7 +77,13 @@ export function detectLocale(message: string, fallback: Locale = 'en'): Locale {
 
 // ─── Data lookup tables per locale ──────────────────────────────────
 
-const TOURS: Record<Locale, typeof toursEn> = { en: toursEn, es: toursEs, fr: toursEn }
+const TOURS: Record<Locale, typeof toursEn> = {
+  en: snapshotPricedTours(toursEn),
+  es: snapshotPricedTours(toursEs),
+  // FR price lines still use the EN tour names (pre-existing). Prices come
+  // from the same snapshot either way.
+  fr: snapshotPricedTours(toursEn),
+}
 const SITE: Record<Locale, typeof siteConfigEn> = { en: siteConfigEn, es: siteConfigEs, fr: siteConfigEn }
 const FAQS: Record<Locale, typeof faqByIdEn> = { en: faqByIdEn, es: faqByIdEs, fr: faqByIdFr }
 
@@ -526,16 +533,21 @@ export function getFollowups(intentId: string, locale: Locale, askedQuestion = '
 // ─── Shared dynamic replies (composed from tours[locale]) ───────────
 
 function priceLines(locale: Locale) {
+  const perPerson = locale === 'es' ? 'persona' : locale === 'fr' ? 'personne' : 'person'
+  const perBoat = locale === 'es' ? 'barco' : locale === 'fr' ? 'bateau' : 'boat'
   return TOURS[locale]
-    .map(t => `• ${t.name}: $${t.price}/${locale === 'es' ? 'persona' : locale === 'fr' ? 'personne' : 'person'} (${t.duration}, ${t.groupSize})`)
+    .map(t => {
+      const unit = t.pricedPerPerson === false ? perBoat : perPerson
+      return `• ${t.name}: $${t.price}/${unit} (${t.duration}, ${t.groupSize})`
+    })
     .join('\n')
 }
 
 function makePriceOverview(locale: Locale): CaviReply {
   const header = {
-    en: 'Here are our published rates per person:',
-    es: 'Estas son nuestras tarifas por persona:',
-    fr: 'Voici nos tarifs par personne :',
+    en: 'Here are our published rates:',
+    es: 'Estas son nuestras tarifas:',
+    fr: 'Voici nos tarifs :',
   }[locale]
   const footer = {
     en: 'Free cancellation up to 24 hours before. Booking direct saves you up to 25% versus Viator.',

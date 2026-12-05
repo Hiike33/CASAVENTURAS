@@ -224,6 +224,7 @@
 │   │   │   ├── site-config.es.ts
 │   │   │   ├── site-config.fr.ts
 │   │   │   ├── site-config.test.ts
+│   │   │   ├── snapshot-price.ts
 │   │   │   ├── tours-vs-bokun.test.ts
 │   │   │   ├── tours.en.ts
 │   │   │   ├── tours.es.ts
