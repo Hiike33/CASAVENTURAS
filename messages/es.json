@@ -263,6 +263,7 @@
     "privateCharterNotice": "Charter privado: ${price} fijo para 1 a {max} personas",
     "slotUpdatedNotice": "Este horario se actualizó, revise la disponibilidad antes de volver a intentar.",
     "startingFrom": "Desde",
+    "seeLivePrices": "Ver precios en vivo",
     "preferredDate": "Fecha preferida",
     "guests": "Personas",
     "total": "Total",

@@ -264,6 +264,7 @@
     "privateCharterNotice": "Affrètement privé : ${price} fixe pour 1 à {max} personnes",
     "slotUpdatedNotice": "Le créneau a été mis à jour, vérifiez la disponibilité avant de réessayer.",
     "startingFrom": "À partir de",
+    "seeLivePrices": "Voir les prix en direct",
     "preferredDate": "Date préférée",
     "guests": "Personnes",
     "total": "Total",

@@ -34,11 +34,11 @@ test('worker scheduled handler refreshes prices and still delegates fetch to Ope
 
 test('CMS tours prefer the hourly payload and do not overlay the per-request live price', () => {
   const adapter = read('lib/cms/local-adapter.ts')
-  assert.match(adapter, /getRequestHourlyPrices/)
-  assert.match(adapter, /applyHourlyPrices/)
+  assert.match(adapter, /getRequestPriceSources/)
+  assert.match(adapter, /applyPublicPrices/)
   assert.match(adapter, /resolvePriceTokens/)
   assert.doesNotMatch(adapter, /enrichWithLivePrices|getLiveStartingPrice/)
-  const hourly = adapter.indexOf('applyHourlyPrices')
+  const hourly = adapter.indexOf('applyPublicPrices')
   const snapshot = adapter.indexOf('enrichToursWithSnapshot')
   assert.ok(snapshot >= 0 && hourly > snapshot)
 })

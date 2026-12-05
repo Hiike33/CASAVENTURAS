@@ -14,7 +14,17 @@ import {
   type HourlyPriceEntry,
   type PriceCatalogItem,
 } from './hourly-prices.ts'
-import { readHourlyPricePayload, writeHourlyPricePayload, type KvBinding } from './hourly-price-store.ts'
+import {
+  readHourlyPricePayload,
+  writeHourlyPricePayload,
+  writeLastKnownPricePayload,
+  type KvBinding,
+} from './hourly-price-store.ts'
+import {
+  recordHourlyPriceFailure,
+  resetHourlyPriceFailures,
+  type PriceMail,
+} from './hourly-price-alert.ts'
 import { serializeErr } from '../security/log-sanitize.ts'
 
 const DEFAULT_HOST = 'https://api.bokun.is'
@@ -39,6 +49,9 @@ export type RefreshInput = {
   catalog: ReadonlyArray<PriceCatalogItem>
   now?: Date
   fetchImpl?: FetchLike
+  resendApiKey?: string
+  resendFrom?: string
+  mailFetch?: FetchLike
 }
 
 export function bokunDate(now: Date): string {
@@ -111,6 +124,23 @@ async function fetchEntry(
   }
 }
 
+function mailFrom(input: RefreshInput): PriceMail {
+  return {
+    apiKey: input.resendApiKey,
+    from: input.resendFrom,
+    fetchImpl: input.mailFetch,
+  }
+}
+
+async function noteFailure(input: RefreshInput): Promise<void> {
+  if (!input.kv) return
+  try {
+    await recordHourlyPriceFailure(input.kv, mailFrom(input))
+  } catch (err) {
+    console.error('[hourly-price] failure streak update failed', { err: serializeErr(err) })
+  }
+}
+
 export async function refreshBokunHourlyPrices(input: RefreshInput): Promise<RefreshResult> {
   const empty: RefreshResult = { written: false, updated: [], kept: [], failed: [] }
   if (!input.kv || !input.accessKey || !input.secretKey) {
@@ -119,6 +149,7 @@ export async function refreshBokunHourlyPrices(input: RefreshInput): Promise<Ref
       accessKey: Boolean(input.accessKey),
       secretKey: Boolean(input.secretKey),
     })
+    await noteFailure(input)
     return empty
   }
   const catalog = input.catalog.filter(
@@ -126,6 +157,7 @@ export async function refreshBokunHourlyPrices(input: RefreshInput): Promise<Ref
   )
   if (catalog.length === 0) {
     console.error('[hourly-price] refresh skipped, empty catalog')
+    await noteFailure(input)
     return empty
   }
 
@@ -149,7 +181,20 @@ export async function refreshBokunHourlyPrices(input: RefreshInput): Promise<Ref
   const updated = catalog.filter(item => updates[item.slug]).map(item => item.slug)
   const failed = catalog.filter(item => !updates[item.slug]).map(item => item.slug)
   const kept = failed.filter(slug => Boolean(previous?.tours[slug]))
-  if (!merged) return { written: false, updated, kept, failed }
+  if (!merged) {
+    await noteFailure(input)
+    return { written: false, updated, kept, failed }
+  }
   await writeHourlyPricePayload(input.kv, merged)
+  try {
+    await writeLastKnownPricePayload(input.kv, merged)
+  } catch (err) {
+    console.error('[hourly-price] last-known write failed', { err: serializeErr(err) })
+  }
+  try {
+    await resetHourlyPriceFailures(input.kv)
+  } catch (err) {
+    console.error('[hourly-price] failure streak reset failed', { err: serializeErr(err) })
+  }
   return { written: true, updated, kept, failed }
 }

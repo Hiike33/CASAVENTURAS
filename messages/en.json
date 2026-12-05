@@ -264,6 +264,7 @@
     "privateCharterNotice": "Private charter: ${price} flat for 1 to {max} guests",
     "slotUpdatedNotice": "This time slot was updated, please review availability before retrying.",
     "startingFrom": "Starting from",
+    "seeLivePrices": "See live prices",
     "preferredDate": "Preferred date",
     "guests": "Guests",
     "total": "Total",

@@ -6,7 +6,8 @@ import type { StartingPriceResponse } from '@/app/api/bokun/starting-price/route
 import { CLIENT_CHECKOUT_MODE } from '@/lib/bokun/checkout-mode'
 import CheckoutPanel from '@/components/CheckoutPanel'
 import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
-import { useHourlyPricePayload } from '@/components/HourlyPriceProvider'
+import { usePriceSources } from '@/components/HourlyPriceProvider'
+import { seeLivePrices } from '@/lib/bokun/see-live-prices'
 import { applyLivePrices } from '@/lib/bokun/display-price'
 import { getDisplayTime, getDisplayDaysLabel, formatStartTime, getBookingTotal } from '@/lib/bokun/snapshot'
 import {
@@ -38,8 +39,8 @@ export default function HomeBookingForm() {
   const t = useTranslations('HomeBookingForm')
   const tCommon = useTranslations('Common')
   const locale = useLocale() as Locale
-  const hourlyPrices = useHourlyPricePayload()
-  const snapshotTours = toursForHourly(locale, hourlyPrices)
+  const priceSources = usePriceSources()
+  const snapshotTours = toursForHourly(locale, priceSources)
   const siteConfig = siteConfigFor(locale)
 
   // The list above is the hourly KV price, or the snapshot file when KV is
@@ -288,7 +289,9 @@ export default function HomeBookingForm() {
       >
         {tours.map(tour => (
           <option key={tour.slug} value={tour.slug}>
-            {t(tour.pricedPerPerson === false ? 'optionPerGroup' : 'optionPerPerson', { name: tour.name, price: tour.price })}
+            {tour.priceSuppressed
+              ? `${tour.name} · ${seeLivePrices(locale)}`
+              : t(tour.pricedPerPerson === false ? 'optionPerGroup' : 'optionPerPerson', { name: tour.name, price: tour.price })}
           </option>
         ))}
       </select>

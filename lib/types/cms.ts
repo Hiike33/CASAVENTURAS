@@ -41,6 +41,11 @@ export type Tour = {
    */
   pricedPerPerson?: boolean
   /**
+   * True when hourly and last-known prices are missing or older than 7 days.
+   * Public surfaces hide the amount. Checkout still reads `price`.
+   */
+  priceSuppressed?: boolean
+  /**
    * Hard upper bound on guest count, enforced by the booking UI via the
    * <input max=...> HTML5 attribute. Critical for private-charter tours
    * (e.g. catamaran, occupancy 12) where letting the user pick 13+ would

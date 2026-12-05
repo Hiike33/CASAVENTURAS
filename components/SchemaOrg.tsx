@@ -1,6 +1,7 @@
 import { siteConfig } from '@/lib/cms/data/site-config.en'
 import type { Tour, FAQ, Guide, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
+import { tourOffer } from '@/lib/bokun/public-price'
 
 // Maps i18n locale → schema.org BCP-47 language code. Puerto Rico uses es-PR
 // (not es-ES) for geographic accuracy; FR visitors are primarily from France
@@ -222,13 +223,7 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     ...(sameAs.length > 0 && { sameAs }),
     additionalProperty,
     image: tour.photos.map(p => siteConfig.url.replace(/\/$/, '') + p),
-    offers: {
-      '@type': 'Offer',
-      price: tour.price,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      url: `${siteConfig.url}/tours/${tour.slug}`,
-    },
+    offers: tourOffer(tour, `${siteConfig.url}/tours/${tour.slug}`),
     provider: { '@id': ORG_ID },
     // Itinerary = the experience location (rainforest, beach, rooftop) so
     // search engines can plot the trip on a map. Geo coordinates come

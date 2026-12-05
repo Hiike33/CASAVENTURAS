@@ -196,9 +196,15 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
   return (
     <aside className="sticky top-[80px] glass-luxe rounded-sm overflow-hidden">
       <header className="bg-[#FAFAFA] border-b border-[#E5E5E5] px-6 py-5">
-        <p className="text-[9px] font-medium tracking-[0.2em] uppercase text-[#248D6C] mb-1.5">{t('startingFrom')}</p>
-        <p className="text-[36px] font-light text-[#111] leading-none tracking-tight">${tour.price}</p>
-        <p className="text-[11px] text-[#888] mt-1 font-light">{tour.priceNote}</p>
+        {tour.priceSuppressed ? (
+          <p className="text-[22px] font-light text-[#111] leading-tight tracking-tight">{t('seeLivePrices')}</p>
+        ) : (
+          <>
+            <p className="text-[9px] font-medium tracking-[0.2em] uppercase text-[#248D6C] mb-1.5">{t('startingFrom')}</p>
+            <p className="text-[36px] font-light text-[#111] leading-none tracking-tight">${tour.price}</p>
+            <p className="text-[11px] text-[#888] mt-1 font-light">{tour.priceNote}</p>
+          </>
+        )}
       </header>
 
       <div className="p-6 space-y-3">
@@ -232,7 +238,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
 
         <div>
           <label htmlFor="bs-guests" className="block text-[9px] font-normal tracking-[0.14em] uppercase text-[#888] mb-1.5">{t('guests')}</label>
-          {tour.pricedPerPerson === false && (
+          {tour.pricedPerPerson === false && !tour.priceSuppressed && (
             <p
               data-test="bs-private-charter-notice"
               className="text-[10px] font-light text-[#717170] mb-1.5 italic"

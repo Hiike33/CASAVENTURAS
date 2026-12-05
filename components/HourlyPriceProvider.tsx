@@ -3,34 +3,44 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { HourlyPricePayload } from '@/lib/bokun/hourly-prices'
 
-const HourlyPriceContext = createContext<HourlyPricePayload | null>(null)
+export type PriceSources = {
+  hourly: HourlyPricePayload | null
+  lastKnown: HourlyPricePayload | null
+}
+
+const EMPTY: PriceSources = { hourly: null, lastKnown: null }
+const PriceContext = createContext<PriceSources>(EMPTY)
 
 /**
- * Server render passes the KV payload (or null). After mount, one GET
- * refreshes it so a statically cached shell still picks up the hourly prices.
- * A failed or empty response keeps the server value, which is the snapshot
- * fallback when KV was empty.
+ * Server render passes both KV documents (or null). After mount, one GET
+ * refreshes them so a statically cached shell still picks up the hourly
+ * price and the last-known fallback.
  */
 export default function HourlyPriceProvider({
-  payload,
+  hourly,
+  lastKnown,
   children,
 }: {
-  payload: HourlyPricePayload | null
+  hourly: HourlyPricePayload | null
+  lastKnown: HourlyPricePayload | null
   children: React.ReactNode
 }) {
-  const [prices, setPrices] = useState<HourlyPricePayload | null>(payload)
+  const [sources, setSources] = useState<PriceSources>({ hourly, lastKnown })
 
   useEffect(() => {
-    setPrices(payload)
-  }, [payload])
+    setSources({ hourly, lastKnown })
+  }, [hourly, lastKnown])
 
   useEffect(() => {
     let cancelled = false
     fetch('/api/bokun/hourly-prices', { cache: 'no-store' })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
-        if (cancelled || !data || data.ok !== true || !data.prices) return
-        setPrices(data.prices as HourlyPricePayload)
+        if (cancelled || !data || data.ok !== true) return
+        setSources({
+          hourly: (data.prices ?? null) as HourlyPricePayload | null,
+          lastKnown: (data.lastKnown ?? null) as HourlyPricePayload | null,
+        })
       })
       .catch(() => {})
     return () => {
@@ -38,9 +48,13 @@ export default function HourlyPriceProvider({
     }
   }, [])
 
-  return <HourlyPriceContext.Provider value={prices}>{children}</HourlyPriceContext.Provider>
+  return <PriceContext.Provider value={sources}>{children}</PriceContext.Provider>
+}
+
+export function usePriceSources(): PriceSources {
+  return useContext(PriceContext)
 }
 
 export function useHourlyPricePayload(): HourlyPricePayload | null {
-  return useContext(HourlyPriceContext)
+  return usePriceSources().hourly
 }

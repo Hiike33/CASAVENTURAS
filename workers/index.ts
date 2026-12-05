@@ -18,6 +18,8 @@ type PriceWorkerEnv = {
   BOKUN_SECRET_KEY?: string
   BOKUN_CHANNEL_UUID?: string
   BOKUN_API_HOST?: string
+  RESEND_API_KEY?: string
+  RESEND_FROM?: string
 }
 
 type ScheduledContext = {
@@ -36,6 +38,8 @@ export default {
         channelUuid: env.BOKUN_CHANNEL_UUID,
         apiHost: env.BOKUN_API_HOST,
         catalog: priceCatalogFromSnapshot(snapshot as BokunSnapshotMap),
+        resendApiKey: env.RESEND_API_KEY || process.env.RESEND_API_KEY,
+        resendFrom: env.RESEND_FROM || process.env.RESEND_FROM,
       }),
     )
   },

@@ -8,19 +8,21 @@ import type { KvBinding } from './hourly-price-store.ts'
 const NOW = new Date('2026-12-05T03:00:00.000Z')
 
 function memoryKv(initial?: string): KvBinding & { stored: string | null } {
-  const state = { stored: initial ?? null }
+  const values = new Map<string, string>()
+  if (initial != null) values.set(HOURLY_PRICE_KEY, initial)
   return {
     get stored() {
-      return state.stored
+      return values.get(HOURLY_PRICE_KEY) ?? null
     },
     set stored(value: string | null) {
-      state.stored = value
+      if (value == null) values.delete(HOURLY_PRICE_KEY)
+      else values.set(HOURLY_PRICE_KEY, value)
     },
-    async get() {
-      return state.stored
+    async get(key: string) {
+      return values.get(key) ?? null
     },
-    async put(_key, value) {
-      state.stored = value
+    async put(key, value) {
+      values.set(key, value)
     },
   }
 }

@@ -7,7 +7,8 @@ import SchemaOrg from '@/components/SchemaOrg'
 import Breadcrumb from '@/components/Breadcrumb'
 import ContactForm from '@/components/ContactForm'
 import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
-import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
+import { displayedAmount } from '@/lib/bokun/public-price'
 import { resolvePriceTokens } from '@/lib/bokun/hourly-prices'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
@@ -59,15 +60,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
-  const hourlyPrices = await getRequestHourlyPrices()
-  const tours = toursForHourly(locale, hourlyPrices)
+  const priceSources = await getRequestPriceSources()
+  const tours = toursForHourly(locale, priceSources)
   const siteConfig = siteConfigFor(locale)
   const t = await getTranslations({ locale, namespace: 'ContactPage' })
   const snapshot = bokunSnapshot as BokunSnapshotMap
   const faqs = FAQS_BY_LOCALE[locale].map(faq => ({
     ...faq,
-    question: resolvePriceTokens(faq.question, hourlyPrices, snapshot),
-    answer: resolvePriceTokens(faq.answer, hourlyPrices, snapshot),
+    question: resolvePriceTokens(faq.question, priceSources.hourly, snapshot, {
+      lastKnown: priceSources.lastKnown,
+      locale,
+    }),
+    answer: resolvePriceTokens(faq.answer, priceSources.hourly, snapshot, {
+      lastKnown: priceSources.lastKnown,
+      locale,
+    }),
   }))
 
   const info = [
@@ -160,7 +167,7 @@ export default async function ContactPage({ params }: Props) {
                 className="bg-white hover:bg-[#E6F3EE] transition-colors p-6 block"
               >
                 <p className="text-[9px] font-medium tracking-[0.16em] uppercase text-[#248D6C] mb-2">
-                  {tour.category} · ${tour.price}
+                  {tour.category} · {displayedAmount(tour, locale)}
                 </p>
                 <p className="text-[#111] text-[20px] font-light mb-2.5">{tour.shortName}</p>
                 <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#1C6E54]">

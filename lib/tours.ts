@@ -17,5 +17,7 @@ import { tours as rawTours } from '@/lib/cms/data/tours.en'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 
 export type { Tour, Review, SiteConfig } from '@/lib/types/cms'
-export const tours = enrichToursWithSnapshot(rawTours, bokunSnapshot as BokunSnapshotMap).map(withResolvedSeoPrice)
+export const tours = enrichToursWithSnapshot(rawTours, bokunSnapshot as BokunSnapshotMap).map(tour =>
+  withResolvedSeoPrice(tour, 'en'),
+)
 export { siteConfig } from '@/lib/cms/data/site-config.en'

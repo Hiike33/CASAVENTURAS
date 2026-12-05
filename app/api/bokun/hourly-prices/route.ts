@@ -1,30 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import { assertSameOrigin } from '@/lib/security/same-origin'
 import type { HourlyPricePayload } from '@/lib/bokun/hourly-prices'
 
 // GET /api/bokun/hourly-prices
 //
-// Returns the document written by the hourly Worker cron. Does not call Bókun.
-// `prices: null` means KV is empty or the read failed; callers keep the
-// committed snapshot. Checkout does not use this route.
+// Returns the hourly document and the last-known copy. Does not call Bókun.
+// Both null means callers hide the public price. Checkout does not use this route.
 
 export const dynamic = 'force-dynamic'
 
 export type HourlyPricesResponse =
-  | { ok: true; prices: HourlyPricePayload | null }
+  | { ok: true; prices: HourlyPricePayload | null; lastKnown: HourlyPricePayload | null }
   | { ok: false; error: string }
 
 export async function GET(req: NextRequest): Promise<NextResponse<HourlyPricesResponse>> {
   const csrfDeny = assertSameOrigin(req)
   if (csrfDeny) return csrfDeny as NextResponse<HourlyPricesResponse>
 
-  const prices = await getRequestHourlyPrices()
+  const sources = await getRequestPriceSources()
+  const fresh = Boolean(sources.hourly || sources.lastKnown)
   return NextResponse.json(
-    { ok: true, prices },
+    { ok: true, prices: sources.hourly, lastKnown: sources.lastKnown },
     {
       headers: {
-        'cache-control': prices ? 'public, max-age=60' : 'no-store',
+        'cache-control': fresh ? 'public, max-age=60' : 'no-store',
       },
     },
   )

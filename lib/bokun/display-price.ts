@@ -20,15 +20,38 @@
  */
 
 import type { Tour } from '../types/cms.ts'
+import { seeLivePrices } from './see-live-prices.ts'
+
+/**
+ * Drop a stale "From $X" (and the localized equivalents already in the CMS
+ * meta strings) and leave the see-live-prices phrase in its place.
+ */
+export function hideStalePriceInMeta(seo: string, locale: string): string {
+  const phrase = seeLivePrices(locale)
+  return seo
+    .replace(/\bFrom\s+\$\{price\}\.?/g, phrase)
+    .replace(/\bDesde\s+\$\{price\}\.?/g, phrase)
+    .replace(/\bDesde\s+\{price\}(?:\s+por persona)?\.?/g, phrase)
+    .replace(/\bDès\s+\$\{price\}\.?/g, phrase)
+    .replace(/\{price\}\s*\$\/personne/g, phrase)
+    .replace(/\{price\}\/person/g, phrase)
+    .replace(/\$\{price\}/g, phrase)
+    .replaceAll('{price}', phrase)
+}
 
 /**
  * seoDescription may contain the token `{price}`. Swap it for the price
- * already resolved on the tour (live Bokun when present, otherwise the
- * snapshot rate). The CMS copy never stores a fixed dollar amount.
+ * already resolved on the tour. A suppressed price hides the amount.
+ * The CMS copy never stores a fixed dollar amount.
  */
-export function withResolvedSeoPrice<T extends Pick<Tour, 'price' | 'seoDescription'>>(tour: T): T {
+export function withResolvedSeoPrice<
+  T extends Pick<Tour, 'price' | 'seoDescription'> & { priceSuppressed?: boolean },
+>(tour: T, locale = 'en'): T {
   const seo = tour.seoDescription
   if (!seo || !seo.includes('{price}')) return tour
+  if (tour.priceSuppressed) {
+    return { ...tour, seoDescription: hideStalePriceInMeta(seo, locale) }
+  }
   return { ...tour, seoDescription: seo.replaceAll('{price}', String(tour.price)) }
 }
 
@@ -57,13 +80,19 @@ export function resolveDisplayPrice(
  * Returns a new array; unchanged tours keep their object identity (so React
  * memoization and `===` checks stay cheap) and inputs are never mutated.
  */
-export function applyLivePrices<T extends Pick<Tour, 'price' | 'bokunProductId'>>(
+export function applyLivePrices<
+  T extends Pick<Tour, 'price' | 'bokunProductId'> & { priceSuppressed?: boolean },
+>(
   tours: ReadonlyArray<T>,
   liveByProduct: ReadonlyMap<number, number | null>,
 ): T[] {
   return tours.map(t => {
     if (!t.bokunProductId) return t
-    const price = resolveDisplayPrice(liveByProduct.get(t.bokunProductId), t.price)
-    return price === t.price ? t : { ...t, price }
+    const live = liveByProduct.get(t.bokunProductId)
+    const price = resolveDisplayPrice(live, t.price)
+    const liveWon = typeof live === 'number' && Number.isFinite(live) && live > 0
+    if (!liveWon) return t
+    if (price === t.price && !t.priceSuppressed) return t
+    return { ...t, price, priceSuppressed: false }
   })
 }
