@@ -179,6 +179,36 @@ test('track.purchase: sends coupon in uppercase when present', () => {
   assert.equal(params.value, 130)
 })
 
+test('track.purchase: adds traffic_class, ai_source, and heard_via when set', () => {
+  track.purchase({
+    tourSlug: 'el-yunque',
+    value: 89,
+    confirmationCode: 'CV-AI',
+    trafficClass: 'AI',
+    aiSource: 'chatgpt.com',
+    heardVia: 'ChatGPT',
+  })
+  const params = calls[0]?.[2] as Record<string, unknown>
+  assert.equal(params.traffic_class, 'AI')
+  assert.equal(params.ai_source, 'chatgpt.com')
+  assert.equal(params.heard_via, 'ChatGPT')
+})
+
+test('track.purchase: omits source params when blank', () => {
+  track.purchase({
+    tourSlug: 'salsa',
+    value: 65,
+    confirmationCode: 'CV-PLAIN',
+    trafficClass: '',
+    aiSource: '',
+    heardVia: '   ',
+  })
+  const params = calls[0]?.[2] as Record<string, unknown>
+  assert.equal('traffic_class' in params, false)
+  assert.equal('ai_source' in params, false)
+  assert.equal('heard_via' in params, false)
+})
+
 test('track.purchase: omits coupon when absent or blank', () => {
   track.purchase({
     tourSlug: 'salsa',

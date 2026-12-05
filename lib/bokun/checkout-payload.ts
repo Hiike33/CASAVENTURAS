@@ -19,6 +19,11 @@
 // `bookingRequest` in the error). Reproduced and confirmed against
 // api.bokun.is during the audit phase.
 
+import {
+  appendBookingSourceNote,
+  type BookingSourcePayload,
+} from '../booking-source.ts'
+
 export type PassengerSubmit = {
   pricingCategoryId: number
   firstName?: string
@@ -73,6 +78,11 @@ export type CheckoutSubmitRequest = {
    * the CheckoutPanel checkbox. Audit /audit-privacy-policy 2026-05-29 Fix #5.
    */
   privacyConsent: boolean
+  /**
+   * Classified visit + optional "how did you hear about us" answer.
+   * Appended to the activity note. Absent on older clients.
+   */
+  bookingSource?: BookingSourcePayload
 }
 
 export type AnswerDto = {
@@ -253,6 +263,7 @@ function buildActivityBooking(
   const pickupAnswers = buildPickupAnswers(b)
   const activityAnswers = buildActivityAnswers(b.answers)
   const usePickup = Boolean(b.pickupPlaceId || b.customPickupAddress)
+  const note = appendBookingSourceNote(b.specialRequests, b.bookingSource)
   return {
     activityId: b.productId,
     startTimeId: b.startTimeId,
@@ -263,7 +274,7 @@ function buildActivityBooking(
     ...(b.pickupPlaceId ? { pickupPlaceId: b.pickupPlaceId } : {}),
     ...(pickupAnswers.length ? { pickupAnswers } : {}),
     ...(activityAnswers.length ? { answers: activityAnswers } : {}),
-    ...(b.specialRequests ? { note: b.specialRequests } : {}),
+    ...(note ? { note } : {}),
   }
 }
 

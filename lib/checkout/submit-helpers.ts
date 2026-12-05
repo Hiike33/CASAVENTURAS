@@ -48,6 +48,8 @@ export type CheckoutFormState = {
   customPickupLon: number | undefined
   answers: Record<number, string>
   requests: string
+  /** Optional "How did you hear about us?" Canonical English option value. */
+  heardVia?: string
 }
 
 export type PromoState = 'idle' | 'checking' | 'valid' | 'invalid'
@@ -158,6 +160,8 @@ export function buildSubmitBody(args: {
    * a 400 response. Audit /audit-privacy-policy 2026-05-29 Fix #5.
    */
   privacyConsent: boolean
+  /** Classified visit + heard-via answer. Appended to the Bókun note. */
+  bookingSource?: CheckoutSubmitRequest['bookingSource']
 }): CheckoutSubmitRequest {
   const {
     form,
@@ -173,6 +177,7 @@ export function buildSubmitBody(args: {
     phoneCountry,
     preview,
     privacyConsent,
+    bookingSource,
   } = args
 
   // Expand qty map → flat passenger list. Each pricing category
@@ -224,6 +229,7 @@ export function buildSubmitBody(args: {
       ? { clientPreview: { total: preview, currency: 'USD' } }
       : {}),
     privacyConsent,
+    ...(bookingSource ? { bookingSource } : {}),
   }
 }
 

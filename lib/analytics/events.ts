@@ -106,13 +106,25 @@ export const track = {
     currency?: string
     confirmationCode: string
     coupon?: string
+    /** Classified visit: AI, Google Ads, Google organic, Bing, Social, Direct, Other. */
+    trafficClass?: string
+    /** Referring AI domain when trafficClass is AI. */
+    aiSource?: string
+    /** Optional "How did you hear about us?" answer. */
+    heardVia?: string
   }): void {
     const coupon = params.coupon?.trim().toUpperCase()
+    const trafficClass = params.trafficClass?.trim()
+    const aiSource = params.aiSource?.trim()
+    const heardVia = params.heardVia?.trim()
     emit('purchase', {
       transaction_id: params.confirmationCode,
       value: params.value,
       currency: params.currency ?? 'USD',
       ...(coupon ? { coupon } : {}),
+      ...(trafficClass ? { traffic_class: trafficClass } : {}),
+      ...(aiSource ? { ai_source: aiSource } : {}),
+      ...(heardVia ? { heard_via: heardVia } : {}),
       items: [
         {
           item_id: params.tourSlug,

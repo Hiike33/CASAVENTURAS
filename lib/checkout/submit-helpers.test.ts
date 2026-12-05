@@ -325,6 +325,26 @@ test('buildSubmitBody: requests + answers passed through', () => {
   assert.deepEqual(body.answers, { 999: 'Vegan' })
 })
 
+test('buildSubmitBody: forwards bookingSource without replacing the guest request', () => {
+  const bookingSource = {
+    trafficClass: 'AI' as const,
+    aiSource: 'chatgpt.com',
+    landingPage: '/en/tours/el-yunque',
+    heardVia: 'ChatGPT',
+  }
+  const body = buildSubmitBody({
+    form: form({ requests: 'Wedding!', heardVia: 'ChatGPT' }),
+    qty: { 725662: 1 },
+    ctx: ctxWith(),
+    startTimeId: 1, rateId: 1, date: '2026-05-01',
+    tokenId: 't', promoState: 'idle', promoBreakdown: null, needsTitleField: false,
+    privacyConsent: true,
+    bookingSource,
+  })
+  assert.equal(body.specialRequests, 'Wedding!')
+  assert.deepEqual(body.bookingSource, bookingSource)
+})
+
 // ─── D-039 · clientPreview (server-side mismatch detection) ────────────────
 //
 // The server route compares this against confirmed.booking.totalPrice to log

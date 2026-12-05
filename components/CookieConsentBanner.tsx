@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { readConsent, writeConsent, type ConsentState } from '@/lib/analytics/consent'
+import { captureVisitSource, clearStoredVisitCookie } from '@/lib/booking-source'
 
 /**
  * GDPR-friendly consent banner — Accept / Decline only (no dark patterns,
@@ -45,6 +46,7 @@ export default function CookieConsentBanner() {
 
   const accept = () => {
     writeConsent('granted')
+    captureVisitSource()
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('consent', 'update', {
         analytics_storage: 'granted',
@@ -58,6 +60,7 @@ export default function CookieConsentBanner() {
 
   const decline = () => {
     writeConsent('denied')
+    clearStoredVisitCookie()
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('consent', 'update', {
         analytics_storage: 'denied',
