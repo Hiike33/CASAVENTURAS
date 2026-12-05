@@ -32,6 +32,7 @@ const hourly: HourlyPricePayload = {
 test('generalFaqs pickup answer keeps a price token instead of a hardcoded amount', () => {
   const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
   assert.ok(faq, 'pickup FAQ must exist')
+  assert.match(faq.answer, /^Yes — door-to-door: we pick you up at the door of your hotel, Airbnb or rental\. No meeting point\./)
   assert.match(faq.answer, /\{\{price:el-yunque\}\}\/person/)
 })
 

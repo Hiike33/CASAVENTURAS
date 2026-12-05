@@ -3,6 +3,7 @@ import { tours, siteConfig } from '@/lib/tours'
 import { articles } from '@/lib/cms/data/articles.en'
 import { privacy, terms, cookies } from '@/lib/cms/data/legal.en'
 import { routing } from '@/i18n/routing'
+import { GEO_LASTMOD, GEO_SLUGS } from '@/lib/geo/paths'
 
 // Multilingual sitemap. Each URL is emitted once per locale with an
 // `alternates.languages` block so Google understands the three versions
@@ -43,6 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date('2026-05-27'),
     })),
     { path: '/guides', changeFrequency: 'monthly', priority: 0.6, lastModified: new Date(latestArticle) },
+    ...GEO_SLUGS.map(slug => ({
+      path: `/${slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      lastModified: new Date(GEO_LASTMOD),
+    })),
     ...articles.map(a => ({
       path: `/guides/${a.slug}`,
       changeFrequency: 'monthly' as const,

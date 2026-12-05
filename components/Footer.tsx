@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { siteConfigFor, toursFor } from '@/lib/cms/client'
+import { GEO_SLUGS } from '@/lib/geo/paths'
 import type { Locale } from '@/i18n/routing'
 
 // Editorial Minimal layout. Brand + nav + contact stay centered with generous
@@ -18,6 +19,14 @@ export default function Footer() {
     ...tours.map(tour => ({ label: tour.shortName, href: `/tours/${tour.slug}`, external: false })),
     { label: tNav('contact'), href: '/contact', external: false },
     { label: t('tripAdvisor'), href: siteConfig.tripAdvisor.url, external: true },
+  ]
+
+  const planLinks = [
+    { label: t('planCruise'), href: `/${GEO_SLUGS[0]}` },
+    { label: t('planPickup'), href: `/${GEO_SLUGS[1]}` },
+    { label: t('planFamilies'), href: `/${GEO_SLUGS[2]}` },
+    { label: t('planCompare'), href: `/${GEO_SLUGS[3]}` },
+    { label: t('planPartners'), href: `/${GEO_SLUGS[4]}` },
   ]
 
   const legalLinks = [
@@ -60,6 +69,24 @@ export default function Footer() {
             </li>
           ))}
         </ul>
+
+        <div className="mb-12">
+          <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#248D6C] mb-4">
+            {t('planYourTrip')}
+          </p>
+          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+            {planLinks.map(link => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#4F4F4E] hover:text-[#248D6C] transition-colors"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="flex flex-col items-center gap-2 text-[12px] font-light text-[#888]">
           <a href={`mailto:${siteConfig.email}`} className="hover:text-[#248D6C] transition-colors">

@@ -30,6 +30,7 @@ type Props = { params: Promise<{ locale: string }> }
 // Phase 2b pass so translators edit one file only.
 const COPY = {
   en: {
+    doorToDoor: 'Door-to-door pickup from your hotel, Airbnb or rental — no meeting point.',
     heroIntro: 'The only tropical rainforest in the US National Forest system, and we take you to spots no bus tour ever reaches.',
     bookThis: 'Book this tour',
     allExperiences: '← All experiences',
@@ -57,6 +58,7 @@ const COPY = {
     fromPrice: 'From ${price}',
   },
   es: {
+    doorToDoor: 'Recogida puerta a puerta en su hotel, Airbnb o alquiler — sin punto de encuentro.',
     heroIntro: 'La única selva tropical del sistema de Bosques Nacionales de EE. UU., y le llevamos a rincones a los que ningún tour en autobús llega.',
     bookThis: 'Reserve este tour',
     allExperiences: '← Todas las experiencias',
@@ -84,6 +86,7 @@ const COPY = {
     fromPrice: 'Desde ${price}',
   },
   fr: {
+    doorToDoor: "Prise en charge à votre porte, à votre hôtel, Airbnb ou location — pas de point de rendez-vous.",
     heroIntro: "La seule forêt tropicale du système des Forêts Nationales américaines, et nous vous emmenons aux endroits qu'aucun tour en bus n'atteint.",
     bookThis: 'Réserver ce tour',
     allExperiences: '← Toutes les expériences',
@@ -191,10 +194,13 @@ export default async function ElYunquePage({ params }: Props) {
             <span className="inline-block w-7 h-px bg-[#72D4A0]" />
             {tour.heroTag}
           </p>
-          <h1 className="text-white font-light leading-[1.05] tracking-tight mb-6"
+          <h1 className="text-white font-light leading-[1.05] tracking-tight mb-4"
               style={{ fontSize: 'clamp(40px, 7vw, 72px)' }}>
             {tour.name}
           </h1>
+          <p className="text-white text-[15px] font-light max-w-lg leading-relaxed mb-4">
+            {t.doorToDoor}
+          </p>
           <p className="text-white/60 text-[15px] font-light max-w-lg leading-relaxed mb-10">
             {t.heroIntro}
           </p>

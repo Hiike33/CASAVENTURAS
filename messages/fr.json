@@ -34,7 +34,13 @@
     "cookies": "Cookies",
     "tripAdvisor": "TripAdvisor",
     "viatorRating": "{rating} sur Viator",
-    "certifiedBy": "Certifiée par {name}"
+    "certifiedBy": "Certifiée par {name}",
+    "planYourTrip": "Préparez votre voyage",
+    "planCruise": "Passagers de croisière",
+    "planPickup": "Prise en charge hôtel",
+    "planFamilies": "Enfants et non-nageurs",
+    "planCompare": "Comparer El Yunque",
+    "planPartners": "Partenaires"
   },
   "LocaleSwitcher": {
     "label": "Langue",

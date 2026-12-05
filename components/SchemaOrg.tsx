@@ -215,9 +215,12 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     ...(tour.slug === 'el-yunque' && {
       alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport',
     }),
-    description: tour.description,
+    description: tour.slug === 'el-yunque'
+      ? `${tour.description} Door-to-door pickup at your hotel or rental in the San Juan area.`
+      : tour.description,
     touristType: tour.category,
     inLanguage: SCHEMA_LANG[locale],
+    availableLanguage: ['en', 'es'],
     url: `${siteConfig.url}/tours/${tour.slug}`,
     ...(iso && { duration: iso }),
     ...(sameAs.length > 0 && { sameAs }),
@@ -233,18 +236,45 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     // pack inclusion. `address` is the meeting point (where the customer
     // shows up); for tours without a separate address we synthesise from
     // the heroTag so the Place still has a non-empty `name`.
-    itinerary: {
-      '@type': 'Place',
-      name: tour.address ?? tour.heroTag,
-      ...(tour.address && { address: tour.address }),
-      ...(tour.geo && {
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: tour.geo.latitude,
-          longitude: tour.geo.longitude,
+    itinerary: tour.slug === 'el-yunque'
+      ? {
+          '@type': 'ItemList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Door-to-door pickup at your hotel or rental in the San Juan area',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              item: {
+                '@type': 'Place',
+                name: tour.address ?? tour.heroTag,
+                ...(tour.address && { address: tour.address }),
+                ...(tour.geo && {
+                  geo: {
+                    '@type': 'GeoCoordinates',
+                    latitude: tour.geo.latitude,
+                    longitude: tour.geo.longitude,
+                  },
+                }),
+              },
+            },
+          ],
+        }
+      : {
+          '@type': 'Place',
+          name: tour.address ?? tour.heroTag,
+          ...(tour.address && { address: tour.address }),
+          ...(tour.geo && {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: tour.geo.latitude,
+              longitude: tour.geo.longitude,
+            },
+          }),
         },
-      }),
-    },
     ...(tour.groupSize.match(/\d+/) && {
       maximumAttendeeCapacity: Number(tour.groupSize.match(/\d+/)![0]),
     }),

@@ -30,7 +30,8 @@ test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.doesNotMatch(text, /4\.9\/5 on Viator/)
   assert.doesNotMatch(text, /2\u20133 hour/)
   assert.doesNotMatch(text, /tourist ground transportation/)
-  assert.doesNotMatch(text, /meeting point|pickup point/i)
+  assert.match(text, /Pickup: door-to-door at your hotel, Airbnb or rental anywhere in San Juan, plus Carolina, Río Grande and Luquillo — no meeting point \(cruise passengers: port pickup\)\./)
+  assert.doesNotMatch(text, /pickup point/i)
   assert.equal(
     /piña|piña colada|pina colada|alcohol|\brum\b|cocktail|\bsip\b|\bdrinks?\b/i.test(text),
     false,

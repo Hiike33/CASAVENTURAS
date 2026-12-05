@@ -38,9 +38,9 @@ const rawTours: Tour[] = [
     duration: '4–5h',
     groupSize: '≤ 13',
     level: 'Moderate',
-    pickup: 'Hotel pickup included from any San Juan-area hotel',
-    description: 'Natural waterslides, deep river pools, rope swings, and muddy jungle trails. Local guide, hidden spots, hotel transport from San Juan included.',
-    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From ${price}.',
+    pickup: 'Door-to-door pickup at your hotel or rental in the San Juan area — no meeting point',
+    description: 'Natural waterslides, deep river pools, rope swings, and muddy jungle trails. Door-to-door pickup from your San Juan hotel or rental — no meeting point.',
+    seoDescription: 'El Yunque tour with door-to-door pickup at your San Juan hotel or Airbnb — no meeting point. Waterfall pools, natural waterslide, small group. From ${price}.',
     highlights: [
       'Natural waterslide carved into the rainforest river',
       'Deep crystal-clear pools for swimming under the canopy',

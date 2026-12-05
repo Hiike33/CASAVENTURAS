@@ -359,8 +359,13 @@ test('tours.seoDescription: present, length [100,160], keyword + location covera
 })
 
 test('el yunque seoDescription keeps a dollar sign in front of the price token', () => {
-  assert.match(toursEn.find(t => t.slug === 'el-yunque')!.seoDescription!, /From \$\{price\}\./)
+  assert.equal(
+    toursEn.find(t => t.slug === 'el-yunque')!.seoDescription,
+    'El Yunque tour with door-to-door pickup at your San Juan hotel or Airbnb — no meeting point. Waterfall pools, natural waterslide, small group. From ${price}.',
+  )
+  assert.match(toursEs.find(t => t.slug === 'el-yunque')!.seoDescription!, /recogida puerta a puerta/)
   assert.match(toursEs.find(t => t.slug === 'el-yunque')!.seoDescription!, /Desde \$\{price\}\./)
+  assert.match(toursFr.find(t => t.slug === 'el-yunque')!.seoDescription!, /prise en charge à votre porte/)
   assert.match(toursFr.find(t => t.slug === 'el-yunque')!.seoDescription!, /Dès \$\{price\}\./)
 })
 

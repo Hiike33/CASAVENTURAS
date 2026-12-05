@@ -27,7 +27,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: "Proposez-vous une prise en charge à l'hôtel ?",
-    answer: `Oui pour le tour El Yunque. La prise en charge depuis n'importe quel hôtel de la zone San Juan est incluse dans le prix de $${priceOf('el-yunque')} par personne. Pour le catamaran, nous pouvons organiser une prise en charge depuis San Juan sur demande (la marina est à 1h de San Juan, à Humacao). La salsa est en auto-accès sur le rooftop de Casa Santurce à San Juan.`,
+    answer: `Oui. Prise en charge à votre porte : nous venons vous chercher à la porte de votre hôtel, Airbnb ou location. Pas de point de rendez-vous. La prise en charge depuis n'importe quel hôtel de la zone San Juan est incluse dans le prix de $${priceOf('el-yunque')} par personne. Pour le catamaran, nous pouvons organiser une prise en charge depuis San Juan sur demande (la marina est à 1h de San Juan, à Humacao). La salsa est en auto-accès sur le rooftop de Casa Santurce à San Juan.`,
   },
   {
     id: 'gen-cancellation',

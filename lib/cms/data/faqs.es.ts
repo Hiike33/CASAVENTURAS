@@ -26,7 +26,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: '¿Incluyen recogida en el hotel?',
-    answer: `Sí para el tour de El Yunque. La recogida desde cualquier hotel de San Juan está incluida en el precio de $${priceOf('el-yunque')}/persona. La recogida para el catamarán desde San Juan se puede coordinar bajo petición (la marina queda a 1h de San Juan, en Humacao). La salsa es acceso libre en la azotea de Casa Santurce en San Juan.`,
+    answer: `Sí — recogida puerta a puerta: lo recogemos en la puerta de su hotel, Airbnb o alquiler. Sin punto de encuentro. La recogida desde cualquier hotel de San Juan está incluida en el precio de $${priceOf('el-yunque')}/persona. La recogida para el catamarán desde San Juan se puede coordinar bajo petición (la marina queda a 1h de San Juan, en Humacao). La salsa es acceso libre en la azotea de Casa Santurce en San Juan.`,
   },
   {
     id: 'gen-cancellation',
