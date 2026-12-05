@@ -51,9 +51,10 @@ export default function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     // Apply to everything EXCEPT static assets (images/videos/_next/static),
-    // favicons, robots.txt, sitemap.xml, and llms.txt. Those don't need CSP
-    // and the header bytes add up on heavily-cached requests. llms.txt is
-    // excluded so next-intl does not rewrite it into a localized page.
-    '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|llms\\.txt|sitemap\\.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|mp4|webm|ico)$).*)',
+    // favicons, robots.txt, sitemap.xml, llms.txt, and other .txt files
+    // (the IndexNow key). Those don't need CSP and the header bytes add up
+    // on heavily-cached requests. .txt is excluded so next-intl does not
+    // rewrite llms.txt or the IndexNow key into a localized page.
+    '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|llms\\.txt|sitemap\\.xml|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|mp4|webm|ico|txt)$).*)',
   ],
 }

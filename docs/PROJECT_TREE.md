@@ -283,6 +283,8 @@
 │   ├── cavi-intents.ts
 │   ├── csp-report.test.ts
 │   ├── csp-report.ts
+│   ├── indexnow.test.ts
+│   ├── indexnow.ts
 │   ├── llms-txt.test.ts
 │   ├── public-phone.test.ts
 │   ├── tours.ts
@@ -340,10 +342,12 @@
 │   │   ├── hero-home.mp4
 │   │   ├── hero-salsa.av1.mp4
 │   │   └── hero-salsa.mp4
+│   ├── 59d5e9162ac76bc42cb575a6356a6e61.txt
 │   ├── favicon.ico
 │   └── llms.txt
 ├── scripts
 │   ├── fetch-bokun-snapshot.ts
+│   ├── indexnow-notify.ts
 │   └── validate-translations.sh
 ├── workers
 │   └── index.ts
