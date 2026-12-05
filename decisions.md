@@ -1787,6 +1787,43 @@ Les deux sont `social.instagram` et `social.viator` dans `site-config.en.ts` et 
 **Invalide si** : Elie retire ou corrige l'une des deux URL.
 ---
 
+### D-061 · [CONTENT/llms] Publication de `public/llms.txt`
+
+**Décidé** (2026-12-04) : Numéro **D-061**. D-057 est le dispatch de deploy, D-058 l'année de fondation, D-059 l'adresse du bureau et D-060 les liens sameAs. Cette entrée a d'abord été écrite D-057 sur cette branche, puis D-059 avant le merge ordonné ; elle est renumérotée D-061 ici, elle n'a jamais été sur `main`.
+
+Publier `public/llms.txt` en UTF-8 à la racine publique, et exclure `/llms.txt` du matcher `middleware.ts` (même traitement que `robots.txt`) pour que next-intl ne réécrive pas le fichier en page localisée. Le texte part du brouillon Eli, corrigé avant commit :
+
+1. Salsa : **1 heure**, sur le rooftop Casa Santurce (1050 Calle Marianna). Aucune mention de piña colada, alcool, rhum, cocktail, sip ou drink. Pas de prix `$22` : la ligne renvoie au prix live de la page tour, comme El Yunque. Le `$2,000 per booking` du catamaran reste, parce que la page live affiche `$2000` / `Per booking` (2026-12-04).
+2. Viator : **4.9/5**, sans décompte d'avis. La page produit Viator n'a pas pu être ouverte (DataDome, curl 403 et Chrome). Le brouillon « 4.8 / 3,000+ » n'est pas repris. Eli a confirmé le 4.9, pas le volume d'avis.
+3. Certification : « Casa Venturas is certified by the Puerto Rico Tourism Company. » Pas de nom de licence inventé (« tourist ground transportation » retiré).
+4. Adresse : `1118 Calle Piccioni, San Juan, PR 00907` est le **bureau**. Les clients n'y vont pas. Le fichier ne le décrit pas comme point de rendez-vous ni point de prise en charge. La prise en charge El Yunque reste l'hôtel à San Juan. L'unité `5A` vue sur OpenCorporates n'est pas publiée (Eli a nommé la rue seule).
+5. Durée El Yunque : **4–5 hours**. Eli l'a approuvée. `main` et la page live affichent encore `6–7h` (`tours.en.ts`) ; ce décalage est corrigé par une autre pull request, pas par ce fichier.
+6. Fondation : **2021**. Eli l'a approuvée. `main` et l'accueil disent encore `Est. 2018` ; le changement de site est `fix/founded-2021` (D-058).
+
+Tripadvisor 5.0 / 1 458, groupe ≤ 13, annulation 24 h, catamaran 40 ft Bali / ≤ 12 / Palmas del Mar, et les slugs `/guides/*` du brouillon sont ceux du site. La clause « bring your own food and drinks » est retirée : elle n'est pas sur la page catamaran, et « drinks » est un mot interdit pour ce fichier.
+
+**Raison** : `https://casaventuras.com/llms.txt` répond 404. Le brouillon contenait des faits contredits par le produit tel qu'Eli le décrit (salsa 2–3 h, piña colada, `$22`) et une licence non confirmée. Point 8 du brief GEO. Une première version de ce fichier suivait le HTML live (6–7 h, 2018). Eli a ensuite demandé les faits déjà approuvés, 4–5 h et 2021, même si `main` n'a pas encore rattrapé.
+
+**Alternative rejetée** :
+- Laisser 6–7 h et 2018 pour coller au HTML actuel : contredit les faits Eli a déjà approuvés, et que d'autres branches ouvertes appliquent au site.
+- Garder le numéro D-057 : collision avec le dispatch de deploy. D-058 est l'année de fondation, D-059 l'adresse du bureau et D-060 les liens sameAs.
+- Garder « 4.8 / 3,000+ » : page Viator non ouverte. Un extrait de recherche (pas une ouverture de page) montrait environ 5.0 et ~2 011 avis, ce qui ne confirme ni 4.8 ni 3,000+.
+- Nommer une licence « tourist ground transportation » : Eli a confirmé la certification par la Puerto Rico Tourism Company, pas ce libellé.
+- Hardcoder `$22` : le reste des prix par personne renvoie à la page tour ; le CMS salsa est encore à 65 pendant que la page live affiche 22.
+
+**Impact** :
+- `public/llms.txt` (UTF-8), `middleware.ts` (matcher), `lib/llms-txt.test.ts`, `package.json` (script `test`), `docs/PROJECT_TREE.md`.
+- Après déploiement : `curl -sI https://casaventuras.com/llms.txt` doit répondre 200, `content-type: text/plain; charset=utf-8`.
+
+**Invalide si** :
+- Eli retire l'approbation des 4–5 h ou de 2021.
+- Eli confirme un décompte Viator lu sur la page ouverte, ou un autre chiffre que 4.9.
+- Le bureau cesse d'être 1118 Calle Piccioni, ou les clients y sont reçus.
+
+**Refs** : brief GEO point 8 ; confirmations Eli du 2026-12-04 (4–5 h, 2021, salsa 1 h, bureau, Viator 4.9, certification) ; page live `/tours/el-yunque`, `/tours/salsa`, `/tours/catamaran`, `/` le 2026-12-04 ; `fix/founded-2021` ; OpenCorporates PR/460115-1511 ; `faqs.en.ts` `sal-time`.
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`
