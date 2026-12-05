@@ -33,15 +33,13 @@
   "triggers": {
     "crons": ["0 * * * *"]
   },
-  // Elie: before the first deploy of this worker, create a KV namespace in
-  // the Cloudflare dashboard (Workers & Pages → KV → Create) and replace the
-  // placeholder id below with that namespace's id. Binding name must stay
-  // BOKUN_PRICES. The all-zero id is not a real namespace; deploy fails until
-  // it is replaced. Do not deploy until you say so.
+  // Hourly price document. Binding name must stay BOKUN_PRICES.
+  // Namespace id is the one created in the Cloudflare dashboard.
+  // Do not deploy until Elie says so.
   "kv_namespaces": [
     {
       "binding": "BOKUN_PRICES",
-      "id": "00000000000000000000000000000000"
+      "id": "d2eec831c4c14b04a0b248e89fa9ac44"
     }
   ]
 }
