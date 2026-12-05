@@ -26,7 +26,7 @@ type Props = { params: Promise<{ locale: string }> }
 // these to messages/*.json so translators have a single file to edit.
 const COPY = {
   en: {
-    eyebrow: 'Puerto Rico, since 2018',
+    eyebrow: 'Puerto Rico, since 2021',
     heading: 'The island, beyond the tourist trail',
     intro: "Small-group adventures with guides who grew up here. Rainforest hikes, private sailing to Vieques, rooftop salsa at sunset. Transport from your hotel, groups capped at 13.",
     statPerGroup: 'per group',
@@ -47,7 +47,7 @@ const COPY = {
     reserveSub: 'Book direct · 24h free cancel · Cavi answers 24/7',
   },
   es: {
-    eyebrow: 'Puerto Rico, desde 2018',
+    eyebrow: 'Puerto Rico, desde 2021',
     heading: 'La isla, más allá del circuito turístico',
     intro: 'Aventuras en grupos pequeños con guías que crecieron aquí. Caminatas por la selva, navegación privada a Vieques y salsa en la azotea al atardecer. Transporte desde su hotel, grupos de hasta 13 personas.',
     statPerGroup: 'por grupo',
@@ -68,7 +68,7 @@ const COPY = {
     reserveSub: 'Reserva directa · Cancelación gratis 24h · Cavi responde 24/7',
   },
   fr: {
-    eyebrow: 'Porto Rico, depuis 2018',
+    eyebrow: 'Porto Rico, depuis 2021',
     heading: "L'île, au-delà du sentier touristique",
     intro: "Des aventures en petits groupes avec des guides qui ont grandi ici. Randonnées dans la forêt, navigation privée vers Vieques, salsa sur le rooftop au coucher du soleil. Transport depuis votre hôtel, groupes de 13 personnes maximum.",
     statPerGroup: 'par groupe',

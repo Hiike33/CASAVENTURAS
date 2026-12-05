@@ -91,6 +91,32 @@ test('Organization (TravelAgency) emits aggregateRating from siteConfig', () => 
   assert.match(source, /reviewCount:\s*siteConfig\.tripAdvisor\.reviews/)
 })
 
+test('TravelAgency emits foundingDate 2021', () => {
+  const start = source.indexOf('function buildOrganization')
+  if (start === -1) throw new Error('buildOrganization not found in SchemaOrg.tsx')
+  const openIdx = source.indexOf('{', start)
+  let depth = 0
+  let i = openIdx
+  for (; i < source.length; i++) {
+    if (source[i] === '{') depth++
+    else if (source[i] === '}') {
+      depth--
+      if (depth === 0) break
+    }
+  }
+  const orgBlock = source.slice(start, i + 1)
+  assert.match(
+    orgBlock,
+    /foundingDate:\s*'2021'/,
+    'TravelAgency must declare foundingDate 2021',
+  )
+  assert.doesNotMatch(
+    touristTripBlock,
+    /foundingDate/,
+    'foundingDate belongs on the TravelAgency, not on TouristTrip',
+  )
+})
+
 test('Organization includes founder Person nodes (E-E-A-T signal)', () => {
   // Named founders (Elie + Hugo per OpenCorporates filing) are a strong
   // E-E-A-T signal for LLMs. Removing them silently would degrade the

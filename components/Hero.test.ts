@@ -107,7 +107,7 @@ test('Hero namespace has identical key set across en/es/fr', () => {
 
 test('Hero ES + FR values differ from EN (catches forgotten translations)', () => {
   // h1Suffix, subtitle, tagline, cta, reviewsLabel must be translated.
-  // estLabel ("Est. 2018") is a brand convention — universally readable
+  // estLabel ("Est. 2021") is a brand convention — universally readable
   // across locales — so we skip the differ check on it.
   const TRANSLATE = ['h1Suffix', 'subtitle', 'tagline', 'cta', 'reviewsLabel'] as const
   for (const loc of ['es', 'fr'] as const) {
@@ -119,6 +119,24 @@ test('Hero ES + FR values differ from EN (catches forgotten translations)', () =
       )
     }
   }
+})
+
+test('Hero estLabel is Est. 2021 in en, es, and fr', () => {
+  for (const loc of ['en', 'es', 'fr'] as const) {
+    assert.equal(
+      messages[loc].Hero.estLabel,
+      'Est. 2021',
+      `messages/${loc}.json Hero.estLabel must be the founding year`,
+    )
+  }
+})
+
+test('home intro eyebrow uses 2021 in en, es, and fr', () => {
+  const page = readFileSync(resolve(here, '..', 'app', '[locale]', 'page.tsx'), 'utf-8')
+  assert.match(page, /eyebrow:\s*'Puerto Rico, since 2021'/)
+  assert.match(page, /eyebrow:\s*'Puerto Rico, desde 2021'/)
+  assert.match(page, /eyebrow:\s*'Porto Rico, depuis 2021'/)
+  assert.doesNotMatch(page, /2018/, 'home copy must not keep the old founding year')
 })
 
 test('Hero FR values contain no em-dashes (contract §2.1)', () => {

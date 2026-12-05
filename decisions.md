@@ -1719,6 +1719,31 @@ Côté Google Search Console (P0.1), action déléguée à Elie via message clé
 
 **Refs** : https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow ; https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps#actions (`POST .../workflows/{workflow_id}/dispatches` = write). État workflow : `gh api repos/Hiike33/CASAVENTURAS/actions/workflows/refresh-bokun-snapshot.yml` → `disabled_inactivity`.
 
+### D-058 · [CONTENT/schema] Année de fondation 2021 (hero, intro, TravelAgency)
+
+**Décidé** (2026-12-04) : L'année de fondation affichée passe de 2018 à 2021, en EN, ES et FR, et le nœud JSON-LD `TravelAgency` émet `foundingDate: '2021'`.
+
+Surfaces :
+- `messages/en.json`, `messages/es.json`, `messages/fr.json` — `Hero.estLabel` : `"Est. 2018"` → `"Est. 2021"` (la forme « Est. » reste partagée : convention de marque déjà testée, lisible dans les trois locales).
+- `app/[locale]/page.tsx` — eyebrow d'intro : `'Puerto Rico, since 2021'`, `'Puerto Rico, desde 2021'`, `'Porto Rico, depuis 2021'`.
+- `components/SchemaOrg.tsx` `buildOrganization` — `foundingDate: '2021'` sur le nœud `'@type': 'TravelAgency'` (année ISO 8601, type schema.org Date). Pas sur `TouristTrip`.
+
+**Raison** :
+- Brief Point 6 (re-vérifié le 2026-12-04 sur `main` `71c86fa`, après l'audit du 2026-12-03 au commit `86f2612`). Les lignes citées n'avaient pas bougé : `messages/{en,es,fr}.json:22` = `"estLabel": "Est. 2018"` ; `app/[locale]/page.tsx:29` = `'Puerto Rico, since 2018'` (ES `:50` « desde 2018 », FR `:71` « depuis 2018 ») ; `components/SchemaOrg.tsx:86` = `'@type': 'TravelAgency'` sans `foundingDate`.
+- L'année 2021 est celle du brief. La fiche OpenCorporates citée par `lib/cms/data/site-config.en.ts` (`https://opencorporates.com/companies/pr/460115-1511`, entité CASA VENTURAS LLC, n° 460115-1511, statut Active) a été relue le 2026-12-04 : la date d'incorporation est masquée (« Please log in to see this data »). Ce changement ne prétend pas avoir lu la date au registre.
+- D-051 (« indexé depuis 2018 ») décrit l'indexation du domaine Weebly `micasaventuras.com`. Cette phrase historique n'est pas une année de fondation et n'est pas modifiée.
+
+**Impact** :
+- Fichiers : les trois `messages/*.json`, `app/[locale]/page.tsx`, `components/SchemaOrg.tsx`, gardes `components/Hero.test.ts` et `components/SchemaOrg.test.ts`.
+- Hors scope, inchangés : prix, durées, adresse enregistrée (`site-config` reste `274 Calle Canals`). La fiche registre publique affiche une autre rue ; c'est le Point 5, pas celui-ci.
+- Tests : baseline **790 pass / 0 fail** avant le changement ; **793 pass / 0 fail** après (+3 : `estLabel`, eyebrow home, `foundingDate`).
+
+**Alternative rejetée** :
+- Traduire « Est. » en « Desde 2021 » / « Depuis 2021 » dans `estLabel`. Rejeté : les trois fichiers portent déjà la même chaîne, et `Hero.test.ts` traite `estLabel` comme une convention de marque non traduite. Seule l'année change. Les eyebrows d'intro, eux, restent traduits (since / desde / depuis).
+- Laisser 2018 au hero parce que D-051 dit « indexé depuis 2018 ». Rejeté : ce n'est pas l'année de fondation demandée.
+
+**Invalide si** :
+- Le registre (une fois la date d'incorporation visible) donne une année autre que 2021. Alors `foundingDate` et les trois libellés doivent suivre le registre, pas le brief.
 ---
 
 ## Règles pour ajouter une décision
