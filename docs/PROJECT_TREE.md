@@ -45,6 +45,8 @@
 │   │   │   │       └── route.ts
 │   │   │   ├── checkout-context
 │   │   │   │   └── route.ts
+│   │   │   ├── hourly-prices
+│   │   │   │   └── route.ts
 │   │   │   ├── pickup-places
 │   │   │   │   └── route.ts
 │   │   │   └── promo
@@ -110,6 +112,7 @@
 │   ├── Hero.tsx
 │   ├── HeroVideo.tsx
 │   ├── HomeBookingForm.tsx
+│   ├── HourlyPriceProvider.tsx
 │   ├── LegalPageLayout.tsx
 │   ├── LocaleSwitcher.tsx
 │   ├── Nav.test.ts
@@ -169,6 +172,12 @@
 │   │   ├── checkout-prices.ts
 │   │   ├── client.test.ts
 │   │   ├── client.ts
+│   │   ├── hourly-price-refresh.test.ts
+│   │   ├── hourly-price-refresh.ts
+│   │   ├── hourly-price-store.ts
+│   │   ├── hourly-price-wiring.test.ts
+│   │   ├── hourly-prices.test.ts
+│   │   ├── hourly-prices.ts
 │   │   ├── live-prices-cached.ts
 │   │   ├── live-prices.test.ts
 │   │   ├── live-prices.ts
@@ -177,6 +186,8 @@
 │   │   ├── promo-request.test.ts
 │   │   ├── promo-request.ts
 │   │   ├── refresh-snapshot-deploy.test.ts
+│   │   ├── request-hourly-prices.ts
+│   │   ├── retail-price.ts
 │   │   ├── slot-availability.test.ts
 │   │   ├── slot-availability.ts
 │   │   ├── snapshot-determinism.test.ts
@@ -363,6 +374,8 @@
 ├── scripts
 │   ├── fetch-bokun-snapshot.ts
 │   └── validate-translations.sh
+├── workers
+│   └── index.ts
 ├── CLAUDE.md
 ├── STRUCTURE.md
 ├── Untitled
@@ -380,4 +393,4 @@
 ├── vibesrails.yaml
 └── wrangler.jsonc
 
-66 directories, 310 files
+68 directories, 321 files

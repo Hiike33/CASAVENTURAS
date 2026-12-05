@@ -2,8 +2,8 @@ import type { Tour, Review, SiteConfig, FAQ, Guide } from '@/lib/types/cms'
 import type { CMSAdapter } from './adapter'
 import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
-import { getLiveStartingPrice } from '@/lib/bokun/live-prices-cached'
-import { enrichWithLivePrices } from './live-price-enrichment'
+import { applyHourlyPrices, resolvePriceTokens } from '@/lib/bokun/hourly-prices'
+import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
 import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 // Static imports per locale. Next.js / Webpack tree-shake the ones that are
@@ -38,17 +38,34 @@ const DATA = {
 
 const DEFAULT_LOCALE: Locale = 'en'
 
+async function withHourlyPrices(tours: Tour[]): Promise<Tour[]> {
+  const hourly = await getRequestHourlyPrices()
+  return applyHourlyPrices(tours, hourly).map(withResolvedSeoPrice)
+}
+
+function withHourlyFaqCopy(faqs: readonly FAQ[], hourly: Awaited<ReturnType<typeof getRequestHourlyPrices>>): FAQ[] {
+  const snapshot = bokunSnapshot as BokunSnapshotMap
+  return faqs.map(faq => ({
+    ...faq,
+    question: resolvePriceTokens(faq.question, hourly, snapshot),
+    answer: resolvePriceTokens(faq.answer, hourly, snapshot),
+  }))
+}
+
 /**
  * LocalAdapter — reads from static TypeScript files in lib/cms/data/.
  *
- * Default adapter: zero external dependency, zero network call, data bundled
- * at build time. Ideal for small sites and pre-CMS phase. When plugging a real
+ * Default adapter: CMS copy is bundled at build time. Tour prices prefer the
+ * hourly KV document and fall back to the snapshot file. When plugging a real
  * CMS, create e.g. SanityAdapter/ContentfulAdapter implementing the same
  * CMSAdapter interface and swap via lib/cms/index.ts.
  *
  * Locale dispatch: each method reads from DATA[locale]. Missing translations
  * are handled at the file level (tours.fr.ts just re-exports tours.en.ts
  * until a proper French translation lands).
+ *
+ * Tour prices prefer the hourly KV document and fall back to the snapshot
+ * file. Checkout does not read that document.
  */
 export class LocalAdapter implements CMSAdapter {
   async getTours(locale: Locale = DEFAULT_LOCALE): Promise<Tour[]> {
@@ -56,8 +73,7 @@ export class LocalAdapter implements CMSAdapter {
       DATA[locale].tours.tours,
       bokunSnapshot as BokunSnapshotMap,
     )
-    const live = await enrichWithLivePrices(enriched, getLiveStartingPrice)
-    return live.map(withResolvedSeoPrice)
+    return withHourlyPrices(enriched)
   }
 
   async getTour(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<Tour | null> {
@@ -67,8 +83,8 @@ export class LocalAdapter implements CMSAdapter {
     )
     const match = enriched.find(t => t.slug === slug)
     if (!match) return null
-    const [withLive] = await enrichWithLivePrices([match], getLiveStartingPrice)
-    return withResolvedSeoPrice(withLive ?? match)
+    const [priced] = await withHourlyPrices([match])
+    return priced ?? match
   }
 
   async getReviews(filterTour?: string, locale: Locale = DEFAULT_LOCALE): Promise<Review[]> {
@@ -83,9 +99,10 @@ export class LocalAdapter implements CMSAdapter {
   }
 
   async getFaqs(tourSlug?: string, locale: Locale = DEFAULT_LOCALE): Promise<FAQ[]> {
+    const hourly = await getRequestHourlyPrices()
     const { generalFaqs, tourFaqs } = DATA[locale].faqs
-    if (!tourSlug) return generalFaqs
-    return tourFaqs[tourSlug] ?? []
+    if (!tourSlug) return withHourlyFaqCopy(generalFaqs, hourly)
+    return withHourlyFaqCopy(tourFaqs[tourSlug] ?? [], hourly)
   }
 
   async getGuides(tourSlug?: string, locale: Locale = DEFAULT_LOCALE): Promise<Guide[]> {
@@ -95,5 +112,7 @@ export class LocalAdapter implements CMSAdapter {
   }
 }
 
-// enrichWithLivePrices was extracted to lib/cms/live-price-enrichment.ts
-// so it can be unit-tested without dragging next/cache into node:test.
+// Display prices come from the hourly KV document, then the snapshot file.
+// The per-request live starting-price helper stays available for the booking
+// form (/api/bokun/starting-price) and is not applied here. Checkout reads
+// Bókun at submit time and does not use this adapter's price.

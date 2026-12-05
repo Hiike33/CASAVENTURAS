@@ -5,6 +5,8 @@ import { setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import './globals.css'
 import BokunScript from '@/components/BokunScript'
+import HourlyPriceProvider from '@/components/HourlyPriceProvider'
+import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import AttributionCapture from '@/components/AttributionCapture'
 import CookieConsentBanner from '@/components/CookieConsentBanner'
@@ -48,6 +50,10 @@ const TWITTER_DESCRIPTION = {
   es: '#10 de 152 Tours · #1 de 99 Transporte en San Juan · 5.0★',
   fr: '#10 sur 152 Tours · #1 sur 99 Transport à San Juan · 5.0★',
 } as const
+
+// Re-read the hourly price document on the same cadence as the home and tour
+// pages. A miss falls back to the committed snapshot inside the provider.
+export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -103,14 +109,17 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
+  const hourlyPrices = await getRequestHourlyPrices()
 
   return (
     <html lang={locale}>
       <body>
         <div className="scroll-progress-bar" aria-hidden />
         <NextIntlClientProvider>
-          {children}
-          <CookieConsentBanner />
+          <HourlyPriceProvider payload={hourlyPrices}>
+            {children}
+            <CookieConsentBanner />
+          </HourlyPriceProvider>
         </NextIntlClientProvider>
         <BokunScript />
         <GoogleAnalytics />

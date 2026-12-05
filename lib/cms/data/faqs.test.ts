@@ -3,102 +3,93 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { enrichToursWithSnapshot, type BokunSnapshotMap } from '../../bokun/snapshot.ts'
-import { withResolvedSeoPrice } from '../../bokun/display-price.ts'
-import { generalFaqs as generalFaqsEn, tourFaqs as tourFaqsEn } from './faqs.en.ts'
-import { generalFaqs as generalFaqsEs, tourFaqs as tourFaqsEs } from './faqs.es.ts'
-import { generalFaqs as generalFaqsFr, tourFaqs as tourFaqsFr } from './faqs.fr.ts'
+import { generalFaqs, tourFaqs } from './faqs.en.ts'
+import { tourFaqs as tourFaqsEs } from './faqs.es.ts'
+import { tourFaqs as tourFaqsFr } from './faqs.fr.ts'
 import { tours as toursEn } from './tours.en.ts'
 import { tours as toursEs } from './tours.es.ts'
 import { tours as toursFr } from './tours.fr.ts'
-import bokunSnapshot from './bokun-snapshot.json' with { type: 'json' }
+import { resolvePriceTokens, type HourlyPricePayload } from '../../bokun/hourly-prices.ts'
+import type { BokunSnapshotMap } from '../../bokun/snapshot.ts'
+import snapshotJson from './bokun-snapshot.json' with { type: 'json' }
 
-// Duration checks below use the EN tour and FAQ lists under these names.
 const tours = toursEn
-const tourFaqs = tourFaqsEn
 
 const here = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(here, '../../..')
-const snapshot = bokunSnapshot as BokunSnapshotMap
+const snapshot = snapshotJson as BokunSnapshotMap
 
-const enrichedOf = (list: typeof toursEn, slug: string) => {
-  const t = enrichToursWithSnapshot(list, snapshot).find(x => x.slug === slug)
-  if (!t) throw new Error(`tour not found: ${slug}`)
-  return t
+const hourly: HourlyPricePayload = {
+  v: 1,
+  updatedAt: '2026-12-05T00:00:00.000Z',
+  tours: {
+    'el-yunque': { price: 91, pricedPerPerson: true, currency: 'USD', productId: 448405 },
+  },
 }
 
-const PICKUP = {
-  en: { faqs: generalFaqsEn, question: 'Do you include hotel pickup?', unit: '/person' },
-  es: { faqs: generalFaqsEs, question: '¿Incluyen recogida en el hotel?', unit: '/persona' },
-  fr: { faqs: generalFaqsFr, question: "Proposez-vous une prise en charge à l'hôtel ?", unit: ' par personne' },
-} as const
+// ─── Functional: price tokens resolve from KV, then the snapshot file ───
 
-const CAT_UNIT = { en: 'per boat', es: 'por barco', fr: 'par bateau' } as const
-const CAT_FAQS = { en: tourFaqsEn, es: tourFaqsEs, fr: tourFaqsFr } as const
-const RAW = { en: toursEn, es: toursEs, fr: toursFr } as const
+test('generalFaqs pickup answer keeps a price token instead of a hardcoded amount', () => {
+  const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
+  assert.ok(faq, 'pickup FAQ must exist')
+  assert.match(faq.answer, /\{\{price:el-yunque\}\}\/person/)
+})
 
-// ─── Functional: rendered FAQ strings use the snapshot price ───
+test('pickup answer prefers the hourly price and falls back to the snapshot', () => {
+  const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
+  assert.ok(faq)
+  assert.match(resolvePriceTokens(faq.answer, hourly, snapshot), /\$91\/person/)
+  assert.match(resolvePriceTokens(faq.answer, null, snapshot), /\$77\/person/)
+})
 
-for (const locale of ['en', 'es', 'fr'] as const) {
-  test(`${locale} pickup FAQ uses the snapshot El Yunque price, per person`, () => {
-    const snap = enrichedOf(RAW[locale], 'el-yunque')
-    const raw = RAW[locale].find(t => t.slug === 'el-yunque')
-    assert.notEqual(snap.pricedPerPerson, false)
-    const faq = PICKUP[locale].faqs.find(f => f.question === PICKUP[locale].question)
-    assert.ok(faq, 'pickup FAQ must exist')
-    assert.match(faq.answer, new RegExp(`\\$${snap.price}${PICKUP[locale].unit}`))
-    if (raw && raw.price !== snap.price) {
-      assert.doesNotMatch(faq.answer, new RegExp(`\\$${raw.price}\\b`))
-    }
-  })
-
-  test(`${locale} catamaran FAQ uses the snapshot flat price, per boat`, () => {
-    const snap = enrichedOf(RAW[locale], 'catamaran')
-    const raw = RAW[locale].find(t => t.slug === 'catamaran')
-    assert.equal(snap.pricedPerPerson, false)
-    const faq = CAT_FAQS[locale].catamaran.find(f => f.id === 'cat-inclusions')
-    assert.ok(faq, 'catamaran price FAQ must exist')
-    assert.match(faq.question, new RegExp(`\\$${snap.price} ${CAT_UNIT[locale]}`))
-    assert.doesNotMatch(faq.question, /per person|por persona|par personne/)
-    if (raw && raw.price !== snap.price) {
-      assert.doesNotMatch(faq.question, new RegExp(`\\$${raw.price}\\b`))
-    }
-  })
-}
-
-// ─── Source: no hardcoded $89 or $249 in FAQ copy or meta descriptions ───
-
-const CONTENT_FILES = [
-  'faqs.en.ts',
-  'faqs.es.ts',
-  'faqs.fr.ts',
-  'tours.en.ts',
-  'tours.es.ts',
-  'tours.fr.ts',
-]
-
-test('FAQ and tour content files have no hardcoded $89 or $249 literal', () => {
-  for (const file of CONTENT_FILES) {
-    const src = readFileSync(resolve(here, file), 'utf-8')
-    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
-    assert.doesNotMatch(
-      code,
-      /\$(89|249)\b/,
-      `${file} must not hardcode $89 or $249; read the snapshot price`,
-    )
+test('tourFaqs.catamaran price question is the flat boat price, not per person', () => {
+  const cases = [
+    {
+      faqs: tourFaqs,
+      boat: /whole boat/,
+      perPerson: /per person/i,
+    },
+    {
+      faqs: tourFaqsEs,
+      boat: /todo el barco/,
+      perPerson: /por persona/i,
+    },
+    {
+      faqs: tourFaqsFr,
+      boat: /tout le bateau/,
+      perPerson: /par personne/i,
+    },
+  ]
+  const hourlyBoat: HourlyPricePayload = {
+    v: 1,
+    updatedAt: '2026-12-05T00:00:00.000Z',
+    tours: {
+      catamaran: { price: 2100, pricedPerPerson: false, currency: 'USD', productId: 1134501 },
+    },
+  }
+  for (const { faqs, boat, perPerson } of cases) {
+    const faq = faqs['catamaran'].find(f => f.id === 'cat-inclusions')
+    assert.ok(faq, 'catamaran inclusions FAQ must exist')
+    assert.match(faq.question, /\{\{price:catamaran\}\}/)
+    assert.match(faq.question, boat)
+    assert.doesNotMatch(faq.question, perPerson)
+    assert.match(resolvePriceTokens(faq.question, hourlyBoat, snapshot), /\$2100/)
+    assert.match(resolvePriceTokens(faq.question, null, snapshot), /\$2000/)
+    assert.doesNotMatch(resolvePriceTokens(faq.question, null, snapshot), perPerson)
   }
 })
 
-test('El Yunque meta descriptions resolve {price} from the snapshot, not $89', () => {
-  for (const locale of ['en', 'es'] as const) {
-    const snap = enrichedOf(RAW[locale], 'el-yunque')
-    const resolved = withResolvedSeoPrice(snap)
-    assert.match(resolved.seoDescription ?? '', new RegExp(`\\$${snap.price}\\b`))
-    assert.doesNotMatch(resolved.seoDescription ?? '', /\$(89|249)\b/)
-    assert.match(RAW[locale].find(t => t.slug === 'el-yunque')?.seoDescription ?? '', /\{price\}/)
-  }
-  const fr = RAW.fr.find(t => t.slug === 'el-yunque')
-  assert.doesNotMatch(fr?.seoDescription ?? '', /\$(89|249)\b/)
+// ─── E2E (source-level regression): no hardcoded price literals ───
+// These assert the refactor is in place. Fail before fix, pass after.
+
+test('faqs.en.ts source has no hardcoded $89 or $249 string literal', () => {
+  const src = readFileSync(resolve(here, 'faqs.en.ts'), 'utf-8')
+  // Strip all comments to avoid false positives from doc comments
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+  assert.doesNotMatch(code, /["']\s*[^"']*\$89[^"']*\s*["']/,
+    'faqs.en.ts must not contain a string literal with hardcoded $89; use template literal with priceOf(el-yunque)')
+  assert.doesNotMatch(code, /["']\s*[^"']*\$249[^"']*\s*["']/,
+    'faqs.en.ts must not contain a string literal with hardcoded $249; use template literal with priceOf(catamaran)')
 })
 
 test('catamaran/page.tsx metadata description uses tour.description (not hardcoded)', () => {

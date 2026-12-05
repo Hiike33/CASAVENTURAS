@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "casaventuras",
-  "main": ".open-next/worker.js",
+  // Custom entry so this same Worker can serve OpenNext and run the hourly
+  // price cron. workers/index.ts delegates fetch to .open-next/worker.js.
+  "main": "workers/index.ts",
   "compatibility_date": "2026-04-19",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -21,6 +23,23 @@
   // NEXT_PUBLIC_* vars belong in .env.production (inlined client-side at
   // build); do NOT set them here.
   "vars": {
-    "BOKUN_CHECKOUT_MODE": "live"
-  }
+    "BOKUN_CHECKOUT_MODE": "live",
+    // Public booking-channel id, already committed in the GitHub snapshot
+    // workflow. The cron appends it so Bókun returns channel retail rates.
+    // Not a secret. API credentials stay as existing Worker secrets.
+    "BOKUN_CHANNEL_UUID": "db3d303f-f72c-4ef5-983b-821ad33b7ded"
+  },
+  // Hourly, at minute 0 UTC. Does not depend on git commits.
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  // Hourly price document. Binding name must stay BOKUN_PRICES.
+  // Namespace id is the one created in the Cloudflare dashboard.
+  // Do not deploy until Elie says so.
+  "kv_namespaces": [
+    {
+      "binding": "BOKUN_PRICES",
+      "id": "d2eec831c4c14b04a0b248e89fa9ac44"
+    }
+  ]
 }

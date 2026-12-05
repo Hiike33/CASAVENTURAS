@@ -1,0 +1,50 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+
+function read(path: string): string {
+  return readFileSync(resolve(root, path), 'utf-8')
+}
+
+test('wrangler cron is hourly on the existing worker and binds BOKUN_PRICES', () => {
+  const wrangler = read('wrangler.jsonc')
+  assert.match(wrangler, /"main":\s*"workers\/index\.ts"/)
+  assert.match(wrangler, /"crons":\s*\[\s*"0 \* \* \* \*"\s*\]/)
+  assert.match(wrangler, /"binding":\s*"BOKUN_PRICES"/)
+  assert.match(wrangler, /"id":\s*"d2eec831c4c14b04a0b248e89fa9ac44"/)
+  assert.doesNotMatch(wrangler, /00000000000000000000000000000000/)
+  assert.match(wrangler, /"BOKUN_CHANNEL_UUID":\s*"db3d303f-f72c-4ef5-983b-821ad33b7ded"/)
+  assert.doesNotMatch(wrangler, /BOKUN_ACCESS_KEY|BOKUN_SECRET_KEY/)
+})
+
+test('worker scheduled handler refreshes prices and still delegates fetch to OpenNext', () => {
+  const worker = read('workers/index.ts')
+  assert.match(worker, /async scheduled\(/)
+  assert.match(worker, /refreshBokunHourlyPrices/)
+  assert.match(worker, /\.open-next\/worker\.js/)
+  assert.match(worker, /fetch:\s*handler\.fetch/)
+  assert.match(worker, /env\.BOKUN_PRICES/)
+  assert.match(worker, /env\.BOKUN_ACCESS_KEY/)
+  assert.match(worker, /env\.BOKUN_SECRET_KEY/)
+})
+
+test('CMS tours prefer the hourly payload and do not overlay the per-request live price', () => {
+  const adapter = read('lib/cms/local-adapter.ts')
+  assert.match(adapter, /getRequestHourlyPrices/)
+  assert.match(adapter, /applyHourlyPrices/)
+  assert.match(adapter, /resolvePriceTokens/)
+  assert.doesNotMatch(adapter, /enrichWithLivePrices|getLiveStartingPrice/)
+  const hourly = adapter.indexOf('applyHourlyPrices')
+  const snapshot = adapter.indexOf('enrichToursWithSnapshot')
+  assert.ok(snapshot >= 0 && hourly > snapshot)
+})
+
+test('GitHub snapshot workflow is still present', () => {
+  const workflow = read('.github/workflows/refresh-bokun-snapshot.yml')
+  assert.match(workflow, /schedule:/)
+  assert.match(workflow, /bokun-snapshot\.json/)
+})

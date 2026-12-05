@@ -18,8 +18,8 @@ import { getCMS } from '@/lib/cms'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { routing, type Locale } from '@/i18n/routing'
 
-// ISR — see app/[locale]/page.tsx for rationale. Aligns with the 60 s
-// TTL on getLiveStartingPrice so price displays stay fresh.
+// ISR — see app/[locale]/page.tsx. Picks up the hourly KV price; snapshot file
+// remains the fallback.
 export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }

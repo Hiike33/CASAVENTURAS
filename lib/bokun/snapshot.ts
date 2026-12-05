@@ -25,6 +25,7 @@
  */
 
 import type { Tour } from '../types/cms.ts'
+import { retailPriceFromRate } from './retail-price.ts'
 
 export type BokunPricingCategory = {
   id: number
@@ -248,18 +249,9 @@ export function enrichToursWithSnapshot(
   return tours.map(t => {
     const snap = snapshot[t.slug]
     if (!snap) return t
-    const rate = snap.ratePrices?.[0]
-    let price = t.price
-    let pricedPerPerson = t.pricedPerPerson ?? true
-    if (rate) {
-      if (rate.pricedPerPerson && rate.pricePerCategoryUnit && rate.pricePerCategoryUnit.length > 0) {
-        price = rate.pricePerCategoryUnit[0].amount
-        pricedPerPerson = true
-      } else if (rate.pricePerBooking) {
-        price = rate.pricePerBooking.amount
-        pricedPerPerson = false
-      }
-    }
+    const retail = retailPriceFromRate(snap.ratePrices?.[0])
+    const price = retail?.price ?? t.price
+    const pricedPerPerson = retail?.pricedPerPerson ?? t.pricedPerPerson ?? true
     return { ...t, price, pricedPerPerson, bokunSnapshot: snap }
   })
 }

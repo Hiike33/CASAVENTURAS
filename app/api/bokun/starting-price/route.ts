@@ -9,13 +9,11 @@ import { isAllowedProductId } from '@/lib/bokun/product-allowlist.runtime'
 // 30 days) for a Bokun product so CLIENT components can show the same number
 // the checkout will charge — instead of the ≤6h-stale build-time snapshot.
 //
-// This is the client-reachable mirror of the server-side enrichment that
-// LocalAdapter.getTours already applies for Server Components. getLiveStartingPrice
-// is cached 60s upstream (unstable_cache) and swallows every failure
-// (network, missing creds, malformed response) into `price: null` — logging
-// to ops but never throwing — so this handler is thin and the caller cleanly
-// falls back to the snapshot price. No secret ever leaves the server: the
-// HMAC-signed Bokun call happens inside bokunFetch.
+// Used by the home booking form so the quote matches the live slot price
+// checkout will charge. Page headlines, FAQ, meta, Cavi, and schema use the
+// hourly KV document instead (see lib/bokun/hourly-prices.ts). getLiveStartingPrice
+// is cached 60s upstream and swallows every failure into `price: null`, so the
+// form keeps the hourly price. No secret leaves the server.
 
 export type StartingPriceResponse =
   | { ok: true; price: number | null }

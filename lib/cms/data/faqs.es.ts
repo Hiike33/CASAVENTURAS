@@ -1,20 +1,7 @@
 import type { FAQ } from '@/lib/types/cms'
-import { tours as cmsTours } from './tours.es.ts'
-import { snapshotPricedTours } from './snapshot-price.ts'
 
-const tours = snapshotPricedTours(cmsTours)
-
-const tourOf = (slug: string) => {
-  const t = tours.find(x => x.slug === slug)
-  if (!t) throw new Error(`tour not found: ${slug}`)
-  return t
-}
-
-/** Tarifa por persona conserva la barra. Un chárter fijo es el barco entero. */
-const priced = (slug: string): string => {
-  const t = tourOf(slug)
-  return t.pricedPerPerson === false ? `$${t.price} por barco` : `$${t.price}/persona`
-}
+// Se rellena al leer: precio horario en KV, luego el snapshot de Bókun.
+const priceOf = (slug: string): string => `{{price:${slug}}}`
 
 /**
  * FAQs generales en español.
@@ -39,7 +26,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: '¿Incluyen recogida en el hotel?',
-    answer: `Sí para el tour de El Yunque. La recogida desde cualquier hotel de San Juan está incluida en el precio de ${priced('el-yunque')}. La recogida para el catamarán desde San Juan se puede coordinar bajo petición (la marina queda a 1h de San Juan, en Humacao). La salsa es acceso libre en la azotea de Casa Santurce en San Juan.`,
+    answer: `Sí para el tour de El Yunque. La recogida desde cualquier hotel de San Juan está incluida en el precio de $${priceOf('el-yunque')}/persona. La recogida para el catamarán desde San Juan se puede coordinar bajo petición (la marina queda a 1h de San Juan, en Humacao). La salsa es acceso libre en la azotea de Casa Santurce en San Juan.`,
   },
   {
     id: 'gen-cancellation',
@@ -143,7 +130,7 @@ export const tourFaqs: Record<string, FAQ[]> = {
     },
     {
       id: 'cat-inclusions',
-      question: `¿Qué incluye el precio de ${priced('catamaran')}?`,
+      question: `¿Qué incluye el precio de $${priceOf('catamaran')} para todo el barco?`,
       answer: 'Chárter privado de día completo, navegación a la playa Punta Arena en Vieques, equipo de natación, snorkel y paddleboard, regreso al atardecer y tripulación profesional con capitán.',
     },
     {
