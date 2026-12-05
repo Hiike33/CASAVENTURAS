@@ -212,10 +212,10 @@ export type SiteConfig = {
    */
   legalName?: string
   /**
-   * Official registered address from the LLC filing. Emitted as
-   * PostalAddress on the Organization node. Apartment numbers are
-   * intentionally omitted from streetAddress to keep the public-facing
-   * JSON-LD privacy-respecting while still giving Maps Pack a usable pin.
+   * Office postal address. Emitted as PostalAddress on the Organization
+   * node. This is the office only: customers do not go there, and it is
+   * not a tour meeting point, pickup point, or a place guests should visit.
+   * Tour meeting points stay on each tour's own `address`.
    */
   registeredAddress?: {
     streetAddress: string
@@ -225,6 +225,22 @@ export type SiteConfig = {
     /** ISO 3166-1 alpha-2 (US for Puerto Rico) */
     addressCountry: string
   }
+  /**
+   * Office coordinates for Organization.geo. Not a guest meeting pin.
+   * Tour coordinates stay on `Tour.geo`. Source is recorded in decisions.md.
+   */
+  geo?: { latitude: number; longitude: number }
+  /**
+   * Viator score confirmed by the operator. The review count is omitted
+   * when it was not confirmed. Emitted separately from the TripAdvisor
+   * AggregateRating.
+   */
+  viator?: { rating: number }
+  /**
+   * Certification. `recognizedBy` is the certifying body's exact name.
+   * No license number is stored or emitted.
+   */
+  certification?: { recognizedBy: string }
   /**
    * Founders / corporate officers per the LLC filing. Emitted as Person
    * nodes under Organization.founder[] with worksFor → Organization @id.

@@ -46,10 +46,10 @@ const ORG_ID = `${siteConfig.url}/#organization`
 const WEBSITE_ID = `${siteConfig.url}/#website`
 
 function buildOrganization() {
-  // PostalAddress is built from the registered LLC filing when present
-  // (lib/cms/data/site-config.*.ts → registeredAddress). The literal
-  // fallback covers cases where the config omits the field (legacy data
-  // shape) — keeps the JSON-LD valid without breaking back-compat.
+  // PostalAddress is the office (siteConfig.registeredAddress). Guests do
+  // not go there. Tour meeting points stay on each TouristTrip itinerary
+  // (`tour.address`), never this street. The literal fallback covers a
+  // config that omits the field.
   const address = siteConfig.registeredAddress
     ? {
         '@type': 'PostalAddress' as const,
@@ -111,14 +111,17 @@ function buildOrganization() {
           worksFor: { '@id': ORG_ID },
         })),
       }),
-    // Geo coordinates of the Casa Venturas operating base in Santurce —
-    // helps Google Maps + "near me" local search match queries like
-    // "tour operator in San Juan Puerto Rico" to a precise pin.
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 18.4527,
-      longitude: -66.0723,
-    },
+    // Office pin only (siteConfig.geo). OpenStreetMap Nominatim coordinates
+    // for the building "1118, Calle Piccioni", cited 2026-12-04. Not a tour
+    // meeting point, pickup point, or a place guests should visit. Tour
+    // itineraries keep their own tour.geo.
+    ...(siteConfig.geo && {
+      geo: {
+        '@type': 'GeoCoordinates' as const,
+        latitude: siteConfig.geo.latitude,
+        longitude: siteConfig.geo.longitude,
+      },
+    }),
     hasMap: 'https://www.google.com/maps/place/San+Juan,+Puerto+Rico/',
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'Puerto Rico' },
@@ -142,6 +145,27 @@ function buildOrganization() {
       bestRating: 5,
       worstRating: 1,
     },
+    // Certification name only. No license number is emitted.
+    ...(siteConfig.certification && {
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential' as const,
+        credentialCategory: 'certification',
+        recognizedBy: {
+          '@type': 'Organization' as const,
+          name: siteConfig.certification.recognizedBy,
+        },
+      },
+    }),
+    // Viator score only. No review count was confirmed, so this stays a
+    // PropertyValue and does not replace the TripAdvisor AggregateRating.
+    ...(siteConfig.viator && {
+      additionalProperty: {
+        '@type': 'PropertyValue' as const,
+        name: 'Viator rating',
+        value: siteConfig.viator.rating,
+        maxValue: 5,
+      },
+    }),
     sameAs,
   }
 }

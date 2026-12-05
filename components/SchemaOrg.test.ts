@@ -117,6 +117,34 @@ test('TravelAgency emits foundingDate 2021', () => {
   )
 })
 
+test('Organization geo is the office pin from siteConfig, not a hardcoded meeting point', () => {
+  assert.match(source, /latitude:\s*siteConfig\.geo\.latitude/)
+  assert.match(source, /longitude:\s*siteConfig\.geo\.longitude/)
+  assert.doesNotMatch(source, /18\.4527|-66\.0723/)
+})
+
+test('Organization publishes the tourism certification without a license number', () => {
+  const credStart = source.indexOf('hasCredential:')
+  const credEnd = source.indexOf('additionalProperty:')
+  assert.ok(credStart !== -1 && credEnd > credStart, 'hasCredential block must precede the Viator property')
+  const cred = source.slice(credStart, credEnd)
+  assert.match(cred, /credentialCategory:\s*'certification'/)
+  assert.match(cred, /name:\s*siteConfig\.certification\.recognizedBy/)
+  assert.doesNotMatch(cred, /identifier|licenseNumber|credentialId/)
+})
+
+test('Viator rating stays beside the TripAdvisor aggregateRating', () => {
+  assert.match(source, /name:\s*'Viator rating'/)
+  assert.match(source, /value:\s*siteConfig\.viator\.rating/)
+  assert.match(source, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
+  assert.doesNotMatch(source, /\b4\.8\b/)
+})
+
+test('TouristTrip itinerary does not use the office address or office pin', () => {
+  assert.doesNotMatch(touristTripBlock, /registeredAddress|Calle Piccioni|siteConfig\.geo/)
+  assert.match(touristTripBlock, /name:\s*tour\.address \?\? tour\.heroTag/)
+})
+
 test('Organization includes founder Person nodes (E-E-A-T signal)', () => {
   // Named founders (Elie + Hugo per OpenCorporates filing) are a strong
   // E-E-A-T signal for LLMs. Removing them silently would degrade the

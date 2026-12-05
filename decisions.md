@@ -1744,6 +1744,47 @@ Surfaces :
 
 **Invalide si** :
 - Le registre (une fois la date d'incorporation visible) donne une année autre que 2021. Alors `foundingDate` et les trois libellés doivent suivre le registre, pas le brief.
+
+### D-059 · [DATA/office] Adresse du bureau, coordonnées Nominatim, note Viator 4.9, certification
+
+**Décidé** (2026-12-04) : Numéro D-059. D-057 est le dispatch de deploy (`fix/snapshot-deploy`) et D-058 l'année de fondation (`fix/founded-2021`). L'adresse publiée de Casa Venturas est le bureau, pas un lieu de rendez-vous.
+- Rue : `1118 Calle Piccioni`, San Juan, PR `00907` (`site-config.en.ts` et `site-config.es.ts`, FR réexporte EN). Les clients n'y vont pas. Le champ visible `location` reste « San Juan, Puerto Rico ». Les adresses de tours (Casa Santurce `1050 Calle Marianna`, marina de Humacao) et leurs `tour.geo` ne changent pas. Le footer n'imprime pas la rue.
+- Coordonnées du nœud Schema.org `Organization.geo`, lues depuis `siteConfig.geo` : latitude `18.4549408`, longitude `-66.0741193`. Source citée par Elie Belkheir : OpenStreetMap Nominatim, bâtiment « 1118, Calle Piccioni », le 2026-12-04. Aucune autre coordonnée n'a été inventée. L'ancien pin `18.4527, -66.0723` reste celui du rooftop salsa, pas celui du bureau.
+- Note Viator publiée : `4.9` (Elie a dit 4.9, pas 4.8). Pas de nombre d'avis : le « 3 000+ » du brouillon `llms.txt` n'a pas été confirmé. Le `AggregateRating` TripAdvisor (5.0 / 1 458) reste en place. Le 4.9 est un `PropertyValue` « Viator rating » et une ligne de footer (« {rating} on Viator »).
+- Certification : `hasCredential` avec `recognizedBy.name` = `Puerto Rico Tourism Company`, nom exact, sans numéro de licence.
+- `foundingDate` et « Est. 2018 » restent hors de ce changement.
+- `sameAs` Viator et Instagram ne sont pas ajoutés. Le fichier de spec contient `https://www.instagram.com/casa_venturas/` mais `llms.txt` ne contient pas cette URL. Le spec ne contient pas d'URL Viator (seulement « the Viator URL from Eli's list »). `llms.txt` contient l'URL produit El Yunque, déjà portée par `tour.viatorUrl`, pas un profil opérateur. Aucun lien social placeholder.
+- Prix, durées et `llms.txt` ne sont pas modifiés. `public/llms.txt` n'existe pas sur `main`, et aucune branche distante ouverte ne possède ce fichier au 2026-12-04.
+
+**Raison** : Elie a confirmé la rue, le pin Nominatim, la note 4.9 et le nom de l'organisme certificateur. L'ancienne rue `274 Calle Canals` décrivait le dépôt LLC, pas le bureau à publier.
+
+**Alternative rejetée** :
+- Remplacer l'`AggregateRating` TripAdvisor par Viator, ou y mettre un `reviewCount` de 3 000 : le décompte n'est pas confirmé, et D-055 garde la note de marque sur TripAdvisor.
+- Publier la rue dans le footer, le hero ou la FAQ « Where is Casa Venturas based? » : cela présenterait le bureau comme un lieu où aller.
+- Ajouter `social.instagram` depuis le seul spec, ou `social.viator` avec l'URL produit : la condition était que l'URL existe dans le spec et dans `llms.txt`.
+- Géocoder à nouveau et choisir un autre pin : les coordonnées confirmées sont imposées.
+
+**Impact** : `lib/types/cms.ts`, `lib/cms/data/site-config.{en,es}.ts`, `components/SchemaOrg.tsx`, `components/Footer.tsx`, `messages/{en,es,fr}.json`, tests `site-config.test.ts` et `SchemaOrg.test.ts`.
+
+**Invalide si** : Elie corrige la rue, le pin, la note ou le nom de l'organisme ; ou si une URL Viator opérateur et l'URL Instagram figurent toutes deux dans le spec et dans `llms.txt`.
+
+---
+
+### D-060 · [DATA/sameAs] Instagram et Viator fournis par Elie
+
+**Décidé** (2026-12-04) : `Organization.sameAs` publie exactement deux liens supplémentaires, ceux qu'Elie a fournis. Cela remplace le refus de `sameAs` dans D-059.
+- Instagram : `https://www.instagram.com/casa_venturas/`
+- Viator : `https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1`
+
+Les deux sont `social.instagram` et `social.viator` dans `site-config.en.ts` et `site-config.es.ts` (FR réexporte EN). `SchemaOrg.tsx` les étale déjà dans `sameAs` quand ils sont présents. Aucun autre profil (Google Business, Airbnb, GetYourGuide, Facebook, Wikidata) n'est ajouté. YouTube, TripAdvisor et OpenCorporates, déjà publiés, restent.
+
+**Raison** : Elie a fourni ces deux URL. D-059 les avait laissées de côté tant qu'elles n'étaient pas dans le spec et dans `llms.txt` à la fois.
+
+**Alternative rejetée** : Inventer d'autres URLs sociales, ou remplacer les `sameAs` déjà en production.
+
+**Impact** : `lib/cms/data/site-config.{en,es}.ts`, `lib/cms/data/site-config.test.ts`.
+
+**Invalide si** : Elie retire ou corrige l'une des deux URL.
 ---
 
 ## Règles pour ajouter une décision

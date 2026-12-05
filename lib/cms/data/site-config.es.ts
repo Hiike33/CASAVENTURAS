@@ -15,15 +15,28 @@ export const siteConfig: SiteConfig = {
   hours: 'Lun–Dom · 7:00 AM – 8:00 PM AST',
   url: 'https://casaventuras.com',
   ogImage: '/images/og/casa-ventura-adventures.png',
-  // Identidad legal registrada en Puerto Rico (OpenCorporates PR/460115-1511).
-  // El apartamento del registro residencial se omite por privacidad.
+  // Razón social del registro de Puerto Rico (OpenCorporates PR/460115-1511).
   legalName: 'Casa Venturas LLC',
+  // Solo la oficina. Los clientes no van allí. No es punto de encuentro,
+  // punto de recogida ni un lugar que los huéspedes deban visitar.
+  // Coordenadas: OpenStreetMap Nominatim, edificio "1118, Calle Piccioni",
+  // citadas el 2026-12-04. Ver decisions.md.
   registeredAddress: {
-    streetAddress: '274 Calle Canals',
+    streetAddress: '1118 Calle Piccioni',
     postalCode: '00907',
     addressLocality: 'San Juan',
     addressRegion: 'PR',
     addressCountry: 'US',
+  },
+  geo: {
+    latitude: 18.4549408,
+    longitude: -66.0741193,
+  },
+  viator: {
+    rating: 4.9,
+  },
+  certification: {
+    recognizedBy: 'Puerto Rico Tourism Company',
   },
   founders: [
     { name: 'Elie Belkheir', jobTitle: 'Fundador y Presidente' },
@@ -40,6 +53,9 @@ export const siteConfig: SiteConfig = {
   },
   social: {
     youtube: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
+    // Elie envió estas dos URLs el 2026-12-04. Ningún otro perfil social.
+    viator: 'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    instagram: 'https://www.instagram.com/casa_venturas/',
     // OpenCorporates : ficha pública del LLC. Señal de verificación legal
     // que los LLM consultan al validar entidades comerciales.
     opencorporates: 'https://opencorporates.com/companies/pr/460115-1511',

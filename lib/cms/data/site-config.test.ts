@@ -1,0 +1,122 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { siteConfig as en } from './site-config.en.ts'
+import { siteConfig as es } from './site-config.es.ts'
+import { siteConfig as fr } from './site-config.fr.ts'
+import { tours as toursEn } from './tours.en.ts'
+import { tours as toursEs } from './tours.es.ts'
+import { tours as toursFr } from './tours.fr.ts'
+
+// Office facts confirmed by Elie Belkheir. The street is the office only.
+// Coordinates are the OpenStreetMap Nominatim hit for the building
+// "1118, Calle Piccioni", cited 2026-12-04. Do not substitute either.
+
+const OFFICE = {
+  streetAddress: '1118 Calle Piccioni',
+  postalCode: '00907',
+  addressLocality: 'San Juan',
+  addressRegion: 'PR',
+  addressCountry: 'US',
+} as const
+
+const OFFICE_GEO = {
+  latitude: 18.4549408,
+  longitude: -66.0741193,
+} as const
+
+const CERTIFIER = 'Puerto Rico Tourism Company'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const footerSource = readFileSync(resolve(here, '../../../components/Footer.tsx'), 'utf-8')
+const messagesDir = resolve(here, '../../../messages')
+
+function assertOfficeFacts(config: typeof en, label: string) {
+  assert.deepEqual(config.registeredAddress, OFFICE, `${label} office address`)
+  assert.deepEqual(config.geo, OFFICE_GEO, `${label} office coordinates`)
+  assert.equal(config.viator?.rating, 4.9, `${label} Viator rating`)
+  assert.deepEqual(Object.keys(config.viator ?? {}).sort(), ['rating'], `${label} Viator has no review count`)
+  assert.equal(config.certification?.recognizedBy, CERTIFIER, `${label} certifier`)
+  assert.deepEqual(
+    Object.keys(config.certification ?? {}).sort(),
+    ['recognizedBy'],
+    `${label} certification has no license number`,
+  )
+  assert.equal(
+    config.social.viator,
+    'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    `${label} Viator sameAs`,
+  )
+  assert.equal(config.social.instagram, 'https://www.instagram.com/casa_venturas/', `${label} Instagram sameAs`)
+  assert.equal(config.social.getYourGuide, undefined, `${label} has no extra social placeholder`)
+  assert.equal(config.social.facebook, undefined, `${label} has no Facebook placeholder`)
+  assert.equal(config.social.wikidata, undefined, `${label} has no Wikidata placeholder`)
+  assert.equal('foundingDate' in config, false, `${label} founding stays unset`)
+  assert.doesNotMatch(config.location, /Piccioni|1118/, `${label} public location is not the office street`)
+}
+
+test('EN, ES, and FR site config publish the same office facts', () => {
+  assertOfficeFacts(en, 'en')
+  assertOfficeFacts(es, 'es')
+  assertOfficeFacts(fr, 'fr')
+  assert.equal(fr, en, 'FR re-exports the EN config')
+})
+
+test('office street is not a tour meeting point or pickup address', () => {
+  for (const [label, tours] of [['en', toursEn], ['es', toursEs], ['fr', toursFr]] as const) {
+    for (const tour of tours) {
+      const blob = [tour.address, tour.pickup, tour.heroTag, tour.description].filter(Boolean).join(' ')
+      assert.doesNotMatch(blob, /Piccioni|1118 Calle/, `${label} ${tour.slug} must not send guests to the office`)
+    }
+  }
+  const salsa = toursEn.find(tour => tour.slug === 'salsa')
+  assert.ok(salsa?.geo)
+  assert.deepEqual(salsa.geo, { latitude: 18.4527, longitude: -66.0723 })
+  assert.notDeepEqual(salsa.geo, en.geo, 'salsa rooftop pin stays distinct from the office')
+})
+
+test('footer publishes the Viator rating and certification, not the office street', () => {
+  assert.match(footerSource, /t\('viatorRating', \{ rating: siteConfig\.viator\.rating\.toFixed\(1\) \}\)/)
+  assert.match(footerSource, /t\('certifiedBy', \{ name: siteConfig\.certification\.recognizedBy \}\)/)
+  assert.doesNotMatch(footerSource, /streetAddress|Calle Piccioni|1118/)
+})
+
+test('Organization sameAs reads the two supplied profiles and no others are set', () => {
+  const schema = readFileSync(resolve(here, '../../../components/SchemaOrg.tsx'), 'utf-8')
+  const orgStart = schema.indexOf('function buildOrganization')
+  const tripStart = schema.indexOf('function buildTouristTrip')
+  const org = schema.slice(orgStart, tripStart)
+  assert.match(org, /siteConfig\.social\.viator/)
+  assert.match(org, /siteConfig\.social\.instagram/)
+  for (const config of [en, es, fr]) {
+    const sameAs = [
+      config.tripAdvisor.url,
+      config.social.youtube,
+      config.social.viator,
+      config.social.getYourGuide,
+      config.social.opencorporates,
+      config.social.instagram,
+      config.social.facebook,
+      config.social.wikidata,
+    ].filter((url): url is string => Boolean(url))
+    assert.deepEqual(sameAs, [
+      config.tripAdvisor.url,
+      config.social.youtube,
+      'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+      'https://opencorporates.com/companies/pr/460115-1511',
+      'https://www.instagram.com/casa_venturas/',
+    ])
+  }
+})
+
+test('footer copy keeps the certifier name in config and does not invent a count', () => {
+  for (const locale of ['en', 'es', 'fr'] as const) {
+    const messages = JSON.parse(readFileSync(resolve(messagesDir, `${locale}.json`), 'utf-8'))
+    assert.match(messages.Footer.certifiedBy, /\{name\}/)
+    assert.doesNotMatch(messages.Footer.certifiedBy, /Puerto Rico Tourism|licen[cs]/i)
+    assert.match(messages.Footer.viatorRating, /\{rating\}/)
+    assert.doesNotMatch(messages.Footer.viatorRating, /3,000|4\.8/)
+  }
+})
