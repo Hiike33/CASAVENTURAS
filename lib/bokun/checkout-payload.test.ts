@@ -351,6 +351,83 @@ test('specialRequests: omitted when empty', () => {
   assert.equal(out.directBooking.activityBookings[0].note, undefined)
 })
 
+test('booking source: appends the classified source without dropping existing notes', () => {
+  const existing =
+    'Wedding anniversary, please celebrate!\nsrc=google med=cpc cmp=rainforest gclid=yes'
+  const out = buildBokunPayload(
+    fixture({
+      specialRequests: existing,
+      bookingSource: {
+        trafficClass: 'AI',
+        aiSource: 'chatgpt.com',
+        landingPage: '/el-yunque-tour-for-cruise-passengers',
+        heardVia: 'ChatGPT',
+      },
+    }),
+  )
+  assert.equal(
+    out.directBooking.activityBookings[0].note,
+    `${existing}\nSource: AI \u2013 chatgpt.com | Landing: /el-yunque-tour-for-cruise-passengers | Heard via: ChatGPT`,
+  )
+})
+
+test('booking source: note is the source line when the guest left no request', () => {
+  const out = buildBokunPayload(
+    fixture({
+      bookingSource: {
+        trafficClass: 'Google organic',
+        landingPage: '/en/tours/el-yunque',
+      },
+    }),
+  )
+  assert.equal(
+    out.directBooking.activityBookings[0].note,
+    'Source: Google organic | Landing: /en/tours/el-yunque',
+  )
+})
+
+test('booking source: heard-via alone is still sent, unknown values are dropped', () => {
+  const heard = buildBokunPayload(
+    fixture({ bookingSource: { heardVia: 'TripAdvisor' } }),
+  )
+  assert.equal(heard.directBooking.activityBookings[0].note, 'Heard via: TripAdvisor')
+
+  const unknown = buildBokunPayload(
+    fixture({
+      specialRequests: 'Keep me',
+      bookingSource: { trafficClass: 'Social', heardVia: '<script>', landingPage: '/fr' },
+    }),
+  )
+  assert.equal(unknown.directBooking.activityBookings[0].note, 'Keep me\nSource: Social | Landing: /fr')
+})
+
+test('booking source: does not duplicate a note that already ends with the source line', () => {
+  const line = 'Source: Direct | Landing: /en'
+  const out = buildBokunPayload(
+    fixture({
+      specialRequests: `Window seat\n${line}`,
+      bookingSource: { trafficClass: 'Direct', landingPage: '/en' },
+    }),
+  )
+  assert.equal(out.directBooking.activityBookings[0].note, `Window seat\n${line}`)
+})
+
+test('booking source: options request carries the same note as submit', () => {
+  const input = fixture({
+    specialRequests: 'Anniversary',
+    bookingSource: {
+      trafficClass: 'AI',
+      aiSource: 'perplexity.ai',
+      landingPage: '/tours/el-yunque',
+      heardVia: 'Perplexity',
+    },
+  })
+  const opts = buildBokunOptionsRequest(input)
+  const submit = buildBokunPayload(input, 'uti-x')
+  assert.equal(opts.activityBookings[0].note, submit.directBooking.activityBookings[0].note)
+  assert.match(opts.activityBookings[0].note ?? '', /^Anniversary\nSource: AI \u2013 perplexity\.ai \|/)
+})
+
 // ─── promoCode ─────────────────────────────────────────────────────────────
 
 test('promoCode: lives in directBooking.promoCode (NOT root)', () => {

@@ -22,20 +22,27 @@ function dropStoredAttribution(): void {
   }
 }
 
+/** UTM + gclid present on `href`. Landing path is set only when one of those params exists. */
+export function readUrlAttribution(href: string): Attribution {
+  const url = new URL(href)
+  const found: Attribution = {}
+  for (const p of PARAMS) {
+    const v = url.searchParams.get(p)
+    if (v) found[p] = v
+  }
+  if (Object.keys(found).length === 0) return found
+  found.landing_page = url.pathname
+  return found
+}
+
 export function captureAttribution() {
   if (typeof window === 'undefined') return
   if (attributionBlocked()) {
     dropStoredAttribution()
     return
   }
-  const url = new URL(window.location.href)
-  const found: Attribution = {}
-  for (const p of PARAMS) {
-    const v = url.searchParams.get(p)
-    if (v) found[p] = v
-  }
+  const found = readUrlAttribution(window.location.href)
   if (Object.keys(found).length === 0) return
-  found.landing_page = url.pathname
   found.captured_at = Date.now()
   try {
     window.localStorage.setItem(KEY, JSON.stringify(found))

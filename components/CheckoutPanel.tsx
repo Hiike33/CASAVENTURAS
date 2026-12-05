@@ -23,6 +23,12 @@ import type { RuntimeRatePrice } from '@/lib/bokun/checkout-prices'
 import { formatCheckoutErrorMessage } from '@/lib/bokun/checkout-payload'
 import { track } from '@/lib/analytics/events'
 import { attributionNote } from '@/lib/utm'
+import {
+  HEARD_VIA,
+  bookingSourceFromSignals,
+  captureVisitSource,
+  readVisitSource,
+} from '@/lib/booking-source'
 import PromoCodeBlock from '@/components/checkout/PromoCodeBlock'
 import WhatsIncludedPanel from '@/components/checkout/WhatsIncludedPanel'
 import StripeCard from '@/components/checkout/StripeCard'
@@ -179,6 +185,7 @@ function CheckoutPanelInner({
     customPickupLon: undefined,
     answers: {},
     requests: '',
+    heardVia: '',
   })
 
   const needs = (field: string) =>
@@ -270,6 +277,8 @@ function CheckoutPanelInner({
       const coupon =
         promoState === 'valid' && promoBreakdown ? promoBreakdown.code : undefined
       const attribution = attributionNote()
+      captureVisitSource()
+      const bookingSource = bookingSourceFromSignals(readVisitSource(), form.heardVia)
       const body = buildSubmitBody({
         form: attribution
           ? {
@@ -277,6 +286,7 @@ function CheckoutPanelInner({
               requests: [form.requests.trim(), attribution].filter(Boolean).join('\n'),
             }
           : form,
+        bookingSource,
         qty,
         ctx: ctx!,
         startTimeId,
@@ -346,6 +356,9 @@ function CheckoutPanelInner({
         value: finalTotal,
         confirmationCode: data.booking.confirmationCode,
         coupon,
+        trafficClass: bookingSource?.trafficClass,
+        aiSource: bookingSource?.aiSource,
+        heardVia: bookingSource?.heardVia,
       })
       track.adsPurchaseConversion({
         value: finalTotal,
@@ -546,6 +559,22 @@ function CheckoutPanelInner({
             ))}
           </Section>
         )}
+
+        <Field id="cp-heard-via" label={t('heardVia')}>
+          <select
+            id="cp-heard-via"
+            value={form.heardVia ?? ''}
+            onChange={e => setForm(f => ({ ...f, heardVia: e.target.value }))}
+            className="w-full border border-[#E5E5E5] bg-white text-[#111] text-[13px] font-light px-3.5 py-2.5 outline-none focus:border-[#248D6C] transition-colors"
+          >
+            <option value="">{t('heardViaPlaceholder')}</option>
+            {HEARD_VIA.map(option => (
+              <option key={option.id} value={option.value}>
+                {t(`heardViaOptions.${option.id}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
 
         <Field id="cp-requests" label={t('specialRequests')}>
           <textarea
