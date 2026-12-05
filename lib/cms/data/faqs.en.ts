@@ -26,7 +26,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-pickup',
     question: 'Do you include hotel pickup?',
-    answer: `Yes for the El Yunque tour. Pickup from any San Juan-area hotel is included in the $${priceOf('el-yunque')}/person price. Catamaran pickup from San Juan can be arranged on request (the marina is 1h from San Juan in Humacao). Salsa is self-access at the Casa Santurce rooftop in San Juan.`,
+    answer: `Yes — door-to-door: we pick you up at the door of your hotel, Airbnb or rental. No meeting point. Pickup from any San Juan-area hotel is included in the $${priceOf('el-yunque')}/person price. Catamaran pickup from San Juan can be arranged on request (the marina is 1h from San Juan in Humacao). Salsa is self-access at the Casa Santurce rooftop in San Juan.`,
   },
   {
     id: 'gen-cancellation',

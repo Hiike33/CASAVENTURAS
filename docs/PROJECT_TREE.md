@@ -32,6 +32,14 @@
 │   │   │   └── page.tsx
 │   │   ├── cookies
 │   │   │   └── page.tsx
+│   │   ├── el-yunque-tour-comparison
+│   │   │   └── page.tsx
+│   │   ├── el-yunque-tour-for-cruise-passengers
+│   │   │   └── page.tsx
+│   │   ├── el-yunque-tour-for-kids-and-non-swimmers
+│   │   │   └── page.tsx
+│   │   ├── el-yunque-tour-with-hotel-pickup-san-juan
+│   │   │   └── page.tsx
 │   │   ├── footer-preview
 │   │   │   └── page.tsx
 │   │   ├── gallery-preview
@@ -39,6 +47,8 @@
 │   │   ├── guides
 │   │   │   ├── [slug]
 │   │   │   │   └── page.tsx
+│   │   │   └── page.tsx
+│   │   ├── partners
 │   │   │   └── page.tsx
 │   │   ├── preview-checkout
 │   │   │   ├── address
@@ -112,6 +122,7 @@
 │   ├── ContactForm.tsx
 │   ├── CookieConsentBanner.tsx
 │   ├── Footer.tsx
+│   ├── GeoLanding.tsx
 │   ├── GoogleAnalytics.test.ts
 │   ├── GoogleAnalytics.tsx
 │   ├── Hero.test.ts
@@ -227,6 +238,11 @@
 │   │   │   ├── faqs.es.ts
 │   │   │   ├── faqs.fr.ts
 │   │   │   ├── faqs.test.ts
+│   │   │   ├── geo-pages.en.ts
+│   │   │   ├── geo-pages.es.ts
+│   │   │   ├── geo-pages.fr.ts
+│   │   │   ├── geo-pages.test.ts
+│   │   │   ├── geo-pages.ts
 │   │   │   ├── guides.en.ts
 │   │   │   ├── guides.es.ts
 │   │   │   ├── guides.fr.ts
@@ -255,8 +271,12 @@
 │   │   ├── live-price-enrichment.ts
 │   │   └── local-adapter.ts
 │   ├── geo
+│   │   ├── faq-jsonld.ts
 │   │   ├── nominatim.test.ts
-│   │   └── nominatim.ts
+│   │   ├── nominatim.ts
+│   │   ├── paths.ts
+│   │   ├── tokens.ts
+│   │   └── types.ts
 │   ├── html
 │   │   ├── inline.tsx
 │   │   └── to-list.ts

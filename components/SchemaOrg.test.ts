@@ -175,6 +175,14 @@ test('TouristTrip itinerary does not use the office address or office pin', () =
   assert.match(touristTripBlock, /name:\s*tour\.address \?\? tour\.heroTag/)
 })
 
+test('every TouristTrip lists English and Spanish, and El Yunque starts at the door', () => {
+  assert.match(touristTripBlock, /availableLanguage:\s*\['en',\s*'es'\]/)
+  assert.match(
+    touristTripBlock,
+    /Door-to-door pickup at your hotel or rental in the San Juan area/,
+  )
+})
+
 test('Organization includes founder Person nodes (E-E-A-T signal)', () => {
   // Named founders (Elie + Hugo per OpenCorporates filing) are a strong
   // E-E-A-T signal for LLMs. Removing them silently would degrade the
