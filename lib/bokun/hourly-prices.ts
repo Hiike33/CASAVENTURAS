@@ -130,11 +130,19 @@ export function priceCatalogFromSnapshot(snapshot: BokunSnapshotMap): PriceCatal
   return items
 }
 
+// El Yunque's published rate and adult category. When a slot lists them,
+// they win over a cheaper child category or a different rate. Other tours
+// do not carry these ids, so they keep the first rate and first category.
+const EL_YUNQUE_RATE_ID = 918982
+const EL_YUNQUE_ADULT_CATEGORY_ID = 725662
+
 /**
  * Turn one Bókun activity + availability window into the retail price.
- * Uses the same slot choice as scripts/fetch-bokun-snapshot.ts: the first
- * non-sold-out slot that carries prices, otherwise the first priced slot.
- * Only ratePrices[0] (the slot's first rate) is read.
+ * Slot choice matches scripts/fetch-bokun-snapshot.ts and the hourly cron:
+ * the first non-sold-out slot that carries prices, otherwise the first
+ * priced slot. A later cheaper date is ignored. On that slot, El Yunque
+ * uses rate 918982 and adult category 725662 when those ids are present.
+ * Other products use the slot's first rate and its first category unit.
  */
 export function extractRetailPrice(activity: unknown, slots: unknown): RetailPrice | null {
   if (!activity || typeof activity !== 'object' || !Array.isArray(slots)) return null
@@ -147,13 +155,17 @@ export function extractRetailPrice(activity: unknown, slots: unknown): RetailPri
     return Boolean(slot) && typeof slot === 'object' && Array.isArray((slot as RawSlot).pricesByRate)
   })
   const sample = priced.find(slot => !slot.soldOut) ?? priced[0]
-  const raw = sample?.pricesByRate?.[0]
+  const slotRates = sample?.pricesByRate ?? []
+  const raw = slotRates.find(rate => rate.activityRateId === EL_YUNQUE_RATE_ID) ?? slotRates[0]
   if (!raw || typeof raw.activityRateId !== 'number') return null
+  const units = raw.pricePerCategoryUnit ?? []
+  const adult = units.find(unit => unit?.id === EL_YUNQUE_ADULT_CATEGORY_ID)
+  const orderedUnits = adult ? [adult, ...units.filter(unit => unit !== adult)] : units
   const meta = rateMeta.get(raw.activityRateId)
   const rate: BokunRatePrice = {
     activityRateId: raw.activityRateId,
     pricedPerPerson: meta?.pricedPerPerson,
-    pricePerCategoryUnit: raw.pricePerCategoryUnit?.map(unit => ({
+    pricePerCategoryUnit: orderedUnits.map(unit => ({
       categoryId: typeof unit?.id === 'number' ? unit.id : 0,
       amount: typeof unit?.amount?.amount === 'number' ? unit.amount.amount : Number.NaN,
       currency: typeof unit?.amount?.currency === 'string' ? unit.amount.currency : '',

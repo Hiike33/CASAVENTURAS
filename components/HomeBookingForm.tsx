@@ -43,8 +43,8 @@ export default function HomeBookingForm() {
   const siteConfig = siteConfigFor(locale)
 
   // The list above is the hourly KV price, or the snapshot file when KV is
-  // empty. Checkout still prices the selected slot live. This fetch keeps the
-  // quote on the form aligned with that charge; a miss keeps the hourly price.
+  // empty. The fetch below uses that same retail rule (first available date,
+  // adult category, channel UUID). A miss keeps the hourly price.
   const [livePrices, setLivePrices] = useState<ReadonlyMap<number, number>>(
     () => new Map(),
   )
@@ -77,9 +77,8 @@ export default function HomeBookingForm() {
   const bokunConfigured = Boolean(productId && BOKUN_CHANNEL_UUID)
   const requiresAgeGate = selectedTour?.slug === 'salsa'
 
-  // Fetch the live starting price for the quote on this form. The list above
-  // is already the hourly price. A null response keeps that hourly (or snapshot)
-  // number. This does not change checkout submit, which still asks Bókun.
+  // Refresh the quote with the same retail rule the page uses. A null response
+  // keeps the hourly (or snapshot) number. Checkout submit still asks Bókun.
   useEffect(() => {
     const ids = Array.from(
       new Set(

@@ -77,7 +77,7 @@
 
 **Format** :
 - Prix : `$89` (USD universel, ne pas convertir)
-- Téléphone : `+1 929 372 4529` tel quel
+- Téléphone : `+1 787 417 8721` tel quel
 - Dates : `6 PM` → FR `18h` · ES `6 PM` (PR utilise format US)
 - Heures : `7:00 AM – 8:00 PM AST` → FR `7h00 – 20h00 AST` · ES garder format US
 

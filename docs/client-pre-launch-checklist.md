@@ -104,7 +104,7 @@ All the remaining things we need from you before flipping the website's new inli
 ### ✅ Already configured
 
 - Email: micasaventuras@gmail.com
-- Phone: +1 929 372 4529
+- Phone: +1 787 417 8721
 - TripAdvisor listing verified (1,458 reviews, 5.0★)
 
 ### 🟠 Required before prod

@@ -98,7 +98,7 @@ const rawTours: Tour[] = [
     pickup: 'Prise en charge depuis San Juan sur demande (la marina est à 1h à Humacao)',
     includes: 'Charter privé',
     description: "Catamaran Bali privé de 40 pieds pour Vieques. Naviguez vers Punta Arena, snorkel et retour au coucher du soleil. Réservé à votre groupe, 12 personnes max.",
-    seoDescription: "Catamaran privé vers Vieques depuis San Juan — Bali 40 pieds, snorkeling, retour au coucher du soleil. Jusqu'à 12 personnes, tarif forfaitaire.",
+    seoDescription: "Catamaran privé vers Vieques depuis Palmas del Mar (Humacao) — Bali 40 pieds, snorkeling, retour au coucher du soleil. Jusqu'à 12 personnes, tarif forfaitaire.",
     highlights: [
       'Charter privé de journée complète sur un catamaran Bali de 40 pieds',
       "Navigation vers Punta Arena, l'une des plages les plus isolées de Vieques",

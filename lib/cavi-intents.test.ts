@@ -115,7 +115,7 @@ test('buildMailto uses default copy when message is empty', () => {
 
 test('buildWhatsapp appends text parameter to wa.me URL', () => {
   const url = buildWhatsapp('Can we book 6 people?')
-  assert.match(url, /^https:\/\/wa\.me\/\d+\?text=/)
+  assert.match(url, /^https:\/\/wa\.me\/17874178721\?text=/)
   assert.match(url, /text=Can%20we%20book%206%20people%3F/)
 })
 
@@ -317,5 +317,7 @@ test('getContactReply returns the contact message with email + whatsapp CTAs', (
     assert.equal(r.ctas?.length, 2, `${loc}: expected 2 CTAs`)
     assert.equal(r.ctas?.[0].type, 'email')
     assert.equal(r.ctas?.[1].type, 'whatsapp')
+    assert.match(r.text, /\+1 787 417 8721/)
+    assert.doesNotMatch(r.text, /929/)
   }
 })

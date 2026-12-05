@@ -42,7 +42,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-how-to-book',
     question: 'Comment réserver ?',
-    answer: "Réservez directement sur casaventuras.com, remplissez le formulaire de réservation sur la page du tour qui vous intéresse. Vous pouvez aussi écrire à micasaventuras@gmail.com ou WhatsApp au +1 929 372 4529. Les réservations directes vous économisent jusqu'à 25 % par rapport à Viator et autres agences.",
+    answer: "Réservez directement sur casaventuras.com, remplissez le formulaire de réservation sur la page du tour qui vous intéresse. Vous pouvez aussi écrire à micasaventuras@gmail.com ou WhatsApp au +1 787 417 8721. Les réservations directes vous économisent jusqu'à 25 % par rapport à Viator et autres agences.",
   },
   {
     id: 'gen-passport',

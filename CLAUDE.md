@@ -76,7 +76,7 @@ Tour thumb fallbacks (dark, masqués par les photos) :
 
 ### Contact
 - Email: micasaventuras@gmail.com
-- Phone: +1 929 372 4529
+- Phone: +1 787 417 8721
 - Location: San Juan, Puerto Rico
 
 ### Tours

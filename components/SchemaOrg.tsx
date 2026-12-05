@@ -194,6 +194,9 @@ function buildTouristTrip(tour: Tour, locale: Locale) {
     '@type': 'TouristTrip',
     '@id': `${siteConfig.url}/tours/${tour.slug}#tour`,
     name: tour.name,
+    ...(tour.slug === 'el-yunque' && {
+      alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport',
+    }),
     description: tour.description,
     touristType: tour.category,
     inLanguage: SCHEMA_LANG[locale],

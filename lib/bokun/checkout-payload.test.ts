@@ -764,7 +764,7 @@ test('buildSubmitLogContext: lists mainContact questionIds (not values, no PII)'
       // siteConfig). libphonenumber-js rejects "555" Hollywood fakes
       // via isValid(), which would drop phoneNumber from the answers
       // list and silently break this PII-shape assertion.
-      phone: '+19293724529',
+      phone: '+17874178721',
     },
   })
   const bokun = buildBokunPayload(payload, 'uti')
@@ -783,7 +783,7 @@ test('buildSubmitLogContext: lists mainContact questionIds (not values, no PII)'
   assert.ok(!serialized.includes('alice@private.example'), 'no email value')
   assert.ok(!serialized.includes('Alice'), 'no first name value')
   assert.ok(!serialized.includes('Smith'), 'no last name value')
-  assert.ok(!serialized.includes('+19293724529'), 'no phone value')
+  assert.ok(!serialized.includes('+17874178721'), 'no phone value')
 })
 
 test('buildSubmitLogContext: answersKeys empty when answers undefined', () => {
@@ -854,20 +854,20 @@ test('buildSubmitLogContext: timing + upstream forwarded verbatim', () => {
 // ─── normalizePhoneE164 — Bokun phone format requirement ──────────────────
 
 test('normalizePhoneE164: strips spaces, parens, dashes', () => {
-  // The bug we hit live (2026-04-26): Bokun rejects "+1 929 372 4529"
+  // The bug we hit live (2026-04-26): Bokun rejects "+1 787 417 8721"
   // with `INVALID /mainContactDetails/4 phoneNumber - Not a valid phone number`.
-  assert.equal(normalizePhoneE164('+1 929 372 4529'), '+19293724529')
-  assert.equal(normalizePhoneE164('(929) 372-4529'), '+19293724529')
-  assert.equal(normalizePhoneE164('+1-929-372-4529'), '+19293724529')
+  assert.equal(normalizePhoneE164('+1 787 417 8721'), '+17874178721')
+  assert.equal(normalizePhoneE164('(787) 417-8721'), '+17874178721')
+  assert.equal(normalizePhoneE164('+1-787-417-8721'), '+17874178721')
 })
 
 test('normalizePhoneE164: preserves already-clean E.164', () => {
-  assert.equal(normalizePhoneE164('+19293724529'), '+19293724529')
+  assert.equal(normalizePhoneE164('+17874178721'), '+17874178721')
   assert.equal(normalizePhoneE164('+33612345678'), '+33612345678')
 })
 
 test('normalizePhoneE164: bare 10-digit US/PR gets +1 prefix', () => {
-  assert.equal(normalizePhoneE164('9293724529'), '+19293724529')
+  assert.equal(normalizePhoneE164('7874178721'), '+17874178721')
 })
 
 test('normalizePhoneE164: leading 00 (international) becomes +', () => {
@@ -934,19 +934,19 @@ test('normalizePhoneE164 ES: explicit +34 preserved unchanged', () => {
 test('normalizePhoneE164: defaultCountry omitted falls back to US (backward compat)', () => {
   // Existing US/PR callers that don't pass defaultCountry keep working
   // exactly as before — the regression net for the 5 pre-existing tests.
-  assert.equal(normalizePhoneE164('9293724529'), '+19293724529')
-  assert.equal(normalizePhoneE164('9293724529', 'us'), '+19293724529')
-  assert.equal(normalizePhoneE164('+1 929 372 4529', 'us'), '+19293724529')
+  assert.equal(normalizePhoneE164('7874178721'), '+17874178721')
+  assert.equal(normalizePhoneE164('7874178721', 'us'), '+17874178721')
+  assert.equal(normalizePhoneE164('+1 787 417 8721', 'us'), '+17874178721')
 })
 
 test('normalizePhoneE164 FR: 10-digit without leading 0 is rejected (no silent +1 fallback)', () => {
-  // libphonenumber-js is strict: "9293724529" with defaultCountry='fr' is
+  // libphonenumber-js is strict: "7874178721" with defaultCountry='fr' is
   // NOT a valid FR number (no leading 0), so it returns invalid → empty
   // string. This is STRICTER and CORRECTER than the legacy hand-rolled
   // logic, which silently prefixed +1 (US fantasy → Bokun rejection, the
   // exact bug D-031 fixes). Users who want a US number must type "+1 …"
   // explicitly when on /fr/.
-  assert.equal(normalizePhoneE164('9293724529', 'fr'), '')
+  assert.equal(normalizePhoneE164('7874178721', 'fr'), '')
 })
 
 // ─── Extension multi-pays via libphonenumber-js — preuve de couverture
@@ -983,14 +983,14 @@ test('mainContactDetails: phone is normalised to E.164 when shipped', () => {
         firstName: 'Test',
         lastName: 'User',
         email: 'test@example.com',
-        phone: '+1 929 372 4529',
+        phone: '+1 787 417 8721',
       },
     }),
   )
   const phone = out.directBooking.mainContactDetails.find(
     a => a.questionId === 'phoneNumber',
   )
-  assert.deepEqual(phone?.values, ['+19293724529'])
+  assert.deepEqual(phone?.values, ['+17874178721'])
 })
 
 test('buildSubmitLogContext: paymentToken never appears in log', () => {

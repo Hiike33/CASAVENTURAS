@@ -40,7 +40,7 @@ const rawTours: Tour[] = [
     level: 'Moderate',
     pickup: 'Hotel pickup included from any San Juan-area hotel',
     description: 'Natural waterslides, deep river pools, rope swings, and muddy jungle trails. Local guide, hidden spots, hotel transport from San Juan included.',
-    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From {price}.',
+    seoDescription: 'El Yunque rainforest tour from San Juan — waterfall pools, natural waterslide, river hike. Small group, local guide, hotel pickup included. From ${price}.',
     highlights: [
       'Natural waterslide carved into the rainforest river',
       'Deep crystal-clear pools for swimming under the canopy',
@@ -98,7 +98,7 @@ const rawTours: Tour[] = [
     pickup: 'Pickup from San Juan on request (marina is 1h away in Humacao)',
     includes: 'Private charter',
     description: 'Private 40-foot Bali catamaran charter to Vieques. Sail to Punta Arena, snorkel, sunset return. Comfort and space exclusively for your group, up to 12.',
-    seoDescription: 'Private catamaran to Vieques from San Juan — 40-ft Bali catamaran, snorkeling, sunset return. Up to 12 guests. Flat-rate charter, no per-person pricing.',
+    seoDescription: 'Private catamaran to Vieques from Palmas del Mar (Humacao) — 40-ft Bali, snorkeling, sunset return. Up to 12 guests. Flat-rate charter, no per-person pricing.',
     highlights: [
       'Full-day private charter on a 40-ft Bali catamaran',
       'Sailing to Punta Arena — one of Vieques\' most secluded beaches',
