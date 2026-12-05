@@ -1882,6 +1882,25 @@ Tripadvisor 5.0 / 1 458, groupe ≤ 13, annulation 24 h, catamaran 40 ft Bali / 
 
 ---
 
+### D-064 · [DATA] Horaires 18 h, meta FR El Yunque, note Viator 4.8
+
+**Décidé** (2026-12-05) : Elie a fourni les faits suivants, qui remplacent les chiffres publiés correspondants.
+
+- Horaires publics : Mon–Sun 7:00 AM – 6:00 PM AST (ES `Lun–Dom · 7:00 AM – 6:00 PM AST`, FR réexporte EN). JSON-LD `openingHours` `Mo-Su 07:00-18:00` et `openingHoursSpecification` ouvre `07:00`, ferme `18:00`, les sept jours. Les heures de départ des tours ne changent pas.
+- Fiche GBP dans `docs/seo-action-checklist-2026-05.md` : adresse `1118 Calle Piccioni, San Juan PR 00907`, téléphone `+1 787 417 8721`, mêmes horaires, vérification par vidéo.
+- Meta El Yunque FR : jeton `Dès ${price}`, le dollar devant le montant, comme `From ${price}` / `Desde ${price}`. Le document horaire live du 2026-12-05 12:00 UTC donne El Yunque à 85, donc le rendu est `Dès $85`.
+- Viator publié : **4.8/5** et **3,081** avis. `llms.txt` porte la ligne exacte `4.8/5 on Viator (3,081 reviews)`. Le `PropertyValue` schema et le footer n'émettent que la note, pas le décompte. TripAdvisor reste 5.0 / 1,458.
+
+**Raison** : Elie a confirmé la fermeture à 18 h (alignée sur le Google Business Profile), l'adresse et le téléphone déjà en production, la méthode de vérification vidéo, et la note Viator lue de son côté. D-059 et D-061 enregistraient 4.9 sans décompte parce que la page Viator n'avait pas pu être ouverte. Ce chiffre est remplacé, pas réécrit dans ces décisions.
+
+**Alternative rejetée** : Garder 20 h, laisser la meta FR sans prix, ou publier 4.9 encore. Ajouter le décompte Viator dans l'`AggregateRating` : il resterait confondu avec TripAdvisor.
+
+**Impact** : `site-config.{en,es}.ts` (FR réexporte EN), `SchemaOrg.tsx`, `tours.fr.ts`, `public/llms.txt`, checklist SEO, contrat i18n.
+
+**Invalide si** : Elie corrige la fermeture, l'adresse, ou la note Viator.
+
+---
+
 ## Règles pour ajouter une décision
 
 1. Format strict : `### D-XXX · [SCOPE] Titre court`

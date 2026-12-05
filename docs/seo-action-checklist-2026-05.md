@@ -27,11 +27,11 @@ Le site `casaventuras.com` est techniquement prêt côté code :
 - Nom : **Casa Venturas Adventures**
 - Catégorie principale : **Tour operator**
 - Catégories secondaires : **Adventure sports center**, **Transportation service**
-- Adresse : **274 Calle Canals, San Juan PR 00907** (l'Apt 801 reste privé — ne pas l'inscrire publiquement)
+- Adresse : **1118 Calle Piccioni, San Juan PR 00907**
 - Téléphone : **+1 787 417 8721**
 - Site web : **https://casaventuras.com**
-- Heures : Lun-Dim 7h00-20h00 AST
-- **Vérification** : choisir « courrier postal » (Google envoie une carte avec code, ~5 jours)
+- Heures : Mon–Sun 7:00 AM – 6:00 PM AST
+- **Vérification** : vidéo
 - Après validation : ajouter 20+ photos HD, écrire la description en 750 caractères max
 
 ### ✅ A2. Google Search Console — 30 min

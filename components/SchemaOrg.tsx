@@ -92,6 +92,22 @@ function buildOrganization() {
     url: siteConfig.url,
     email: siteConfig.email,
     telephone: siteConfig.phone,
+    // Google Business Profile: Mon–Sun 7:00 AM – 6:00 PM AST (local, no DST).
+    openingHours: 'Mo-Su 07:00-18:00',
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '07:00',
+      closes: '18:00',
+    },
     logo: {
       '@type': 'ImageObject',
       url: `${siteConfig.url}/icon.png`,
@@ -156,8 +172,9 @@ function buildOrganization() {
         },
       },
     }),
-    // Viator score only. No review count was confirmed, so this stays a
-    // PropertyValue and does not replace the TripAdvisor AggregateRating.
+    // Viator score only. The review count is published in llms.txt and is
+    // not emitted here, so this PropertyValue does not replace the
+    // TripAdvisor AggregateRating.
     ...(siteConfig.viator && {
       additionalProperty: {
         '@type': 'PropertyValue' as const,

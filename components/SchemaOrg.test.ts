@@ -141,6 +141,19 @@ test('Organization publishes the tourism certification without a license number'
   assert.doesNotMatch(cred, /identifier|licenseNumber|credentialId/)
 })
 
+test('TravelAgency opening hours match the Google Business Profile close', () => {
+  const start = source.indexOf('function buildOrganization')
+  const tripStart = source.indexOf('function buildTouristTrip')
+  const org = source.slice(start, tripStart)
+  assert.match(org, /openingHours:\s*'Mo-Su 07:00-18:00'/)
+  assert.match(org, /'@type':\s*'OpeningHoursSpecification'/)
+  assert.match(org, /opens:\s*'07:00'/)
+  assert.match(org, /closes:\s*'18:00'/)
+  assert.match(org, /'Monday'/)
+  assert.match(org, /'Sunday'/)
+  assert.doesNotMatch(org, /20:00|8:00 PM/)
+})
+
 test('Viator rating stays beside the TripAdvisor aggregateRating', () => {
   assert.match(source, /name:\s*'Viator rating'/)
   assert.match(source, /value:\s*siteConfig\.viator\.rating/)

@@ -42,7 +42,7 @@ const rawTours: Tour[] = [
     level: 'Modéré',
     pickup: "Prise en charge à l'hôtel incluse depuis tout hôtel de la zone de San Juan",
     description: "Toboggans naturels, vasques profondes, lianes et sentiers boueux en jungle. Votre guide local ouvre les coins cachés. Transport depuis votre hôtel inclus.",
-    seoDescription: "Excursion El Yunque depuis San Juan — cascades naturelles, vasques de rivière, randonnée guidée en forêt tropicale. Guide local, transport hôtel inclus.",
+    seoDescription: "Excursion El Yunque depuis San Juan — cascades naturelles, vasques de rivière, randonnée en forêt tropicale. Guide local, transport hôtel inclus. Dès ${price}.",
     highlights: [
       'Toboggan naturel creusé dans la rivière de la forêt tropicale',
       'Vasques profondes en eau cristalline pour nager sous la canopée',
