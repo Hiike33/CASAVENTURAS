@@ -12,7 +12,7 @@ export const siteConfig: SiteConfig = {
   phone: '+1 787 417 8721',
   whatsapp: 'https://wa.me/17874178721',
   location: 'San Juan, Puerto Rico',
-  hours: 'Mon–Sun · 7:00 AM – 8:00 PM AST',
+  hours: 'Mon–Sun · 7:00 AM – 6:00 PM AST',
   url: 'https://casaventuras.com',
   ogImage: '/images/og/casa-ventura-adventures.png',
   // Registered legal name from the Puerto Rico LLC filing
@@ -34,7 +34,7 @@ export const siteConfig: SiteConfig = {
     longitude: -66.0741193,
   },
   viator: {
-    rating: 4.9,
+    rating: 4.8,
   },
   certification: {
     recognizedBy: 'Puerto Rico Tourism Company',

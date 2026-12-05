@@ -36,7 +36,7 @@ const messagesDir = resolve(here, '../../../messages')
 function assertOfficeFacts(config: typeof en, label: string) {
   assert.deepEqual(config.registeredAddress, OFFICE, `${label} office address`)
   assert.deepEqual(config.geo, OFFICE_GEO, `${label} office coordinates`)
-  assert.equal(config.viator?.rating, 4.9, `${label} Viator rating`)
+  assert.equal(config.viator?.rating, 4.8, `${label} Viator rating`)
   assert.deepEqual(Object.keys(config.viator ?? {}).sort(), ['rating'], `${label} Viator has no review count`)
   assert.equal(config.certification?.recognizedBy, CERTIFIER, `${label} certifier`)
   assert.deepEqual(
@@ -56,6 +56,14 @@ function assertOfficeFacts(config: typeof en, label: string) {
   assert.equal('foundingDate' in config, false, `${label} founding stays unset`)
   assert.doesNotMatch(config.location, /Piccioni|1118/, `${label} public location is not the office street`)
 }
+
+test('public hours close at 6:00 PM AST in EN, ES, and FR', () => {
+  assert.equal(en.hours, 'Mon–Sun · 7:00 AM – 6:00 PM AST')
+  assert.equal(es.hours, 'Lun–Dom · 7:00 AM – 6:00 PM AST')
+  assert.equal(fr.hours, en.hours)
+  assert.doesNotMatch(en.hours, /8:00 PM/)
+  assert.doesNotMatch(es.hours, /8:00 PM/)
+})
 
 test('EN, ES, and FR site config publish the same office facts', () => {
   assertOfficeFacts(en, 'en')

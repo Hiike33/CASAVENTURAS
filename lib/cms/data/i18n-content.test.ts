@@ -361,6 +361,7 @@ test('tours.seoDescription: present, length [100,160], keyword + location covera
 test('el yunque seoDescription keeps a dollar sign in front of the price token', () => {
   assert.match(toursEn.find(t => t.slug === 'el-yunque')!.seoDescription!, /From \$\{price\}\./)
   assert.match(toursEs.find(t => t.slug === 'el-yunque')!.seoDescription!, /Desde \$\{price\}\./)
+  assert.match(toursFr.find(t => t.slug === 'el-yunque')!.seoDescription!, /Dès \$\{price\}\./)
 })
 
 test('catamaran seoDescription names Palmas del Mar (Humacao) as the departure', () => {
