@@ -50,6 +50,24 @@ test('articles relatedTourSlug is a known tour or undefined', () => {
   }
 })
 
+test('how-many-days guide states the El Yunque tour as 4–5 hours', () => {
+  const slug = 'how-many-days-in-san-juan-puerto-rico'
+  const body = (list: typeof articlesEn) => {
+    const article = list.find(a => a.slug === slug)
+    assert.ok(article, slug)
+    return JSON.stringify(article.body)
+  }
+  const en = body(articlesEn)
+  const es = body(articlesEs)
+  const fr = body(articlesFr)
+  assert.match(en, /4 to 5 hours including hotel pickup/)
+  assert.match(es, /de 4 a 5 horas/)
+  assert.match(fr, /4 à 5 heures/)
+  assert.doesNotMatch(en, /8 AM, back by 4 PM/)
+  assert.doesNotMatch(es, /recogemos a las 8:00, regreso a las 16:00/)
+  assert.doesNotMatch(fr, /récupérons à 8 h, retour à 16 h/)
+})
+
 // metaDescription length enforced: 100-170 chars keeps Google from
 // truncating the SERP snippet.
 test('articles metaDescription is within SEO length bounds (100-170 chars)', () => {

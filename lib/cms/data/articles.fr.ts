@@ -424,7 +424,7 @@ export const articles: Article[] = [
       { kind: 'h2', text: 'Itinéraire 3 jours (le « long week-end »)' },
       {
         kind: 'p',
-        html: 'Jour 1 : arrivée en milieu de journée, installation à Condado ou dans le Vieux San Juan, balade en soirée à travers les fortifications coloniales et dîner à La Placita. Jour 2 : journée complète en forêt humide à El Yunque (nous récupérons à 8 h, retour à 16 h). Jour 3 : matinée plage (Condado, Ocean Park, ou court trajet vers Piñones), cours de salsa rooftop en fin d’après-midi, vol du soir. Trois jours suffisent pour un avant-goût.',
+        html: 'Jour 1 : arrivée en milieu de journée, installation à Condado ou dans le Vieux San Juan, balade en soirée à travers les fortifications coloniales et dîner à La Placita. Jour 2 : tour El Yunque en forêt humide, 4 à 5 heures, prise en charge à l’hôtel et retour à San Juan inclus. Jour 3 : matinée plage (Condado, Ocean Park, ou court trajet vers Piñones), cours de salsa rooftop en fin d’après-midi, vol du soir. Trois jours suffisent pour un avant-goût.',
       },
       { kind: 'h2', text: 'Itinéraire 5 jours (la durée recommandée)' },
       {

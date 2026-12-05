@@ -16,6 +16,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tours } from '../lib/cms/data/tours.en.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const source = readFileSync(resolve(here, 'SchemaOrg.tsx'), 'utf-8')
@@ -174,4 +175,23 @@ test('SCHEMA_LANG map covers all 3 locales (en/es/fr → BCP-47)', () => {
   assert.match(source, /en:\s*'en-US'/)
   assert.match(source, /es:\s*'es-PR'/)
   assert.match(source, /fr:\s*'fr-FR'/)
+})
+
+test('toISO8601Duration keeps the upper bound (El Yunque 4–5h → PT5H)', () => {
+  // The function is not exported (SchemaOrg.tsx cannot be imported under
+  // node --test). Lock the implementation and apply the same rule to the
+  // CMS string so a duration edit cannot silently emit PT4H or PT7H.
+  assert.match(
+    source,
+    /return `PT\$\{Math\.max\(\.\.\.hours\.map\(Number\)\)\}H`/,
+    'duration must stay the upper bound of every hour number',
+  )
+  const ey = tours.find(t => t.slug === 'el-yunque')
+  const salsa = tours.find(t => t.slug === 'salsa')
+  assert.ok(ey && salsa)
+  const hours = ey.duration.match(/\d+/g)
+  assert.ok(hours)
+  assert.equal(ey.duration, '4–5h')
+  assert.equal(`PT${Math.max(...hours.map(Number))}H`, 'PT5H')
+  assert.equal(salsa.duration, '1h')
 })
