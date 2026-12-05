@@ -162,7 +162,7 @@ export default async function Home({ params }: Props) {
                   {tour.category.split(' · ')[0]}
                 </span>
               </div>
-              <TourCard tour={tour} featured={i === 0} />
+              <TourCard tour={tour} featured={i === 0} locale={locale} />
             </div>
           ))}
           <div className="border-t border-[#e5e5e5]" aria-hidden />

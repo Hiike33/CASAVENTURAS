@@ -13,6 +13,8 @@ import StickyMobileCTA from '@/components/StickyMobileCTA'
 import HeroVideo from '@/components/HeroVideo'
 import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
+import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
+import { seeLivePrices } from '@/lib/bokun/see-live-prices'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { routing, type Locale } from '@/i18n/routing'
 
@@ -143,7 +145,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     // {price} in seoDescription is filled from the Bokun-enriched tour.price
     // (live catalog, then the committed snapshot). No fixed dollar amount.
-    description: (tour.seoDescription ?? tour.description).replaceAll('{price}', String(tour.price)),
+    description: (tour.seoDescription ?? tour.description).replaceAll(
+      '{price}',
+      tour.priceSuppressed ? seeLivePrices(locale) : String(tour.price),
+    ),
     alternates: localizedAlternates('/tours/salsa', locale as Locale, siteConfig.url),
     openGraph: {
       title: tour.name,
@@ -220,7 +225,7 @@ export default async function SalsaPage({ params }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#e8e8e8]">
         {[
-          { n: `$${tour.price}`, l: t.perPerson },
+          { n: displayedAmount(tour, locale), l: t.perPerson },
           { n: tour.duration, l: t.durationLabel },
           { n: '5 PM', l: t.daily },
           { n: t.beginner, l: t.noExperience },
@@ -347,7 +352,7 @@ export default async function SalsaPage({ params }: Props) {
               <div>
                 <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#248D6C] mb-1">{x.category}</p>
                 <p className="text-[#111] text-[18px] font-light">{x.name}</p>
-                <p className="text-[#1C6E54] text-[12px] mt-1">{t.fromPrice.replace('{price}', String(x.price))}</p>
+                <p className="text-[#1C6E54] text-[12px] mt-1">{formatFromPrice(t.fromPrice, x, locale)}</p>
               </div>
             </Link>
           ))}

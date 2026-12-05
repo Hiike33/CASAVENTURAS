@@ -2,8 +2,8 @@ import type { Tour, Review, SiteConfig, FAQ, Guide } from '@/lib/types/cms'
 import type { CMSAdapter } from './adapter'
 import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
-import { applyHourlyPrices, resolvePriceTokens } from '@/lib/bokun/hourly-prices'
-import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { applyPublicPrices, resolvePriceTokens } from '@/lib/bokun/hourly-prices'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 // Static imports per locale. Next.js / Webpack tree-shake the ones that are
@@ -38,25 +38,33 @@ const DATA = {
 
 const DEFAULT_LOCALE: Locale = 'en'
 
-async function withHourlyPrices(tours: Tour[]): Promise<Tour[]> {
-  const hourly = await getRequestHourlyPrices()
-  return applyHourlyPrices(tours, hourly).map(withResolvedSeoPrice)
+async function withHourlyPrices(tours: Tour[], locale: Locale): Promise<Tour[]> {
+  const sources = await getRequestPriceSources()
+  return applyPublicPrices(tours, sources.hourly, sources.lastKnown).map(tour =>
+    withResolvedSeoPrice(tour, locale),
+  )
 }
 
-function withHourlyFaqCopy(faqs: readonly FAQ[], hourly: Awaited<ReturnType<typeof getRequestHourlyPrices>>): FAQ[] {
+function withHourlyFaqCopy(
+  faqs: readonly FAQ[],
+  sources: Awaited<ReturnType<typeof getRequestPriceSources>>,
+  locale: Locale,
+): FAQ[] {
   const snapshot = bokunSnapshot as BokunSnapshotMap
+  const options = { lastKnown: sources.lastKnown, locale }
   return faqs.map(faq => ({
     ...faq,
-    question: resolvePriceTokens(faq.question, hourly, snapshot),
-    answer: resolvePriceTokens(faq.answer, hourly, snapshot),
+    question: resolvePriceTokens(faq.question, sources.hourly, snapshot, options),
+    answer: resolvePriceTokens(faq.answer, sources.hourly, snapshot, options),
   }))
 }
 
 /**
  * LocalAdapter — reads from static TypeScript files in lib/cms/data/.
  *
- * Default adapter: CMS copy is bundled at build time. Tour prices prefer the
- * hourly KV document and fall back to the snapshot file. When plugging a real
+ * Default adapter: CMS copy is bundled at build time. Tour prices prefer a
+ * fresh hourly KV document, then last-known, and hide the amount when the
+ * only source left is older than 7 days. When plugging a real
  * CMS, create e.g. SanityAdapter/ContentfulAdapter implementing the same
  * CMSAdapter interface and swap via lib/cms/index.ts.
  *
@@ -64,8 +72,8 @@ function withHourlyFaqCopy(faqs: readonly FAQ[], hourly: Awaited<ReturnType<type
  * are handled at the file level (tours.fr.ts just re-exports tours.en.ts
  * until a proper French translation lands).
  *
- * Tour prices prefer the hourly KV document and fall back to the snapshot
- * file. Checkout does not read that document.
+ * Tour prices prefer a fresh hourly KV document, then last-known. Checkout
+ * does not read that document.
  */
 export class LocalAdapter implements CMSAdapter {
   async getTours(locale: Locale = DEFAULT_LOCALE): Promise<Tour[]> {
@@ -73,7 +81,7 @@ export class LocalAdapter implements CMSAdapter {
       DATA[locale].tours.tours,
       bokunSnapshot as BokunSnapshotMap,
     )
-    return withHourlyPrices(enriched)
+    return withHourlyPrices(enriched, locale)
   }
 
   async getTour(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<Tour | null> {
@@ -83,7 +91,7 @@ export class LocalAdapter implements CMSAdapter {
     )
     const match = enriched.find(t => t.slug === slug)
     if (!match) return null
-    const [priced] = await withHourlyPrices([match])
+    const [priced] = await withHourlyPrices([match], locale)
     return priced ?? match
   }
 
@@ -99,10 +107,10 @@ export class LocalAdapter implements CMSAdapter {
   }
 
   async getFaqs(tourSlug?: string, locale: Locale = DEFAULT_LOCALE): Promise<FAQ[]> {
-    const hourly = await getRequestHourlyPrices()
+    const sources = await getRequestPriceSources()
     const { generalFaqs, tourFaqs } = DATA[locale].faqs
-    if (!tourSlug) return withHourlyFaqCopy(generalFaqs, hourly)
-    return withHourlyFaqCopy(tourFaqs[tourSlug] ?? [], hourly)
+    if (!tourSlug) return withHourlyFaqCopy(generalFaqs, sources, locale)
+    return withHourlyFaqCopy(tourFaqs[tourSlug] ?? [], sources, locale)
   }
 
   async getGuides(tourSlug?: string, locale: Locale = DEFAULT_LOCALE): Promise<Guide[]> {
@@ -112,7 +120,9 @@ export class LocalAdapter implements CMSAdapter {
   }
 }
 
-// Display prices come from the hourly KV document, then the snapshot file.
+// Display prices come from the hourly KV document, then last-known. The
+// snapshot file has no hourly timestamp and is not shown once it is the
+// only source left.
 // The per-request live starting-price helper stays available for the booking
 // form (/api/bokun/starting-price) and is not applied here. Checkout reads
 // Bókun at submit time and does not use this adapter's price.

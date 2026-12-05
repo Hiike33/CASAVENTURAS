@@ -3,15 +3,16 @@ import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { toursForHourly } from '@/lib/cms/client'
-import { useHourlyPricePayload } from '@/components/HourlyPriceProvider'
+import { usePriceSources } from '@/components/HourlyPriceProvider'
+import { displayedAmount } from '@/lib/bokun/public-price'
 import type { Locale } from '@/i18n/routing'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 
 export default function Nav() {
   const t = useTranslations('Nav')
   const locale = useLocale() as Locale
-  const hourlyPrices = useHourlyPricePayload()
-  const tours = toursForHourly(locale, hourlyPrices)
+  const priceSources = usePriceSources()
+  const tours = toursForHourly(locale, priceSources)
 
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -81,7 +82,7 @@ export default function Nav() {
                       <p className="text-[#111] text-[13px] font-light">{tour.shortName}</p>
                     </div>
                     <span className="text-[11px] font-light text-[#888] group-hover/item:text-[#248D6C] transition-colors">
-                      ${tour.price} →
+                      {displayedAmount(tour, locale)} →
                     </span>
                   </Link>
                 ))}
@@ -155,7 +156,7 @@ export default function Nav() {
                   <p className="text-[9px] font-medium tracking-[0.14em] uppercase text-[#248D6C] mb-0.5">{tour.category}</p>
                   <p className="text-[#111] text-[14px] font-light">{tour.shortName}</p>
                 </div>
-                <span className="text-[12px] font-light text-[#888]">${tour.price}</span>
+                <span className="text-[12px] font-light text-[#888]">{displayedAmount(tour, locale)}</span>
               </Link>
             ))}
           </div>

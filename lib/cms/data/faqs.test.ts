@@ -35,27 +35,33 @@ test('generalFaqs pickup answer keeps a price token instead of a hardcoded amoun
   assert.match(faq.answer, /\{\{price:el-yunque\}\}\/person/)
 })
 
-test('pickup answer prefers the hourly price and falls back to the snapshot', () => {
+const NOW = new Date('2026-12-05T12:00:00.000Z')
+
+test('pickup answer prefers the hourly price and hides a snapshot-only amount', () => {
   const faq = generalFaqs.find(f => f.question === 'Do you include hotel pickup?')
   assert.ok(faq)
-  assert.match(resolvePriceTokens(faq.answer, hourly, snapshot), /\$91\/person/)
-  assert.match(resolvePriceTokens(faq.answer, null, snapshot), /\$77\/person/)
+  assert.match(resolvePriceTokens(faq.answer, hourly, snapshot, { now: NOW }), /\$91\/person/)
+  assert.match(resolvePriceTokens(faq.answer, null, snapshot, { now: NOW }), /See live prices/)
+  assert.doesNotMatch(resolvePriceTokens(faq.answer, null, snapshot, { now: NOW }), /\$77/)
 })
 
 test('tourFaqs.catamaran price question is the flat boat price, not per person', () => {
   const cases = [
     {
       faqs: tourFaqs,
+      locale: 'en' as const,
       boat: /whole boat/,
       perPerson: /per person/i,
     },
     {
       faqs: tourFaqsEs,
+      locale: 'es' as const,
       boat: /todo el barco/,
       perPerson: /por persona/i,
     },
     {
       faqs: tourFaqsFr,
+      locale: 'fr' as const,
       boat: /tout le bateau/,
       perPerson: /par personne/i,
     },
@@ -67,15 +73,17 @@ test('tourFaqs.catamaran price question is the flat boat price, not per person',
       catamaran: { price: 2100, pricedPerPerson: false, currency: 'USD', productId: 1134501 },
     },
   }
-  for (const { faqs, boat, perPerson } of cases) {
+  for (const { faqs, locale, boat, perPerson } of cases) {
     const faq = faqs['catamaran'].find(f => f.id === 'cat-inclusions')
     assert.ok(faq, 'catamaran inclusions FAQ must exist')
     assert.match(faq.question, /\{\{price:catamaran\}\}/)
     assert.match(faq.question, boat)
     assert.doesNotMatch(faq.question, perPerson)
-    assert.match(resolvePriceTokens(faq.question, hourlyBoat, snapshot), /\$2100/)
-    assert.match(resolvePriceTokens(faq.question, null, snapshot), /\$2000/)
-    assert.doesNotMatch(resolvePriceTokens(faq.question, null, snapshot), perPerson)
+    assert.match(resolvePriceTokens(faq.question, hourlyBoat, snapshot, { now: NOW }), /\$2100/)
+    const hidden = resolvePriceTokens(faq.question, null, snapshot, { now: NOW, locale })
+    assert.match(hidden, /See live prices|Ver precios en vivo|Voir les prix en direct/)
+    assert.doesNotMatch(hidden, /\$2000/)
+    assert.doesNotMatch(hidden, perPerson)
   }
 })
 

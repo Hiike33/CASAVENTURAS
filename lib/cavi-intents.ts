@@ -7,6 +7,7 @@ import { faqById as faqByIdEn } from './cms/data/faqs.en.ts'
 import { faqById as faqByIdEs } from './cms/data/faqs.es.ts'
 import { faqById as faqByIdFr } from './cms/data/faqs.fr.ts'
 import { resolveDisplayAmount, resolvePriceTokens, type HourlyPricePayload } from './bokun/hourly-prices.ts'
+import { seeLivePrices } from './bokun/see-live-prices.ts'
 import type { BokunSnapshotMap } from './bokun/snapshot.ts'
 
 // Deterministic multilingual intent matcher for Cavi. No LLM.
@@ -31,10 +32,12 @@ export type CaviReply = {
   ctas?: CaviCta[]
 }
 
-/** Hourly KV prices plus the snapshot used when KV has no entry for a slug. */
+/** Hourly KV prices, the last-known copy, and the snapshot file. */
 export type CaviPriceContext = {
   hourly: HourlyPricePayload | null
+  lastKnown?: HourlyPricePayload | null
   snapshot: BokunSnapshotMap
+  now?: Date
 }
 
 // Guided navigation tree. Cavi ships without a free-text input
@@ -558,11 +561,12 @@ function priceLines(locale: Locale, prices: CaviPriceContext | null) {
         ? resolveDisplayAmount(t.slug, prices.hourly, prices.snapshot, {
             price: t.price,
             pricedPerPerson: t.pricedPerPerson,
-          })
-        : { price: t.price, pricedPerPerson: t.pricedPerPerson !== false }
-      const price = resolved?.price ?? t.price
-      const perPerson = resolved ? resolved.pricedPerPerson : t.pricedPerPerson !== false
-      return `• ${t.name}: $${price}/${priceUnit(locale, perPerson)} (${t.duration}, ${t.groupSize})`
+          }, { lastKnown: prices.lastKnown, now: prices.now })
+        : null
+      if (!resolved) {
+        return `• ${t.name}: ${seeLivePrices(locale)} (${t.duration}, ${t.groupSize})`
+      }
+      return `• ${t.name}: $${resolved.price}/${priceUnit(locale, resolved.pricedPerPerson)} (${t.duration}, ${t.groupSize})`
     })
     .join('\n')
 }
@@ -695,7 +699,13 @@ export function matchIntent(message: string, locale?: Locale, prices?: CaviPrice
       if (intent.faqId) {
         const faq = FAQS[effective][intent.faqId]
         if (faq) {
-          const text = prices ? resolvePriceTokens(faq.answer, prices.hourly, prices.snapshot) : faq.answer
+          const text = prices
+            ? resolvePriceTokens(faq.answer, prices.hourly, prices.snapshot, {
+                lastKnown: prices.lastKnown,
+                now: prices.now,
+                locale: effective,
+              })
+            : faq.answer
           return {
             text,
             suggestions: getFollowups(intent.id, effective, message),

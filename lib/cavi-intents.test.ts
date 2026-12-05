@@ -240,24 +240,30 @@ test('matchIntent preserves hand-picked suggestions on composed replies', () => 
   assert.ok(r.suggestions!.some(s => /included|catamaran/i.test(s)))
 })
 
-test('price overview uses the snapshot price and prices the catamaran per boat', () => {
-  for (const [locale, probe, boat] of [
-    ['en', 'how much does it all cost?', '/boat'],
-    ['es', '¿cuánto cuesta?', '/barco'],
-    ['fr', 'combien ça coûte ?', '/bateau'],
+test('price overview hides the snapshot amount when KV is missing', () => {
+  const phrase = {
+    en: 'See live prices',
+    es: 'Ver precios en vivo',
+    fr: 'Voir les prix en direct',
+  }
+  for (const [locale, probe] of [
+    ['en', 'how much does it all cost?'],
+    ['es', '¿cuánto cuesta?'],
+    ['fr', 'combien ça coûte ?'],
   ] as const) {
     const r = matchIntent(probe, locale)
     const cat = r.text.split('\n').find(line => /catamaran|catamarán/i.test(line))
     assert.ok(cat, `${locale}: catamaran line missing`)
-    assert.match(cat, new RegExp(`\\$\\d+${boat}`))
-    assert.doesNotMatch(cat, /\$249\b/)
+    assert.match(cat, new RegExp(phrase[locale]))
+    assert.doesNotMatch(cat, /\$\d/)
     assert.doesNotMatch(r.text, /\$89\b/)
-    assert.doesNotMatch(r.text, /per person:|por persona:|par personne :/)
+    assert.doesNotMatch(r.text, /\$249\b/)
   }
 })
 
-test('price overview prefers hourly KV and prices the catamaran per boat', () => {
+test('price overview prefers a fresh hourly price and hides snapshot-only tours', () => {
   const r = matchIntent('how much does it all cost?', 'en', {
+    now: new Date('2026-12-05T12:00:00.000Z'),
     hourly: {
       v: 1,
       updatedAt: '2026-12-05T00:00:00.000Z',
@@ -285,12 +291,13 @@ test('price overview prefers hourly KV and prices the catamaran per boat', () =>
     },
   })
   assert.match(r.text, /\$91\/person/)
-  assert.match(r.text, /\$2000\/boat/)
+  assert.match(r.text, /See live prices/)
+  assert.doesNotMatch(r.text, /\$2000/)
+  assert.doesNotMatch(r.text, /\$22\/person/)
   assert.doesNotMatch(r.text, /\/booking|\/reserva|\/réservation/)
-  assert.match(r.text, /\$22\/person/)
 })
 
-test('faq reply replaces the price token from the snapshot when KV is empty', () => {
+test('faq reply hides the price token when KV is empty', () => {
   const r = matchIntent('do you include hotel pickup?', 'en', {
     hourly: null,
     snapshot: {
@@ -306,7 +313,8 @@ test('faq reply replaces the price token from the snapshot when KV is empty', ()
       },
     },
   })
-  assert.match(r.text, /\$77\/person/)
+  assert.match(r.text, /See live prices/)
+  assert.doesNotMatch(r.text, /\$77/)
   assert.doesNotMatch(r.text, /\{\{price:/)
 })
 

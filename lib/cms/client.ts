@@ -1,7 +1,7 @@
 import type { Tour, SiteConfig, LegalPage, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
 import { enrichToursWithSnapshot, type BokunSnapshotMap } from '@/lib/bokun/snapshot'
-import { applyHourlyPrices, type HourlyPricePayload } from '@/lib/bokun/hourly-prices'
+import { applyPublicPrices, type HourlyPricePayload } from '@/lib/bokun/hourly-prices'
 import { withResolvedSeoPrice } from '@/lib/bokun/display-price'
 
 import { tours as toursEn } from './data/tours.en'
@@ -33,9 +33,9 @@ const ENRICHED: Record<Locale, Tour[]> = {
 }
 
 const TOURS: Record<Locale, Tour[]> = {
-  en: ENRICHED.en.map(withResolvedSeoPrice),
-  es: ENRICHED.es.map(withResolvedSeoPrice),
-  fr: ENRICHED.fr.map(withResolvedSeoPrice),
+  en: ENRICHED.en.map(tour => withResolvedSeoPrice(tour, 'en')),
+  es: ENRICHED.es.map(tour => withResolvedSeoPrice(tour, 'es')),
+  fr: ENRICHED.fr.map(tour => withResolvedSeoPrice(tour, 'fr')),
 }
 
 const CONFIG: Record<Locale, SiteConfig> = {
@@ -49,13 +49,21 @@ export function toursFor(locale: Locale): Tour[] {
 }
 
 /**
- * Snapshot tours with the hourly KV prices applied. A null payload (KV empty
- * or unread) returns the stable snapshot list from toursFor().
+ * Snapshot tours with the fresh KV price applied. Hourly wins, then a
+ * last-known document inside 7 days. When neither is fresh the amount is
+ * suppressed and meta drops "From $X".
  */
-export function toursForHourly(locale: Locale, hourly: HourlyPricePayload | null | undefined): Tour[] {
-  if (!hourly) return toursFor(locale)
+export function toursForHourly(
+  locale: Locale,
+  sources:
+    | { hourly?: HourlyPricePayload | null; lastKnown?: HourlyPricePayload | null }
+    | null
+    | undefined,
+): Tour[] {
   const base = ENRICHED[locale] ?? ENRICHED.en
-  return applyHourlyPrices(base, hourly).map(withResolvedSeoPrice)
+  return applyPublicPrices(base, sources?.hourly ?? null, sources?.lastKnown ?? null).map(tour =>
+    withResolvedSeoPrice(tour, locale),
+  )
 }
 
 export function siteConfigFor(locale: Locale): SiteConfig {

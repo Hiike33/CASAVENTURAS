@@ -49,6 +49,15 @@ test('El Yunque TouristTrip emits the Viator alternateName only', () => {
   )
 })
 
+test('buildTouristTrip omits Offer.price when the display price is suppressed', () => {
+  assert.match(source, /tourOffer\(/)
+  assert.doesNotMatch(
+    touristTripBlock,
+    /price:\s*tour\.price/,
+    'Offer.price must come from tourOffer so a suppressed price can omit it',
+  )
+})
+
 test('buildTouristTrip does NOT emit review[] (GSC parent-type fix preserved)', () => {
   // TouristTrip is NOT in Google's accepted-parent list for review/
   // aggregateRating snippets. Re-adding `review:` here will resurrect

@@ -6,7 +6,7 @@ import { routing } from '@/i18n/routing'
 import './globals.css'
 import BokunScript from '@/components/BokunScript'
 import HourlyPriceProvider from '@/components/HourlyPriceProvider'
-import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import AttributionCapture from '@/components/AttributionCapture'
 import CookieConsentBanner from '@/components/CookieConsentBanner'
@@ -109,14 +109,14 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
-  const hourlyPrices = await getRequestHourlyPrices()
+  const priceSources = await getRequestPriceSources()
 
   return (
     <html lang={locale}>
       <body>
         <div className="scroll-progress-bar" aria-hidden />
         <NextIntlClientProvider>
-          <HourlyPriceProvider payload={hourlyPrices}>
+          <HourlyPriceProvider hourly={priceSources.hourly} lastKnown={priceSources.lastKnown}>
             {children}
             <CookieConsentBanner />
           </HourlyPriceProvider>

@@ -227,30 +227,29 @@ test('extractRetailPrice returns null instead of inventing a price', () => {
   assert.equal(extractRetailPrice(null, []), null)
 })
 
-test('resolveDisplayAmount prefers KV, then snapshot, then the CMS number', () => {
-  assert.deepEqual(resolveDisplayAmount('el-yunque', saved, snapshot, { price: 89 }), {
+const NOW = new Date('2026-12-05T12:00:00.000Z')
+
+test('resolveDisplayAmount prefers a fresh hourly price and hides snapshot-only amounts', () => {
+  assert.deepEqual(resolveDisplayAmount('el-yunque', saved, snapshot, { price: 89 }, { now: NOW }), {
     price: 91,
     pricedPerPerson: true,
   })
-  assert.deepEqual(resolveDisplayAmount('salsa', null, snapshot, { price: 65 }), {
-    price: 22,
-    pricedPerPerson: true,
-  })
-  assert.deepEqual(resolveDisplayAmount('catamaran', null, snapshot), {
-    price: 2000,
-    pricedPerPerson: false,
-  })
-  assert.deepEqual(resolveDisplayAmount('missing', null, {}, { price: 65, pricedPerPerson: true }), {
-    price: 65,
-    pricedPerPerson: true,
-  })
-  assert.equal(resolveDisplayAmount('missing', null, {}), null)
+  assert.equal(resolveDisplayAmount('salsa', null, snapshot, { price: 65 }, { now: NOW }), null)
+  assert.equal(resolveDisplayAmount('catamaran', null, snapshot, undefined, { now: NOW }), null)
+  assert.equal(resolveDisplayAmount('missing', null, {}, { price: 65, pricedPerPerson: true }, { now: NOW }), null)
+  assert.equal(resolveDisplayAmount('missing', null, {}, undefined, { now: NOW }), null)
 })
 
-test('resolvePriceTokens substitutes the saved price and leaves unknown tokens', () => {
+test('resolvePriceTokens substitutes a fresh price and hides a snapshot-only token', () => {
   const text = 'From ${{price:el-yunque}} and ${{price:unknown}}.'
-  assert.equal(resolvePriceTokens(text, saved, snapshot), 'From $91 and ${{price:unknown}}.')
-  assert.equal(resolvePriceTokens('pickup ${{price:el-yunque}}/person', null, snapshot), 'pickup $77/person')
+  assert.equal(
+    resolvePriceTokens(text, saved, snapshot, { now: NOW }),
+    'From $91 and See live prices.',
+  )
+  assert.equal(
+    resolvePriceTokens('pickup ${{price:el-yunque}}/person', null, snapshot, { now: NOW }),
+    'pickup See live prices/person',
+  )
 })
 
 test('priceCatalogFromSnapshot skips ids that are not positive integers', () => {

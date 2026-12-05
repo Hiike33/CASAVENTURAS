@@ -14,6 +14,7 @@ import StickyMobileCTA from '@/components/StickyMobileCTA'
 import HeroVideo from '@/components/HeroVideo'
 import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
+import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { routing, type Locale } from '@/i18n/routing'
 
@@ -209,7 +210,7 @@ export default async function CatamaranPage({ params }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#e8e8e8]">
         {[
-          { n: `$${tour.price}`, l: tour.pricedPerPerson === false ? t.perBooking : t.perPerson },
+          { n: displayedAmount(tour, locale), l: tour.pricedPerPerson === false ? t.perBooking : t.perPerson },
           { n: tour.duration, l: t.durationLabel },
           { n: tour.groupSize, l: t.guestsMax },
           { n: t.private, l: t.justYourGroup },
@@ -314,7 +315,7 @@ export default async function CatamaranPage({ params }: Props) {
               <div>
                 <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#248D6C] mb-1">{x.category}</p>
                 <p className="text-[#111] text-[18px] font-light">{x.name}</p>
-                <p className="text-[#1C6E54] text-[12px] mt-1">{t.fromPrice.replace('{price}', String(x.price))}</p>
+                <p className="text-[#1C6E54] text-[12px] mt-1">{formatFromPrice(t.fromPrice, x, locale)}</p>
               </div>
             </Link>
           ))}

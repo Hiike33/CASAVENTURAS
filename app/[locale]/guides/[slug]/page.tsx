@@ -9,7 +9,8 @@ import SchemaOrg from '@/components/SchemaOrg'
 import ArticleRenderer from '@/components/ArticleRenderer'
 import { Link } from '@/i18n/navigation'
 import { articleBySlug, articlesFor, siteConfigFor, toursForHourly } from '@/lib/cms/client'
-import { getRequestHourlyPrices } from '@/lib/bokun/request-hourly-prices'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
+import { displayedAmount } from '@/lib/bokun/public-price'
 import { localizedAlternates } from '@/lib/seo/alternates'
 import { routing, type Locale } from '@/i18n/routing'
 
@@ -51,9 +52,9 @@ export default async function ArticlePage({ params }: Props) {
   const article = articleBySlug(locale, slug)
   if (!article) notFound()
   const t = await getTranslations({ locale, namespace: 'Guides' })
-  const hourlyPrices = await getRequestHourlyPrices()
+  const priceSources = await getRequestPriceSources()
   const relatedTour = article.relatedTourSlug
-    ? toursForHourly(locale, hourlyPrices).find(tour => tour.slug === article.relatedTourSlug)
+    ? toursForHourly(locale, priceSources).find(tour => tour.slug === article.relatedTourSlug)
     : undefined
 
   return (
@@ -122,7 +123,7 @@ export default async function ArticlePage({ params }: Props) {
                   </p>
                 </div>
                 <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#248D6C] group-hover:translate-x-0.5 transition-transform">
-                  ${relatedTour.price} →
+                  {displayedAmount(relatedTour, locale)} →
                 </span>
               </Link>
             </aside>

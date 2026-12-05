@@ -11,7 +11,7 @@ import {
   type CaviCategory,
   type Locale,
 } from '@/lib/cavi-intents'
-import { useHourlyPricePayload } from '@/components/HourlyPriceProvider'
+import { usePriceSources } from '@/components/HourlyPriceProvider'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
 
@@ -56,7 +56,7 @@ export default function ChatWidget() {
   const rawLocale = useLocale()
   const locale: Locale = (['en', 'es', 'fr'] as const).includes(rawLocale as Locale) ? (rawLocale as Locale) : 'en'
   const t = useTranslations('ChatWidget')
-  const hourlyPrices = useHourlyPricePayload()
+  const priceSources = usePriceSources()
 
   const [messages, setMessages] = useState<Message[]>([{ role: 'bot', text: t('initial') }])
   const [loading, setLoading] = useState(false)
@@ -78,7 +78,8 @@ export default function ChatWidget() {
     setMessages(prev => [...prev, { role: 'user', text }])
     setLoading(true)
     const reply = matchIntent(text, locale, {
-      hourly: hourlyPrices,
+      hourly: priceSources.hourly,
+      lastKnown: priceSources.lastKnown,
       snapshot: bokunSnapshot as BokunSnapshotMap,
     })
     window.setTimeout(() => {

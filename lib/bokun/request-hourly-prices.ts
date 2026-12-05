@@ -10,8 +10,13 @@
  * callers keep the snapshot file.
  */
 
-import { readHourlyPricePayload, type KvBinding } from './hourly-price-store.ts'
+import { readHourlyPricePayload, readLastKnownPricePayload, type KvBinding } from './hourly-price-store.ts'
 import type { HourlyPricePayload } from './hourly-prices.ts'
+
+export type PriceSources = {
+  hourly: HourlyPricePayload | null
+  lastKnown: HourlyPricePayload | null
+}
 
 const CLOUDFLARE_CONTEXT = Symbol.for('__cloudflare-context__')
 
@@ -23,6 +28,15 @@ function bindingFromContext(): KvBinding | undefined {
   return kv as KvBinding
 }
 
+export async function getRequestPriceSources(): Promise<PriceSources> {
+  const kv = bindingFromContext()
+  const [hourly, lastKnown] = await Promise.all([
+    readHourlyPricePayload(kv),
+    readLastKnownPricePayload(kv),
+  ])
+  return { hourly, lastKnown }
+}
+
 export async function getRequestHourlyPrices(): Promise<HourlyPricePayload | null> {
-  return readHourlyPricePayload(bindingFromContext())
+  return (await getRequestPriceSources()).hourly
 }

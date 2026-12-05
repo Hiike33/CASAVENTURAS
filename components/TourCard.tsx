@@ -1,8 +1,17 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Tour } from '@/lib/tours'
+import { displayedAmount } from '@/lib/bokun/public-price'
 
-export default function TourCard({ tour, featured = false }: { tour: Tour; featured?: boolean }) {
+export default function TourCard({
+  tour,
+  featured = false,
+  locale = 'en',
+}: {
+  tour: Tour
+  featured?: boolean
+  locale?: string
+}) {
   const metaParts = [
     tour.duration,
     tour.groupSize,
@@ -74,8 +83,8 @@ export default function TourCard({ tour, featured = false }: { tour: Tour; featu
 
         <div className="flex flex-row md:flex-col items-end md:items-end gap-6 md:gap-4 flex-shrink-0">
           <div className="text-right">
-            <div className="text-[34px] md:text-[44px] font-light text-white leading-none tracking-tight">
-              ${tour.price}
+            <div className={`${tour.priceSuppressed ? 'text-[18px] md:text-[22px]' : 'text-[34px] md:text-[44px]'} font-light text-white leading-none tracking-tight`}>
+              {displayedAmount(tour, locale)}
             </div>
             <div className="text-[9px] md:text-[10px] text-white/60 mt-2 font-light tracking-wide">
               {tour.priceNote}

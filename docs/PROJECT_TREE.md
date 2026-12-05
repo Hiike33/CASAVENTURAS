@@ -1,8 +1,33 @@
 .
 ├── app
+│   ├── api
+│   │   ├── bokun
+│   │   │   ├── availability
+│   │   │   │   └── route.ts
+│   │   │   ├── checkout
+│   │   │   │   └── submit
+│   │   │   │       └── route.ts
+│   │   │   ├── checkout-context
+│   │   │   │   └── route.ts
+│   │   │   ├── hourly-prices
+│   │   │   │   └── route.ts
+│   │   │   ├── pickup-places
+│   │   │   │   └── route.ts
+│   │   │   ├── promo
+│   │   │   │   └── validate
+│   │   │   │       └── route.ts
+│   │   │   └── starting-price
+│   │   │       └── route.ts
+│   │   ├── contact
+│   │   │   └── route.ts
+│   │   ├── csp-report
+│   │   │   └── route.ts
+│   │   └── geo
+│   │       ├── me
+│   │       │   └── route.ts
+│   │       └── search
+│   │           └── route.ts
 │   ├── [locale]
-│   │   ├── [...rest]
-│   │   │   └── page.tsx
 │   │   ├── contact
 │   │   │   └── page.tsx
 │   │   ├── cookies
@@ -16,11 +41,15 @@
 │   │   │   │   └── page.tsx
 │   │   │   └── page.tsx
 │   │   ├── preview-checkout
-│   │   │   ├── [slug]
+│   │   │   ├── address
 │   │   │   │   └── page.tsx
-│   │   │   └── address
+│   │   │   └── [slug]
 │   │   │       └── page.tsx
 │   │   ├── privacy
+│   │   │   └── page.tsx
+│   │   ├── [...rest]
+│   │   │   └── page.tsx
+│   │   ├── sms
 │   │   │   └── page.tsx
 │   │   ├── terms
 │   │   │   └── page.tsx
@@ -36,35 +65,11 @@
 │   │   ├── layout.tsx
 │   │   ├── not-found.tsx
 │   │   └── page.tsx
-│   ├── api
-│   │   ├── bokun
-│   │   │   ├── availability
-│   │   │   │   └── route.ts
-│   │   │   ├── checkout
-│   │   │   │   └── submit
-│   │   │   │       └── route.ts
-│   │   │   ├── checkout-context
-│   │   │   │   └── route.ts
-│   │   │   ├── hourly-prices
-│   │   │   │   └── route.ts
-│   │   │   ├── pickup-places
-│   │   │   │   └── route.ts
-│   │   │   └── promo
-│   │   │       └── validate
-│   │   │           └── route.ts
-│   │   ├── contact
-│   │   │   └── route.ts
-│   │   ├── csp-report
-│   │   │   └── route.ts
-│   │   └── geo
-│   │       ├── me
-│   │       │   └── route.ts
-│   │       └── search
-│   │           └── route.ts
 │   ├── apple-icon.png
 │   ├── icon.png
 │   ├── not-found.tsx
 │   ├── robots.ts
+│   ├── sitemap.test.ts
 │   └── sitemap.ts
 ├── bin
 │   ├── bin
@@ -79,6 +84,7 @@
 │   │   ├── CustomPickupToggle.tsx
 │   │   ├── DevMockBanner.tsx
 │   │   ├── Field.tsx
+│   │   ├── icons.tsx
 │   │   ├── MeetingPointBlock.tsx
 │   │   ├── PickupCombobox.tsx
 │   │   ├── PricingCategoryRow.tsx
@@ -88,12 +94,12 @@
 │   │   ├── Section.tsx
 │   │   ├── StripeCard.tsx
 │   │   ├── SuccessState.tsx
-│   │   ├── WhatsIncludedPanel.tsx
-│   │   └── icons.tsx
+│   │   └── WhatsIncludedPanel.tsx
 │   ├── AddressAutocomplete.tsx
 │   ├── AgeGate.test.ts
 │   ├── ArticleCard.tsx
 │   ├── ArticleRenderer.tsx
+│   ├── AttributionCapture.tsx
 │   ├── AvailabilityCalendar.test.ts
 │   ├── AvailabilityCalendar.tsx
 │   ├── BokunScript.tsx
@@ -126,7 +132,6 @@
 │   ├── TourViewTracker.tsx
 │   └── YouTubeFacade.tsx
 ├── docs
-│   ├── PROJECT_TREE.md
 │   ├── bokun-create-dedicated-channel.md
 │   ├── bokun-enable-custom-pickup.md
 │   ├── bokun-integration-plan.md
@@ -135,18 +140,10 @@
 │   ├── client-pre-launch-checklist.md
 │   ├── cloudflare-deploy.md
 │   ├── data-retention-plan.md
-│   ├── guide-elie-dns-email-bing.html
-│   ├── guide-elie-dns-email-bing.pdf
 │   ├── i18n-translation-contract.md
 │   ├── livrables-client-2026-05-23.md
-│   ├── livrables-client-2026-05-23.pdf
-│   ├── partenaires-casaventuras-2026.html
-│   ├── partenaires-casaventuras-2026.pdf
-│   ├── pre-launch-audit-report.html
-│   ├── pre-launch-audit-report.pdf
-│   ├── seo-action-checklist-2026-05.md
-│   ├── seo-strategy-elie-2026.html
-│   └── seo-strategy-elie-2026.pdf
+│   ├── PROJECT_TREE.md
+│   └── seo-action-checklist-2026-05.md
 ├── i18n
 │   ├── navigation.ts
 │   ├── request.ts
@@ -172,22 +169,31 @@
 │   │   ├── checkout-prices.ts
 │   │   ├── client.test.ts
 │   │   ├── client.ts
+│   │   ├── display-price.test.ts
+│   │   ├── display-price.ts
+│   │   ├── hourly-price-alert.ts
 │   │   ├── hourly-price-refresh.test.ts
 │   │   ├── hourly-price-refresh.ts
-│   │   ├── hourly-price-store.ts
-│   │   ├── hourly-price-wiring.test.ts
 │   │   ├── hourly-prices.test.ts
+│   │   ├── hourly-price-store.ts
 │   │   ├── hourly-prices.ts
+│   │   ├── hourly-price-wiring.test.ts
+│   │   ├── last-known-prices.test.ts
 │   │   ├── live-prices-cached.ts
 │   │   ├── live-prices.test.ts
 │   │   ├── live-prices.ts
+│   │   ├── product-allowlist.runtime.ts
+│   │   ├── product-allowlist.test.ts
+│   │   ├── product-allowlist.ts
 │   │   ├── promo-devmock.test.ts
 │   │   ├── promo-devmock.ts
 │   │   ├── promo-request.test.ts
 │   │   ├── promo-request.ts
+│   │   ├── public-price.ts
 │   │   ├── refresh-snapshot-deploy.test.ts
 │   │   ├── request-hourly-prices.ts
 │   │   ├── retail-price.ts
+│   │   ├── see-live-prices.ts
 │   │   ├── slot-availability.test.ts
 │   │   ├── slot-availability.ts
 │   │   ├── snapshot-determinism.test.ts
@@ -201,6 +207,8 @@
 │   │   ├── checkout-context-helpers.ts
 │   │   ├── checkout-totals.test.ts
 │   │   ├── checkout-totals.ts
+│   │   ├── promo-guard.test.ts
+│   │   ├── promo-guard.ts
 │   │   ├── seed-qty.test.ts
 │   │   ├── seed-qty.ts
 │   │   ├── submit-helpers.test.ts
@@ -236,10 +244,10 @@
 │   │   │   ├── site-config.fr.ts
 │   │   │   ├── site-config.test.ts
 │   │   │   ├── snapshot-price.ts
-│   │   │   ├── tours-vs-bokun.test.ts
 │   │   │   ├── tours.en.ts
 │   │   │   ├── tours.es.ts
-│   │   │   └── tours.fr.ts
+│   │   │   ├── tours.fr.ts
+│   │   │   └── tours-vs-bokun.test.ts
 │   │   ├── adapter.ts
 │   │   ├── client.ts
 │   │   ├── index.ts
@@ -261,6 +269,7 @@
 │   │   ├── honeypot.ts
 │   │   ├── log-sanitize.test.ts
 │   │   ├── log-sanitize.ts
+│   │   ├── next-version.test.ts
 │   │   ├── rate-limit.test.ts
 │   │   ├── rate-limit.ts
 │   │   ├── same-origin-rules.test.ts
@@ -275,15 +284,16 @@
 │   ├── csp-report.test.ts
 │   ├── csp-report.ts
 │   ├── llms-txt.test.ts
-│   └── tours.ts
+│   ├── public-phone.test.ts
+│   ├── tours.ts
+│   ├── utm.test.ts
+│   └── utm.ts
 ├── messages
 │   ├── en.json
 │   ├── es.json
 │   └── fr.json
 ├── public
 │   ├── images
-│   │   ├── guides
-│   │   │   └── surf-puerto-rico-hero.jpg
 │   │   ├── og
 │   │   │   ├── casa-ventura-adventures.png
 │   │   │   ├── og-1200.jpg
@@ -294,54 +304,17 @@
 │   │   │   ├── hero-home.jpg
 │   │   │   └── hero-salsa.jpg
 │   │   └── tours
-│   │       ├── _free-license-2026-05
-│   │       │   ├── LICENSES.md
-│   │       │   ├── bioluminescent-water-mckinnon.jpg
-│   │       │   └── san-juan-aerial-beiheng-guo.jpg
-│   │       ├── _ta-pool-2026-05
-│   │       │   ├── ey-canyon-rope-aerial.jpg
-│   │       │   ├── ey-group-bamboo-forest.jpg
-│   │       │   ├── ey-mountain-clouds.jpg
-│   │       │   ├── ey-rope-swing-jumper.jpg
-│   │       │   ├── ey-snail-rainforest-floor.jpg
-│   │       │   ├── ey-women-cascade-portrait.jpg
-│   │       │   ├── ey-women-river-splash.jpg
-│   │       │   ├── pr-aerial-beach-lighthouse.jpg
-│   │       │   ├── pr-forest-flag.jpg
-│   │       │   ├── pr-rural-landscape-cows.jpg
-│   │       │   └── salsa-rooftop-puerto-rico-flag.jpg
-│   │       ├── _ta-salsa-2026-05
-│   │       │   ├── pr-old-san-juan-sunset-street.jpg
-│   │       │   ├── salsa-beach-group-sunset.jpg
-│   │       │   ├── salsa-beach-palms-sunset.jpg
-│   │       │   ├── salsa-couple-club-night.jpg
-│   │       │   ├── salsa-couple-lagoon-golden-hour.jpg
-│   │       │   ├── salsa-deck-group-pavilion.jpg
-│   │       │   ├── salsa-i-love-pr-sign-couple.jpg
-│   │       │   ├── salsa-pavilion-wide-shot.jpg
-│   │       │   ├── salsa-rooftop-instructor-students.jpg
-│   │       │   ├── salsa-rooftop-leopard-pr-flag.jpg
-│   │       │   ├── salsa-rooftop-skyline-vista.jpg
-│   │       │   ├── salsa-women-tropical-garden.jpg
-│   │       │   └── salsa-women-turn-night.jpg
 │   │       ├── catamaran
-│   │       │   ├── CatamaranGroup.png
 │   │       │   ├── bali1-hd.jpg
 │   │       │   ├── bali2-hd.jpg
 │   │       │   ├── bali3-hd.jpg
 │   │       │   ├── bali4-hd.jpg
 │   │       │   ├── bali5-hd.jpg
 │   │       │   ├── bathroom-hd.jpg
+│   │       │   ├── CatamaranGroup.png
 │   │       │   ├── customer1-hd.jpg
 │   │       │   └── customer2-hd.jpg
 │   │       ├── el-yunque
-│   │       │   ├── ta-2026-05
-│   │       │   │   ├── ta-cover-1.jpg
-│   │       │   │   ├── ta-cover-2.jpg
-│   │       │   │   ├── ta-cover-3.jpg
-│   │       │   │   ├── ta-cover-4.jpg
-│   │       │   │   ├── ta-cover-5.jpg
-│   │       │   │   └── ta-cover-6.jpg
 │   │       │   ├── dsc8267-hd.jpg
 │   │       │   ├── dsc8278-hd.jpg
 │   │       │   ├── dsc8314-hd.jpg
@@ -361,10 +334,8 @@
 │   ├── videos
 │   │   ├── hero-catamaran.av1.mp4
 │   │   ├── hero-catamaran.mp4
-│   │   ├── hero-catamaran.original.mp4
 │   │   ├── hero-el-yunque.av1.mp4
 │   │   ├── hero-el-yunque.mp4
-│   │   ├── hero-el-yunque.original.mp4
 │   │   ├── hero-home.av1.mp4
 │   │   ├── hero-home.mp4
 │   │   ├── hero-salsa.av1.mp4
@@ -377,20 +348,19 @@
 ├── workers
 │   └── index.ts
 ├── CLAUDE.md
-├── STRUCTURE.md
-├── Untitled
 ├── decisions.md
 ├── middleware.ts
-├── next-env.d.ts
 ├── next.config.js
 ├── open-next.config.ts
-├── package-lock.json
 ├── package.json
+├── package-lock.json
 ├── postcss.config.js
+├── STRUCTURE.md
 ├── tailwind.config.ts
 ├── tsconfig.json
 ├── tsconfig.tsbuildinfo
+├── Untitled
 ├── vibesrails.yaml
 └── wrangler.jsonc
 
-68 directories, 321 files
+65 directories, 299 files
