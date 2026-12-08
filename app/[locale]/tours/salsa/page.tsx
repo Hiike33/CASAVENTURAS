@@ -15,13 +15,18 @@ import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
 import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
 import { seeLivePrices } from '@/lib/bokun/see-live-prices'
+import { HelpfulGuides } from '@/components/GuideLinks'
 import { pageMetadata } from '@/lib/seo/metadata'
+import { localeStaticParams } from '@/lib/seo/static-params'
 import { TOUR_TITLE } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
-// ISR — see app/[locale]/page.tsx. Picks up the hourly KV price; snapshot file
-// remains the fallback.
-export const revalidate = 60
+export const revalidate = 3600
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -339,6 +344,7 @@ export default async function SalsaPage({ params }: Props) {
         </div>
       </section>
 
+      <HelpfulGuides locale={locale} tourSlug="salsa" />
       </main>
       <Footer />
       <StickyMobileCTA fromPrice={tour.price} href="#book" label={`${t.book} · $${tour.price}`} />

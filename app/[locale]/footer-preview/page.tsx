@@ -1,5 +1,12 @@
 import Link from 'next/link'
 import { siteConfig, tours } from '@/lib/tours'
+import { localeStaticParams } from '@/lib/seo/static-params'
+
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 // DEV-ONLY preview page — 3 candidate footer variants rendered with real
 // Casa Venturas data. NOT linked from the site nav. Remove once a variant
