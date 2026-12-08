@@ -391,6 +391,7 @@
 │   ├── favicon.ico
 │   └── llms.txt
 ├── scripts
+│   ├── check-sitemap.ts
 │   ├── fetch-bokun-snapshot.ts
 │   ├── indexnow-notify.ts
 │   ├── validate-translations.sh

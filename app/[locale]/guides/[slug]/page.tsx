@@ -20,7 +20,6 @@ type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
 export const revalidate = 3600
 export const dynamic = 'force-static'
-export const dynamicParams = false
 
 export async function generateStaticParams() {
   // Slugs are identical across locales (see articles.*.ts), so one locale

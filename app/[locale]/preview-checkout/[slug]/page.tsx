@@ -8,7 +8,6 @@ import { tours } from '@/lib/tours'
 // wired into the tour pages.
 
 export const dynamic = 'force-static'
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return routing.locales.flatMap(locale => tours.map(tour => ({ locale, slug: tour.slug })))

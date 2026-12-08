@@ -55,3 +55,56 @@ export async function warmSitemap(options: {
   }
   return results
 }
+
+// Unprefixed English URLs redirect (307) when NEXT_LOCALE is es or fr.
+// Callers follow redirects and pass the landing status. Anything other
+// than 200 fails the deploy, including a redirect that lands on a 404.
+export const SITEMAP_CHECK_COOKIES: ReadonlyArray<string | null> = [
+  null,
+  'NEXT_LOCALE=es',
+  'NEXT_LOCALE=fr',
+]
+
+export type SitemapCheckFailure = {
+  url: string
+  cookie: string | null
+  status: number | 'error'
+  detail?: string
+}
+
+export async function checkSitemapStatuses(options: {
+  sitemapUrl: string
+  fetchText: (url: string) => Promise<string>
+  fetchPage: (url: string, cookie: string | null) => Promise<number>
+  cookies?: ReadonlyArray<string | null>
+  log?: (message: string) => void
+}): Promise<{ ok: boolean; failures: SitemapCheckFailure[] }> {
+  const log = options.log ?? (() => {})
+  const cookies = options.cookies ?? SITEMAP_CHECK_COOKIES
+  let urls: string[]
+  try {
+    urls = await pageUrlsFromSitemap(options.fetchText, options.sitemapUrl)
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    log(`sitemap check failed: ${detail}`)
+    return {
+      ok: false,
+      failures: [{ url: options.sitemapUrl, cookie: null, status: 'error', detail }],
+    }
+  }
+  const failures: SitemapCheckFailure[] = []
+  for (const cookie of cookies) {
+    for (const url of urls) {
+      try {
+        const status = await options.fetchPage(url, cookie)
+        log(`${status} ${cookie ?? 'no-cookie'} ${url}`)
+        if (status !== 200) failures.push({ url, cookie, status })
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error)
+        log(`check failed ${cookie ?? 'no-cookie'} ${url}: ${detail}`)
+        failures.push({ url, cookie, status: 'error', detail })
+      }
+    }
+  }
+  return { ok: failures.length === 0, failures }
+}

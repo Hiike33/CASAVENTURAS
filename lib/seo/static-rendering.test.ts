@@ -59,10 +59,13 @@ test('pages without a live price are force-static for every locale', () => {
     assert.doesNotMatch(text, /revalidate/, path)
   }
   const guides = source('app/[locale]/guides/[slug]/page.tsx')
-  assert.match(guides, /dynamicParams = false/)
+  assert.doesNotMatch(guides, /dynamicParams = false/)
   const layout = source('app/[locale]/layout.tsx')
   assert.match(layout, /generateStaticParams/)
-  assert.match(layout, /dynamicParams = false/)
+  // false 404s /es and /fr on a cold R2 incremental cache (NoFallbackError).
+  assert.match(layout, /dynamicParams = true/)
+  assert.doesNotMatch(layout, /dynamicParams = false/)
+  assert.doesNotMatch(source('app/[locale]/preview-checkout/[slug]/page.tsx'), /dynamicParams = false/)
   assert.doesNotMatch(layout, /revalidate/)
 })
 
@@ -83,4 +86,10 @@ test('OpenNext incremental cache is R2 with a revalidation queue', () => {
   const workflow = source('.github/workflows/deploy-cloudflare.yml')
   assert.match(workflow, /warm-sitemap\.ts/)
   assert.match(workflow, /continue-on-error: true/)
+  const checkAt = workflow.indexOf('- name: Fail deploy if a sitemap URL is not 200')
+  assert.ok(checkAt > 0)
+  const checkStepEnd = workflow.indexOf('\n      - name:', checkAt + 1)
+  const checkStep = workflow.slice(checkAt, checkStepEnd === -1 ? undefined : checkStepEnd)
+  assert.match(checkStep, /check-sitemap\.ts/)
+  assert.doesNotMatch(checkStep, /continue-on-error/)
 })
