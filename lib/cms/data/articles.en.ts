@@ -8,7 +8,7 @@ export const articles: Article[] = [
     metaDescription:
       'Vieques vs Culebra for a Puerto Rico day trip — honest comparison on beaches, access, crowds, and when to pick which. From a local small-group operator.',
     excerpt: 'Both islands are paradise. But for a single day out of San Juan, one of them almost always wins. Here is the honest trade-off.',
-    heroImage: '/images/tours/_ta-pool-2026-05/pr-aerial-beach-lighthouse.jpg',
+    heroImage: '/images/tours/catamaran/bali1-hd.jpg',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -70,7 +70,7 @@ export const articles: Article[] = [
     metaDescription:
       'El Yunque month-by-month: rainfall, temperatures, crowds, mosquitoes, and when the waterfalls are at their best. From a Puerto Rico small-group operator.',
     excerpt: 'El Yunque runs every month of the year, but the experience differs wildly between February and September. Here is what to expect.',
-    heroImage: '/images/tours/_ta-pool-2026-05/ey-mountain-clouds.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8267-hd.jpg',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -206,7 +206,7 @@ export const articles: Article[] = [
     metaDescription:
       'Never danced salsa? Honest guide to your first San Juan rooftop lesson — what happens, who attends, how to relax, and why beginners thrive here.',
     excerpt: 'Yes, you can show up having never danced. Half the room is in the same situation. Here is what actually happens.',
-    heroImage: '/images/tours/_ta-pool-2026-05/salsa-rooftop-puerto-rico-flag.jpg',
+    heroImage: '/images/tours/salsa/salsapic7-hd.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -270,7 +270,7 @@ export const articles: Article[] = [
     metaDescription:
       'Puerto Rico is US territory — no passport for US citizens. Non-US visitors need ESTA or visa. Honest, current rules for booking a tour from the mainland.',
     excerpt: 'Short version: US travelers, you do not need a passport. Non-US travelers, you do. The longer version covers the edge cases.',
-    heroImage: '/images/tours/_ta-pool-2026-05/ey-group-bamboo-forest.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8278-hd.jpg',
     relatedTourSlug: undefined,
     body: [
       {
@@ -330,7 +330,7 @@ export const articles: Article[] = [
     metaDescription:
       'Puerto Rico month-by-month — weather, crowds, hurricane risk, prices, festivals. From locals who run tours every week. The sweet spot is December–April.',
     excerpt: 'Most online guides recommend "December to April" without explaining why. Here is the version with trade-offs honestly named.',
-    heroImage: '/images/tours/_ta-salsa-2026-05/pr-old-san-juan-sunset-street.jpg',
+    heroImage: '/images/tours/catamaran/customer1-hd.jpg',
     relatedTourSlug: undefined,
     body: [
       {
@@ -404,7 +404,7 @@ export const articles: Article[] = [
     metaDescription:
       'How long to spend in Puerto Rico — 3, 5, 7 day itineraries from a San Juan tour operator. Honest about what you can fit and what is too rushed.',
     excerpt: 'The answer changes depending on whether you want to "see San Juan" or "see Puerto Rico". Two very different trips.',
-    heroImage: '/images/tours/_free-license-2026-05/san-juan-aerial-beiheng-guo.jpg',
+    heroImage: '/images/tours/salsa/salsapic8-hd.jpg',
     relatedTourSlug: undefined,
     body: [
       {
@@ -464,7 +464,7 @@ export const articles: Article[] = [
     metaDescription:
       'Mosquito Bay Vieques is the brightest bioluminescent bay in the world — but only at night, only on moonless nights. Day-trip from San Juan or overnight?',
     excerpt: 'You cannot see the bioluminescence on a day-trip. The math forces a choice. Here is how we help guests decide.',
-    heroImage: '/images/tours/_free-license-2026-05/bioluminescent-water-mckinnon.jpg',
+    heroImage: '/images/tours/catamaran/customer2-hd.jpg',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -674,7 +674,7 @@ export const articles: Article[] = [
     metaDescription:
       'San Juan salsa floors locals recommend: Calle Loíza, Santurce, Old San Juan. Where beginners are welcome and where you should not show up yet.',
     excerpt: 'You took the class. Now where do you go to dance for real? Here are the spots locals actually use.',
-    heroImage: '/images/tours/_ta-salsa-2026-05/salsa-couple-club-night.jpg',
+    heroImage: '/images/tours/salsa/salsapic5-hd.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -743,7 +743,7 @@ export const articles: Article[] = [
     metaDescription:
       'San Juan salsa class outfit — shoes, fabrics, heels yes or no, what works for a rooftop sunset class. Honest advice from the instructor team.',
     excerpt: 'Heels yes or no? Sneakers? What fabric? Here is the practical, sweat-honest answer for a tropical rooftop floor.',
-    heroImage: '/images/tours/_ta-salsa-2026-05/salsa-rooftop-instructor-students.jpg',
+    heroImage: '/images/tours/salsa/salsapic6-hd.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -813,7 +813,7 @@ export const articles: Article[] = [
     metaDescription:
       'How salsa music was born in New York and Puerto Rico — Fania, Hector Lavoe, El Gran Combo, Marc Anthony. The short, accurate version for travelers.',
     excerpt: 'Salsa is not Cuban. Salsa is not Puerto Rican. Salsa is both — and that ambiguity is the whole point.',
-    heroImage: '/images/tours/_ta-salsa-2026-05/salsa-i-love-pr-sign-couple.jpg',
+    heroImage: '/images/tours/salsa/salsasite1-hd.jpg',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -879,7 +879,7 @@ export const articles: Article[] = [
     metaDescription:
       'Where to surf in Puerto Rico when you’re starting out — beginner-friendly spots near San Juan, the right season, what to bring, and what to expect on your first session.',
     excerpt: 'Puerto Rico has waves for everyone — from gentle longboard breaks 30 minutes from San Juan to world-class point breaks on the west coast. Here is how to start.',
-    heroImage: '/images/guides/surf-puerto-rico-hero.jpg',
+    heroImage: '/images/tours/catamaran/bali5-hd.jpg',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -945,7 +945,7 @@ export const articles: Article[] = [
     metaDescription:
       'Real things to do in Puerto Rico from a local small-group tour operator. Rainforest, sailing, salsa, food, hidden beaches. Honest picks + what to skip.',
     excerpt: 'Most "things to do in Puerto Rico" lists are TripAdvisor scraped onto a blog. Here is what locals actually recommend — including what to skip.',
-    heroImage: '/images/guides/things-to-do-puerto-rico-hero.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8354-hd.jpg',
     relatedTourSlug: 'el-yunque',
     body: [
       {

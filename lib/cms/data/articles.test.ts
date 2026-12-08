@@ -1,8 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { articles as articlesEn } from './articles.en.ts'
 import { articles as articlesEs } from './articles.es.ts'
 import { articles as articlesFr } from './articles.fr.ts'
+
+const publicDir = join(dirname(fileURLToPath(import.meta.url)), '../../../public')
 
 // i18n parity: slug set must match across locales so hreflang alternates
 // line up 1-to-1 on /guides/[slug]. A missing slug in ES/FR silently drops
@@ -79,5 +84,22 @@ test('articles metaDescription is within SEO length bounds (100-170 chars)', () 
         `${article.slug}: metaDescription length ${len} out of [100,170]`,
       )
     }
+  }
+})
+
+// Guide heroes are rendered as <img> on /guides and /guides/[slug]. A path
+// that is not a file under public/ becomes a 404 on the live site.
+test('every article heroImage is the same across locales and exists in public/', () => {
+  for (let i = 0; i < articlesEn.length; i++) {
+    const hero = articlesEn[i].heroImage
+    assert.equal(typeof hero, 'string', `${articlesEn[i].slug}: heroImage missing`)
+    assert.ok(hero?.startsWith('/images/'), `${articlesEn[i].slug}: heroImage must be a site path`)
+    assert.equal(articlesEs[i].heroImage, hero, `${articlesEn[i].slug}: ES heroImage differs`)
+    assert.equal(articlesFr[i].heroImage, hero, `${articlesEn[i].slug}: FR heroImage differs`)
+    assert.equal(
+      existsSync(join(publicDir, hero!.slice(1))),
+      true,
+      `${articlesEn[i].slug}: missing file public${hero}`,
+    )
   }
 })
