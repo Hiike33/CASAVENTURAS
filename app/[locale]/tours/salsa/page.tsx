@@ -15,7 +15,8 @@ import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
 import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
 import { seeLivePrices } from '@/lib/bokun/see-live-prices'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { TOUR_TITLE } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
 // ISR — see app/[locale]/page.tsx. Picks up the hourly KV price; snapshot file
@@ -130,40 +131,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cms = getCMS()
   const [tour, siteConfig] = await Promise.all([cms.getTour('salsa', locale), cms.getSiteConfig(locale)])
   if (!tour) return {}
-  // Bare title — layout template '%s · Casa Venturas' adds the brand suffix.
-  const title = locale === 'es'
-    ? 'Clase de salsa en azotea San Juan'
-    : locale === 'fr'
-      ? 'Cours de salsa sur rooftop à San Juan'
-      : 'Sunset Salsa Lesson San Juan Rooftop'
-  const socialDescription = locale === 'es'
-    ? 'Vista panorámica de San Juan, ambiente social.'
-    : locale === 'fr'
-      ? 'Vue panoramique sur San Juan, ambiance conviviale.'
-      : 'Panoramic San Juan view, social atmosphere.'
-  return {
-    title,
-    // {price} in seoDescription is filled from the Bokun-enriched tour.price
-    // (live catalog, then the committed snapshot). No fixed dollar amount.
-    description: (tour.seoDescription ?? tour.description).replaceAll(
-      '{price}',
-      tour.priceSuppressed ? seeLivePrices(locale) : String(tour.price),
-    ),
-    alternates: localizedAlternates('/tours/salsa', locale as Locale, siteConfig.url),
-    openGraph: {
-      title: tour.name,
-      description: socialDescription,
-      url: `${siteConfig.url}/tours/salsa`,
-      images: [{ url: tour.photos[0], width: 1200, height: 800 }],
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: tour.name,
-      description: socialDescription,
-      images: [tour.photos[0]],
-    },
-  }
+  // {price} in seoDescription is filled from the Bokun-enriched tour.price
+  // (live catalog, then the committed snapshot). No fixed dollar amount.
+  const description = (tour.seoDescription ?? tour.description).replaceAll(
+    '{price}',
+    tour.priceSuppressed ? seeLivePrices(locale) : String(tour.price),
+  )
+  return pageMetadata({
+    locale,
+    path: '/tours/salsa',
+    title: TOUR_TITLE[locale].salsa,
+    description,
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function SalsaPage({ params }: Props) {

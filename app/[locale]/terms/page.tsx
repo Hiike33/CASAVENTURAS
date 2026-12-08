@@ -6,7 +6,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import SchemaOrg from '@/components/SchemaOrg'
 import LegalPageLayout from '@/components/LegalPageLayout'
 import { legalFor, siteConfigFor } from '@/lib/cms/client'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -16,18 +16,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = legalFor(locale, 'terms')
   const siteConfig = siteConfigFor(locale)
   const t = await getTranslations({ locale, namespace: 'Legal.terms' })
-  return {
+  return pageMetadata({
+    locale,
+    path: '/terms',
     title: t('title'),
     description: page.metaDescription,
-    alternates: localizedAlternates('/terms', locale, siteConfig.url),
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: `${t('title')} · Casa Venturas`,
-      description: page.metaDescription,
-      url: `${siteConfig.url}/terms`,
-      type: 'website',
-    },
-  }
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function TermsPage({ params }: Props) {

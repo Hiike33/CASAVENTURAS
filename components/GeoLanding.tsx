@@ -10,7 +10,8 @@ import { geoBundle } from '@/lib/cms/data/geo-pages'
 import { buildGeoFaqPage } from '@/lib/geo/faq-jsonld'
 import { geoPath, type GeoSlug } from '@/lib/geo/paths'
 import { withGeoVars } from '@/lib/geo/tokens'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { keywordFor } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 import type { GeoSection } from '@/lib/geo/types'
 
@@ -51,19 +52,14 @@ export function createGeoLanding(slug: GeoSlug) {
     const loaded = await load(locale, slug)
     if (!loaded) return {}
     const { page, siteConfig } = loaded
-    const path = publicPath(locale, slug)
-    return {
-      title: { absolute: page.title },
+    const path = geoPath(slug)
+    return pageMetadata({
+      locale,
+      path,
+      title: keywordFor(locale, path, page.title),
       description: page.meta,
-      alternates: localizedAlternates(geoPath(slug), locale, siteConfig.url),
-      robots: { index: true, follow: true },
-      openGraph: {
-        title: page.title,
-        description: page.meta,
-        url: `${siteConfig.url}${path}`,
-        type: 'website',
-      },
-    }
+      baseUrl: siteConfig.url,
+    })
   }
 
   async function Page({ params }: Props) {

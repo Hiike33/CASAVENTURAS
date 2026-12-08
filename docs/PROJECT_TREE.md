@@ -296,7 +296,12 @@
 │   │   ├── same-origin-rules.ts
 │   │   └── same-origin.ts
 │   ├── seo
-│   │   └── alternates.ts
+│   │   ├── alternates.ts
+│   │   ├── catalog.ts
+│   │   ├── metadata.test.ts
+│   │   ├── metadata.ts
+│   │   ├── sms-meta.ts
+│   │   └── titles.ts
 │   ├── types
 │   │   └── cms.ts
 │   ├── cavi-intents.test.ts

@@ -943,7 +943,7 @@ export const articles: Article[] = [
     lastUpdated: '2026-05-30',
     title: 'Choses à faire à Porto Rico : le vrai guide d’un local (pas un top 10)',
     metaDescription:
-      'Choses réelles à faire à Porto Rico par un opérateur local de tours en petits groupes. Forêt, voile, salsa, cuisine, plages cachées. Sélections honnêtes + à éviter.',
+      "Choses à faire à Porto Rico, par un opérateur local : forêt, voile, salsa, cuisine et plages cachées. Sélection honnête et ce qu'il vaut mieux éviter.",
     excerpt: 'La plupart des listes « choses à faire à Porto Rico » sont du TripAdvisor copié sur un blog. Voici ce que les locaux recommandent vraiment — y compris ce qu’il vaut mieux éviter.',
     heroImage: '/images/tours/el-yunque/dsc8354-hd.jpg',
     relatedTourSlug: 'el-yunque',

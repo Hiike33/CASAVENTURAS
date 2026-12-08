@@ -877,7 +877,7 @@ export const articles: Article[] = [
     lastUpdated: '2026-05-28',
     title: 'Surfing in Puerto Rico: a beginner’s guide to spots, levels, and seasons',
     metaDescription:
-      'Where to surf in Puerto Rico when you’re starting out — beginner-friendly spots near San Juan, the right season, what to bring, and what to expect on your first session.',
+      'Surfing in Puerto Rico for beginners: friendly spots near San Juan, the right season, what to bring, and what your first session is actually like.',
     excerpt: 'Puerto Rico has waves for everyone — from gentle longboard breaks 30 minutes from San Juan to world-class point breaks on the west coast. Here is how to start.',
     heroImage: '/images/tours/catamaran/bali5-hd.jpg',
     relatedTourSlug: 'el-yunque',

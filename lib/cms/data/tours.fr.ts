@@ -42,7 +42,7 @@ const rawTours: Tour[] = [
     level: 'Modéré',
     pickup: "Prise en charge à votre porte, à l'hôtel ou en location dans la zone de San Juan, sans point de rendez-vous",
     description: "Toboggans naturels, vasques profondes, lianes et sentiers boueux en jungle. Prise en charge à votre porte à San Juan, sans point de rendez-vous.",
-    seoDescription: "Excursion El Yunque avec prise en charge à votre porte, hôtel ou Airbnb à San Juan, sans point de rendez-vous. Vasques, toboggan, petit groupe. Dès ${price}.",
+    seoDescription: "Excursion El Yunque avec prise en charge à votre porte, hôtel ou Airbnb à San Juan, sans rendez-vous. Vasques, toboggan, petit groupe. Dès ${price}.",
     highlights: [
       'Toboggan naturel creusé dans la rivière de la forêt tropicale',
       'Vasques profondes en eau cristalline pour nager sous la canopée',
@@ -98,7 +98,7 @@ const rawTours: Tour[] = [
     pickup: 'Prise en charge depuis San Juan sur demande (la marina est à 1h à Humacao)',
     includes: 'Charter privé',
     description: "Catamaran Bali privé de 40 pieds pour Vieques. Naviguez vers Punta Arena, snorkel et retour au coucher du soleil. Réservé à votre groupe, 12 personnes max.",
-    seoDescription: "Catamaran privé vers Vieques depuis Palmas del Mar (Humacao) — Bali 40 pieds, snorkeling, retour au coucher du soleil. Jusqu'à 12 personnes, tarif forfaitaire.",
+    seoDescription: "Catamaran privé vers Vieques depuis Palmas del Mar (Humacao) : Bali 40 pieds, snorkeling, retour au coucher du soleil. Jusqu'à 12 personnes, tarif forfaitaire.",
     highlights: [
       'Charter privé de journée complète sur un catamaran Bali de 40 pieds',
       "Navigation vers Punta Arena, l'une des plages les plus isolées de Vieques",

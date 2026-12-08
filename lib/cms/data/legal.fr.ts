@@ -169,7 +169,7 @@ export const privacy: LegalPage = {
 export const terms: LegalPage = {
   lastUpdated: '2026-04-18',
   metaDescription:
-    "Conditions générales pour réserver des tours directement sur casaventuras.com. Politique d'annulation, responsabilité, conduite et loi applicable (Commonwealth de Porto Rico).",
+    'Conditions pour réserver un tour sur casaventuras.com : annulation, responsabilité, conduite et loi applicable au Commonwealth de Porto Rico.',
   introHtml: `Les présentes conditions de service (« Conditions ») régissent votre utilisation de ${siteUrl} et tout tour réservé directement via ce site. En réservant un tour ou en soumettant une demande via notre site, vous acceptez d'être lié par ces Conditions. Si vous n'êtes pas d'accord, merci de ne pas réserver.`,
   sections: [
     {
@@ -323,7 +323,7 @@ export const terms: LegalPage = {
 export const cookies: LegalPage = {
   lastUpdated: '2026-12-04',
   metaDescription:
-    "Comment Casa Venturas utilise les cookies et technologies similaires. Cookies strictement nécessaires pour la sécurité, cookies Google Analytics et Google Ads optionnels après consentement explicite, et cookies du widget Bókun activés à l'interaction.",
+    'Comment Casa Venturas utilise les cookies : nécessaires à la sécurité, Google Analytics et Google Ads après consentement, et cookies Bókun à la réservation.',
   introHtml: `Cette politique cookies explique comment Casa Venturas et ses prestataires tiers utilisent les cookies et technologies similaires lorsque vous visitez ${siteUrl}. Elle complète notre <a href="/privacy" class="text-[#248D6C] hover:underline">politique de confidentialité</a>.`,
   sections: [
     {

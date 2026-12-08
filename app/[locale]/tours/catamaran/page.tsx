@@ -15,7 +15,8 @@ import HeroVideo from '@/components/HeroVideo'
 import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
 import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { TOUR_TITLE } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
 // ISR — see app/[locale]/page.tsx. Picks up the hourly KV price; snapshot file
@@ -130,24 +131,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cms = getCMS()
   const [tour, siteConfig] = await Promise.all([cms.getTour('catamaran', locale), cms.getSiteConfig(locale)])
   if (!tour) return {}
-  // Bare title — layout template '%s · Casa Venturas' adds the brand suffix.
-  const title = locale === 'es'
-    ? 'Catamarán privado a Vieques'
-    : locale === 'fr'
-      ? 'Catamaran privé pour Vieques'
-      : 'Private Catamaran to Vieques'
-  return {
-    title,
+  return pageMetadata({
+    locale,
+    path: '/tours/catamaran',
+    title: TOUR_TITLE[locale].catamaran,
     description: tour.seoDescription ?? tour.description,
-    alternates: localizedAlternates('/tours/catamaran', locale as Locale, siteConfig.url),
-    openGraph: {
-      title: tour.name,
-      description: tour.description,
-      url: `${siteConfig.url}/tours/catamaran`,
-      images: [{ url: tour.photos[0], width: 1200, height: 800 }],
-      type: 'website',
-    },
-  }
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function CatamaranPage({ params }: Props) {

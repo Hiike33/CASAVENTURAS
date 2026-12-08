@@ -270,7 +270,7 @@ test('legal.fr.ts preserves inline HTML tags and URLs', () => {
 // ─── tours.{en,es,fr}.description: SEO length enforcement ────────────
 //
 // Google truncates SERP description snippets around 155-160 chars. The
-// metaDescription test in articles.test.ts already enforces [100, 170]
+// metaDescription test in articles.test.ts already enforces [100, 160]
 // for blog meta — the same SERP physics applies to tour descriptions
 // (rendered into og:description / Twitter card description / page meta
 // on /tours/* pages). Without this guard, descriptions silently drift
