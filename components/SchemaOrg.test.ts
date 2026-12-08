@@ -20,25 +20,26 @@ import { tours } from '../lib/cms/data/tours.en.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const source = readFileSync(resolve(here, 'SchemaOrg.tsx'), 'utf-8')
+const tripSource = readFileSync(resolve(here, '../lib/schema/tourist-trip.ts'), 'utf-8')
 const orgSource = readFileSync(resolve(here, '../lib/schema/organization.ts'), 'utf-8')
 
 // Isolate the buildTouristTrip function body so assertions about its
 // content don't accidentally match patterns elsewhere in the file.
 const touristTripBlock = (() => {
-  const start = source.indexOf('function buildTouristTrip')
-  if (start === -1) throw new Error('buildTouristTrip not found in SchemaOrg.tsx')
+  const start = tripSource.indexOf('function buildTouristTrip')
+  if (start === -1) throw new Error('buildTouristTrip not found in tourist-trip.ts')
   // Find matching close: balance braces from the first { after the signature.
-  const openIdx = source.indexOf('{', start)
+  const openIdx = tripSource.indexOf('{', start)
   let depth = 0
   let i = openIdx
-  for (; i < source.length; i++) {
-    if (source[i] === '{') depth++
-    else if (source[i] === '}') {
+  for (; i < tripSource.length; i++) {
+    if (tripSource[i] === '{') depth++
+    else if (tripSource[i] === '}') {
       depth--
       if (depth === 0) break
     }
   }
-  return source.slice(start, i + 1)
+  return tripSource.slice(start, i + 1)
 })()
 
 // ─── REGRESSION GUARDS (Option D fix) ─────────────────────────────────
@@ -51,7 +52,8 @@ test('El Yunque TouristTrip emits the Viator alternateName only', () => {
 })
 
 test('buildTouristTrip omits Offer.price when the display price is suppressed', () => {
-  assert.match(source, /tourOffer\(/)
+  assert.match(tripSource, /tourOffer\(/)
+  assert.match(source, /buildTouristTrip\(tour, locale\)/)
   assert.doesNotMatch(
     touristTripBlock,
     /price:\s*tour\.price/,
@@ -165,7 +167,8 @@ test('TouristTrip itinerary does not use the office address or office pin', () =
 })
 
 test('every TouristTrip lists English and Spanish, and El Yunque starts at the door', () => {
-  assert.match(touristTripBlock, /availableLanguage:\s*\['en',\s*'es'\]/)
+  assert.match(tripSource, /en: 'English, Spanish'/)
+  assert.doesNotMatch(touristTripBlock, /availableLanguage\s*:/)
   assert.match(
     touristTripBlock,
     /Door-to-door pickup at your hotel or rental in the San Juan area/,
@@ -203,21 +206,20 @@ test('SCHEMA_LANG map covers all 3 locales (en/es/fr → BCP-47)', () => {
   assert.match(source, /fr:\s*'fr-FR'/)
 })
 
-test('toISO8601Duration keeps the upper bound (El Yunque 4–5h → PT5H)', () => {
-  // The function is not exported (SchemaOrg.tsx cannot be imported under
-  // node --test). Lock the implementation and apply the same rule to the
-  // CMS string so a duration edit cannot silently emit PT4H or PT7H.
-  assert.match(
-    source,
-    /return `PT\$\{Math\.max\(\.\.\.hours\.map\(Number\)\)\}H`/,
-    'duration must stay the upper bound of every hour number',
-  )
+test('TouristTrip node omits properties schema.org rejects', () => {
+  // Product makes additionalProperty and offers valid. These four are
+  // not valid on TouristTrip or Product, so they must not come back as keys.
+  for (const key of ['inLanguage', 'availableLanguage', 'maximumAttendeeCapacity', 'duration']) {
+    assert.doesNotMatch(
+      touristTripBlock,
+      new RegExp(`['"]?${key}['"]?\\s*:`),
+      `TouristTrip must not contain ${key}`,
+    )
+  }
+  assert.match(touristTripBlock, /'@type': \['TouristTrip', 'Product'\]/)
   const ey = tours.find(t => t.slug === 'el-yunque')
   const salsa = tours.find(t => t.slug === 'salsa')
   assert.ok(ey && salsa)
-  const hours = ey.duration.match(/\d+/g)
-  assert.ok(hours)
-  assert.equal(ey.duration, '4–5h')
-  assert.equal(`PT${Math.max(...hours.map(Number))}H`, 'PT5H')
+  assert.equal(ey.duration, '4\u20135h')
   assert.equal(salsa.duration, '1h')
 })

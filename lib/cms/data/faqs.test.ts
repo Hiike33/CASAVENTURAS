@@ -115,8 +115,9 @@ test('salsa/page.tsx metadata description uses tour.description (not hardcoded)'
     'description must reference tour.description, not a string literal with $65')
 })
 
-// Same rule as components/SchemaOrg.tsx toISO8601Duration: the ISO
-// duration is the upper bound of every hour number in the CMS string.
+// CMS hour strings stay the displayed length. This local upper-bound check
+// keeps El Yunque at 4–5h (PT5H) and salsa at 1h (PT1H). TouristTrip JSON-LD
+// does not emit an ISO duration property.
 function upperBoundIso(duration: string): string {
   const hours = duration.match(/\d+/g)
   assert.ok(hours, `no hour number in "${duration}"`)

@@ -1,8 +1,8 @@
 import { siteConfig } from '@/lib/cms/data/site-config.en'
 import type { Tour, FAQ, Guide, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
-import { tourOffer } from '@/lib/bokun/public-price'
 import { buildOrganization, ORG_ID } from '@/lib/schema/organization.ts'
+import { buildTouristTrip } from '@/lib/schema/tourist-trip.ts'
 
 // Maps i18n locale → schema.org BCP-47 language code. Puerto Rico uses es-PR
 // (not es-ES) for geographic accuracy; FR visitors are primarily from France
@@ -13,20 +13,8 @@ const SCHEMA_LANG: Record<Locale, string> = {
   fr: 'fr-FR',
 }
 
-// '4–5h' / '2–3h' → ISO 8601 'PT5H' / 'PT3H' (upper bound — honest "allow up to",
-// never under-promises the experience length). Returns undefined when no
-// numeric hour is present (e.g. 'Full day' / 'Journée complète'), so the
-// `duration` field is omitted rather than emitting a bogus value.
-// GEO lever: lets generative engines weigh "shorter / fits-in-a-day" — a
-// criterion ChatGPT admitted under-weighting when comparing tour listings.
-function toISO8601Duration(duration: string): string | undefined {
-  const hours = duration.match(/\d+/g)
-  if (!hours) return undefined
-  return `PT${Math.max(...hours.map(Number))}H`
-}
-
 type Props = {
-  /** Current page locale — drives inLanguage on all JSON-LD nodes. */
+  /** Current page locale — drives inLanguage on JSON-LD nodes that support it. */
   locale?: Locale
   /** When provided, emits a TouristTrip schema for this tour. */
   tour?: Tour
@@ -51,106 +39,6 @@ type Props = {
 }
 
 const WEBSITE_ID = `${siteConfig.url}/#website`
-
-function buildTouristTrip(tour: Tour, locale: Locale) {
-  const iso = toISO8601Duration(tour.duration)
-  // GEO levers from already-localized data, zero new fields / zero hardcoding:
-  //  • Difficulty  → criterion #4 ("clear difficulty warning")
-  //  • Highlights  → criterion #3 ("classic experience": waterslide, rope
-  //    swing, hike) AND #2 ("transport from San Juan", which lives in the
-  //    highlights array). Surfacing them as structured PropertyValue lets an
-  //    LLM extract them instead of guessing from prose — the exact failure
-  //    mode that under-rated this listing on first pass.
-  const additionalProperty = [
-    ...(tour.level ? [{ '@type': 'PropertyValue', name: 'Difficulty', value: tour.level }] : []),
-    ...(tour.pickup ? [{ '@type': 'PropertyValue', name: 'Pickup', value: tour.pickup }] : []),
-    ...tour.highlights.map(h => ({ '@type': 'PropertyValue', name: 'Highlight', value: h })),
-  ]
-  // sameAs ties this tour to its OTA listings (TripAdvisor + Viator). The
-  // listing titles differ from the brand ("Heart of El Yunque" vs "Casa
-  // Venturas"); cross-linking lets generative engines consolidate every
-  // review/signal onto ONE entity instead of diluting it across names.
-  const sameAs = [tour.tripAdvisorProductUrl, tour.viatorUrl].filter(Boolean) as string[]
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'TouristTrip',
-    '@id': `${siteConfig.url}/tours/${tour.slug}#tour`,
-    name: tour.name,
-    ...(tour.slug === 'el-yunque' && {
-      alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport',
-    }),
-    description: tour.slug === 'el-yunque'
-      ? `${tour.description} Door-to-door pickup at your hotel or rental in the San Juan area.`
-      : tour.description,
-    touristType: tour.category,
-    inLanguage: SCHEMA_LANG[locale],
-    availableLanguage: ['en', 'es'],
-    url: `${siteConfig.url}/tours/${tour.slug}`,
-    ...(iso && { duration: iso }),
-    ...(sameAs.length > 0 && { sameAs }),
-    additionalProperty,
-    image: tour.photos.map(p => siteConfig.url.replace(/\/$/, '') + p),
-    offers: tourOffer(tour, `${siteConfig.url}/tours/${tour.slug}`),
-    provider: { '@id': ORG_ID },
-    // Itinerary = the experience location (rainforest, beach, rooftop) so
-    // search engines can plot the trip on a map. Geo coordinates come
-    // from `tour.geo` (lib/cms/data/tours.en.ts) — when present they
-    // upgrade the Place node from a name-only stub to a precisely
-    // geocoded entity, which is what unlocks "things to do near …" local
-    // pack inclusion. `address` is the meeting point (where the customer
-    // shows up); for tours without a separate address we synthesise from
-    // the heroTag so the Place still has a non-empty `name`.
-    itinerary: tour.slug === 'el-yunque'
-      ? {
-          '@type': 'ItemList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Door-to-door pickup at your hotel or rental in the San Juan area',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              item: {
-                '@type': 'Place',
-                name: tour.address ?? tour.heroTag,
-                ...(tour.address && { address: tour.address }),
-                ...(tour.geo && {
-                  geo: {
-                    '@type': 'GeoCoordinates',
-                    latitude: tour.geo.latitude,
-                    longitude: tour.geo.longitude,
-                  },
-                }),
-              },
-            },
-          ],
-        }
-      : {
-          '@type': 'Place',
-          name: tour.address ?? tour.heroTag,
-          ...(tour.address && { address: tour.address }),
-          ...(tour.geo && {
-            geo: {
-              '@type': 'GeoCoordinates',
-              latitude: tour.geo.latitude,
-              longitude: tour.geo.longitude,
-            },
-          }),
-        },
-    ...(tour.groupSize.match(/\d+/) && {
-      maximumAttendeeCapacity: Number(tour.groupSize.match(/\d+/)![0]),
-    }),
-    // Reviews are intentionally NOT emitted here. TouristTrip is not in
-    // Google's list of types accepted as parent of review/aggregateRating
-    // (Product / LocalBusiness / Organization / Recipe / etc. only), and
-    // selecting a subset of TripAdvisor reviews would risk a self-serving
-    // review flag. The brand-level AggregateRating lives on the Organization
-    // node (TravelAgency) and the verbatim review TEXT remains crawlable
-    // via the ReviewsStrip component in the page HTML.
-  }
-}
 
 function buildFaqPage(faqs: FAQ[], locale: Locale, tour?: Tour) {
   // @id makes the FAQPage node referenceable from other schema graphs
