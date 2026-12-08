@@ -13,7 +13,7 @@ import StickyMobileCTA from '@/components/StickyMobileCTA'
 import HeroVideo from '@/components/HeroVideo'
 import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
-import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
+import LiveDisplayedAmount from '@/components/LiveDisplayedAmount'
 import { seeLivePrices } from '@/lib/bokun/see-live-prices'
 import { HelpfulGuides } from '@/components/GuideLinks'
 import { pageMetadata } from '@/lib/seo/metadata'
@@ -210,7 +210,7 @@ export default async function SalsaPage({ params }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#e8e8e8]">
         {[
-          { n: displayedAmount(tour, locale), l: t.perPerson },
+          { n: <LiveDisplayedAmount tour={tour} locale={locale} />, l: t.perPerson },
           { n: tour.duration, l: t.durationLabel },
           { n: '5 PM', l: t.daily },
           { n: t.beginner, l: t.noExperience },
@@ -337,7 +337,9 @@ export default async function SalsaPage({ params }: Props) {
               <div>
                 <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#248D6C] mb-1">{x.category}</p>
                 <p className="text-[#111] text-[18px] font-light">{x.name}</p>
-                <p className="text-[#1C6E54] text-[12px] mt-1">{formatFromPrice(t.fromPrice, x, locale)}</p>
+                <p className="text-[#1C6E54] text-[12px] mt-1">
+                  <LiveDisplayedAmount tour={x} locale={locale} template={t.fromPrice} />
+                </p>
               </div>
             </Link>
           ))}
@@ -347,7 +349,11 @@ export default async function SalsaPage({ params }: Props) {
       <HelpfulGuides locale={locale} tourSlug="salsa" />
       </main>
       <Footer />
-      <StickyMobileCTA fromPrice={tour.price} href="#book" label={`${t.book} · $${tour.price}`} />
+      <StickyMobileCTA
+        fromPrice={tour.price}
+        href="#book"
+        label={<>{t.book} · <LiveDisplayedAmount tour={tour} locale={locale} /></>}
+      />
     </>
   )
 }

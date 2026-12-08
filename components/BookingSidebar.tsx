@@ -5,6 +5,8 @@ import type { Tour } from '@/lib/tours'
 import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/types'
 import { CLIENT_CHECKOUT_MODE } from '@/lib/bokun/checkout-mode'
 import { formatStartTime, getBookingTotal } from '@/lib/bokun/snapshot'
+import { quoteTour } from '@/lib/bokun/quoted-price'
+import { usePriceSources } from '@/components/HourlyPriceProvider'
 import {
   computeMaxGuests,
   computeMinGuests,
@@ -36,6 +38,8 @@ const BOKUN_CHANNEL_UUID = process.env.NEXT_PUBLIC_BOKUN_CHANNEL_UUID
 export default function BookingSidebar({ tour }: { tour: Tour }) {
   const t = useTranslations('BookingSidebar')
   const tCommon = useTranslations('Common')
+  const priceSources = usePriceSources()
+  const priced = quoteTour(tour, priceSources)
   // PR Alcohol Beverages Act + dram-shop liability — Salsa serves alcohol.
   // UI gate placed AT the sidebar (before clicking through to either the
   // custom CheckoutPanel OR the external Bokun widget, which is non-
@@ -153,7 +157,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
   // Total respects tour.pricedPerPerson (set by Bokun enrichment). Flat-
   // fee tours like the private catamaran charter charge the same amount
   // regardless of guest count.
-  const total = getBookingTotal(tour, guestsNum)
+  const total = priced.priceSuppressed ? null : getBookingTotal(priced, guestsNum)
   const bokunConfigured = Boolean(tour.bokunProductId && BOKUN_CHANNEL_UUID)
   const bokunCheckoutUrl = bokunConfigured
     ? `https://widgets.bokun.io/online-sales/${BOKUN_CHANNEL_UUID}/experience/${tour.bokunProductId}`
@@ -174,7 +178,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
     return (
       <div className="sticky top-[80px]">
         <CheckoutPanel
-          tour={tour}
+          tour={priced}
           date={slotDate}
           startTimeId={Number(slot.startTimeId ?? 0)}
           rateId={Number(slot.defaultRateId ?? 0)}
@@ -196,12 +200,12 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
   return (
     <aside className="sticky top-[80px] glass-luxe rounded-sm overflow-hidden">
       <header className="bg-[#FAFAFA] border-b border-[#E5E5E5] px-6 py-5">
-        {tour.priceSuppressed ? (
+        {priced.priceSuppressed ? (
           <p className="text-[22px] font-light text-[#111] leading-tight tracking-tight">{t('seeLivePrices')}</p>
         ) : (
           <>
             <p className="text-[9px] font-medium tracking-[0.2em] uppercase text-[#248D6C] mb-1.5">{t('startingFrom')}</p>
-            <p className="text-[36px] font-light text-[#111] leading-none tracking-tight">${tour.price}</p>
+            <p className="text-[36px] font-light text-[#111] leading-none tracking-tight">${priced.price}</p>
             <p className="text-[11px] text-[#888] mt-1 font-light">{tour.priceNote}</p>
           </>
         )}
@@ -238,13 +242,13 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
 
         <div>
           <label htmlFor="bs-guests" className="block text-[9px] font-normal tracking-[0.14em] uppercase text-[#888] mb-1.5">{t('guests')}</label>
-          {tour.pricedPerPerson === false && !tour.priceSuppressed && (
+          {priced.pricedPerPerson === false && !priced.priceSuppressed && (
             <p
               data-test="bs-private-charter-notice"
               className="text-[10px] font-light text-[#717170] mb-1.5 italic"
             >
               {t('privateCharterNotice', {
-                price: tour.price,
+                price: priced.price,
                 max: tour.maxOccupancy ?? 12,
               })}
             </p>
@@ -278,7 +282,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
           )}
         </div>
 
-        <AvailabilityLine state={availability} date={date} pricedPerPerson={tour.pricedPerPerson} t={t} />
+        <AvailabilityLine state={availability} date={date} pricedPerPerson={priced.pricedPerPerson} t={t} />
 
         {availability.kind === 'ok' && !availability.soldOut && availability.availabilities.length === 1 && (
           <SidebarSlotLine slot={availability.availabilities[0]} t={t} />
@@ -295,7 +299,9 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
 
         <div className="flex items-baseline justify-between pt-2 border-t border-[#f0f0f0]">
           <span className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#888]">{t('total')}</span>
-          <span className="text-[22px] font-light text-[#111] tracking-tight">${total}</span>
+          <span className="text-[22px] font-light text-[#111] tracking-tight">
+            {priced.priceSuppressed || total == null ? t('seeLivePrices') : `$${total}`}
+          </span>
         </div>
 
         {requiresAgeGate && (
@@ -320,7 +326,7 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
             disabled={disableSubmit}
             onClick={() => {
               setInCheckout(true)
-              track.beginCheckout({ tourSlug: tour.slug, value: total })
+              track.beginCheckout({ tourSlug: tour.slug, value: total ?? 0 })
             }}
             className="cta-breathe cta-smoke block w-full text-white text-center text-[10px] font-semibold tracking-[0.16em] uppercase py-3.5 mt-3 disabled:opacity-60"
           >
@@ -328,7 +334,9 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
               ? t('soldOutPickAnother')
               : !date
                 ? t('pickDateToContinue')
-                : t('confirmBookingAmount', { amount: total })}
+                : priced.priceSuppressed || total == null
+                  ? t('seeLivePrices')
+                  : t('confirmBookingAmount', { amount: total })}
           </button>
         ) : bokunCheckoutUrl ? (
           <a
@@ -347,16 +355,20 @@ export default function BookingSidebar({ tour }: { tour: Tour }) {
               if (requiresAgeGate && !ageConfirm) e.preventDefault()
             }}
           >
-            {availability.kind === 'ok' && availability.soldOut
-              ? t('soldOutPickAnother')
+          {availability.kind === 'ok' && availability.soldOut
+            ? t('soldOutPickAnother')
+            : priced.priceSuppressed || total == null
+              ? t('seeLivePrices')
               : t('confirmBookingAmount', { amount: total })}
-          </a>
-        ) : (
+        </a>
+      ) : (
           <a
             className="cta-breathe cta-smoke block w-full text-white text-center text-[10px] font-semibold tracking-[0.16em] uppercase py-3.5 mt-3"
             href={`mailto:micasaventuras@gmail.com?subject=${encodeURIComponent(t('mailtoSubject', { tour: tour.name }))}`}
           >
-            {t('bookByEmailAmount', { amount: total })}
+            {priced.priceSuppressed || total == null
+            ? t('seeLivePrices')
+            : t('bookByEmailAmount', { amount: total })}
           </a>
         )}
 

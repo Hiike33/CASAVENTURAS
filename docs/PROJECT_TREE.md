@@ -132,6 +132,8 @@
 │   ├── HomeBookingForm.tsx
 │   ├── HourlyPriceProvider.tsx
 │   ├── LegalPageLayout.tsx
+│   ├── LiveDisplayedAmount.tsx
+│   ├── LiveTourJsonLd.tsx
 │   ├── LocaleSwitcher.tsx
 │   ├── Nav.test.ts
 │   ├── Nav.tsx
@@ -202,6 +204,8 @@
 │   │   ├── promo-request.test.ts
 │   │   ├── promo-request.ts
 │   │   ├── public-price.ts
+│   │   ├── quoted-price.test.ts
+│   │   ├── quoted-price.ts
 │   │   ├── refresh-snapshot-deploy.test.ts
 │   │   ├── request-hourly-prices.ts
 │   │   ├── retail-price.ts
@@ -308,6 +312,7 @@
 │   │   ├── alternates.ts
 │   │   ├── catalog.ts
 │   │   ├── deploy-hang.test.ts
+│   │   ├── image-delivery.test.ts
 │   │   ├── metadata.test.ts
 │   │   ├── metadata.ts
 │   │   ├── related-links.test.ts
@@ -359,7 +364,7 @@
 │   │       │   ├── bali4-hd.jpg
 │   │       │   ├── bali5-hd.jpg
 │   │       │   ├── bathroom-hd.jpg
-│   │       │   ├── CatamaranGroup.png
+│   │       │   ├── CatamaranGroup.webp
 │   │       │   ├── customer1-hd.jpg
 │   │       │   └── customer2-hd.jpg
 │   │       ├── el-yunque

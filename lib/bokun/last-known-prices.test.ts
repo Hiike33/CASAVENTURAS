@@ -10,7 +10,7 @@ import {
 } from './hourly-prices.ts'
 import { FAILURE_STREAK_KEY, PRICE_ALERT_RECIPIENT } from './hourly-price-alert.ts'
 import { hideStalePriceInMeta } from './display-price.ts'
-import { tourOffer } from './public-price.ts'
+import { priceValidUntil, tourOffer } from './public-price.ts'
 import { SEE_LIVE_PRICES } from './see-live-prices.ts'
 import type { KvBinding, KvPutOptions } from './hourly-price-store.ts'
 import type { BokunSnapshotMap } from './snapshot.ts'
@@ -190,16 +190,20 @@ test('snapshot-only and a last-known price older than 7 days hide the price', ()
     null,
   )
 
+  const until = priceValidUntil(undefined, NOW)
   const offer = tourOffer(
-    { slug: 'el-yunque', price: 77, priceSuppressed: true },
+    { slug: 'el-yunque', price: 77 },
     'https://casaventuras.com/tours/el-yunque',
+    until,
   )
-  assert.equal('price' in offer, false)
+  assert.equal(offer.price, 77)
+  assert.equal(offer.priceValidUntil, until)
   assert.equal(offer['@type'], 'Offer')
 
   const shown = tourOffer(
     { slug: 'el-yunque', price: 91 },
     'https://casaventuras.com/tours/el-yunque',
+    until,
   )
   assert.equal(shown.price, 91)
 
@@ -232,8 +236,9 @@ test('a last-known price inside 7 days is shown, including the exact 7-day bound
     91,
   )
   const offer = tourOffer(
-    { slug: 'el-yunque', price: 91, priceSuppressed: false },
+    { slug: 'el-yunque', price: 91 },
     'https://casaventuras.com/tours/el-yunque',
+    priceValidUntil(undefined, NOW),
   )
   assert.equal(offer.price, 91)
 })

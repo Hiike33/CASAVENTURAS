@@ -51,13 +51,13 @@ test('El Yunque TouristTrip emits the Viator alternateName only', () => {
   )
 })
 
-test('buildTouristTrip omits Offer.price when the display price is suppressed', () => {
-  assert.match(tripSource, /tourOffer\(/)
-  assert.match(source, /buildTouristTrip\(tour, locale\)/)
+test('buildTouristTrip keeps Offer.price via schemaOffer, including a snapshot fallback', () => {
+  assert.match(tripSource, /schemaOffer\(/)
+  assert.match(source, /LiveTourJsonLd/)
   assert.doesNotMatch(
     touristTripBlock,
     /price:\s*tour\.price/,
-    'Offer.price must come from tourOffer so a suppressed price can omit it',
+    'Offer.price must come from schemaOffer so hourly KV and the snapshot fallback stay in one helper',
   )
 })
 

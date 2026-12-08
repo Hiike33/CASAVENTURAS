@@ -8,7 +8,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import ContactForm from '@/components/ContactForm'
 import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
 import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
-import { displayedAmount } from '@/lib/bokun/public-price'
+import LiveDisplayedAmount from '@/components/LiveDisplayedAmount'
 import { resolvePriceTokens } from '@/lib/bokun/hourly-prices'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
@@ -158,7 +158,7 @@ export default async function ContactPage({ params }: Props) {
                 className="bg-white hover:bg-[#E6F3EE] transition-colors p-6 block"
               >
                 <p className="text-[9px] font-medium tracking-[0.16em] uppercase text-[#248D6C] mb-2">
-                  {tour.category} · {displayedAmount(tour, locale)}
+                  {tour.category} · <LiveDisplayedAmount tour={tour} locale={locale} />
                 </p>
                 <p className="text-[#111] text-[20px] font-light mb-2.5">{tour.shortName}</p>
                 <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#1C6E54]">

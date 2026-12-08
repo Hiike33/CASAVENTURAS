@@ -76,14 +76,15 @@ test('sitemap: locale homes are /es and /fr, never /es/ or /fr/', () => {
   }
 
   const homes = entries.filter(entry =>
-    entry.url === 'https://casaventuras.com/' ||
+    entry.url === 'https://casaventuras.com' ||
     entry.url === 'https://casaventuras.com/es' ||
     entry.url === 'https://casaventuras.com/fr',
   )
   assert.equal(homes.length, 3)
   for (const entry of homes) {
     assert.deepEqual(entry.alternates?.languages, {
-      en: 'https://casaventuras.com/',
+      'x-default': 'https://casaventuras.com',
+      en: 'https://casaventuras.com',
       es: 'https://casaventuras.com/es',
       fr: 'https://casaventuras.com/fr',
     })
@@ -91,4 +92,26 @@ test('sitemap: locale homes are /es and /fr, never /es/ or /fr/', () => {
 
   assert.equal(urls.includes('https://casaventuras.com/es/contact'), true)
   assert.equal(urls.includes('https://casaventuras.com/fr/contact'), true)
+})
+
+test('sitemap: x-default matches the EN url, and routes without a CMS date use the deploy day', () => {
+  const entries = sitemap()
+  assert.equal(entries.length, 90)
+  for (const entry of entries) {
+    const languages = entry.alternates?.languages ?? {}
+    assert.equal(languages['x-default'], languages.en, entry.url)
+  }
+  for (const url of [
+    'https://casaventuras.com',
+    'https://casaventuras.com/contact',
+    'https://casaventuras.com/sms',
+    'https://casaventuras.com/tours/el-yunque',
+    'https://casaventuras.com/tours/catamaran',
+    'https://casaventuras.com/tours/salsa',
+  ]) {
+    const entry = entries.find(item => item.url === url)
+    assert.equal(entry?.lastModified?.toISOString().slice(0, 10), '2026-12-08', url)
+  }
+  const privacyEntry = entries.find(entry => entry.url === 'https://casaventuras.com/privacy')
+  assert.equal(privacyEntry?.lastModified?.toISOString().slice(0, 10), privacy.lastUpdated)
 })

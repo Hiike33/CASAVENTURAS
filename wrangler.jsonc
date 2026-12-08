@@ -10,6 +10,12 @@
     "binding": "ASSETS",
     "directory": ".open-next/assets"
   },
+  // Without this binding OpenNext's /_next/image handler returns the original
+  // file unchanged. Cloudflare Images resizes and encodes webp/avif.
+  // https://opennext.js.org/cloudflare/howtos/image
+  "images": {
+    "binding": "IMAGES"
+  },
   "observability": {
     "enabled": true
   },

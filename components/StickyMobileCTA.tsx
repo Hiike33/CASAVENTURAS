@@ -1,10 +1,10 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 
 type Props = {
-  label?: string
+  label?: ReactNode
   /** Kept on the prop for backward compat with tour page callsites.
       Phase 5 decision: prices live in the booking engine only, so this
       sticky CTA no longer surfaces price info , just the label + button. */

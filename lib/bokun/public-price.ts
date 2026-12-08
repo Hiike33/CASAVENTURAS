@@ -4,7 +4,7 @@
  */
 
 import type { Tour } from '../types/cms.ts'
-import { seeLivePrices } from './see-live-prices.ts'
+import { PRICE_MAX_AGE_MS, seeLivePrices } from './see-live-prices.ts'
 
 export function displayedAmount(
   tour: Pick<Tour, 'price'> & { priceSuppressed?: boolean },
@@ -26,23 +26,36 @@ export function formatFromPrice(
 
 export type TourOffer = {
   '@type': 'Offer'
-  price?: number
+  price: number
   priceCurrency: 'USD'
+  priceValidUntil: string
   availability: string
   url: string
 }
 
-/** Omit `price` when the display amount is suppressed. The Offer node stays. */
+/**
+ * Date the quoted amount stays valid. A KV document is valid for the same
+ * 7 days the public price treats as fresh. A snapshot fallback has no
+ * timestamp, so the window starts at `now`.
+ */
+export function priceValidUntil(updatedAt: string | undefined, now: Date): string {
+  const parsed = updatedAt ? Date.parse(updatedAt) : Number.NaN
+  const start = Number.isFinite(parsed) ? parsed : now.getTime()
+  return new Date(start + PRICE_MAX_AGE_MS).toISOString().slice(0, 10)
+}
+
+/** Offer always carries the amount the caller resolved (hourly, or snapshot). */
 export function tourOffer(
-  tour: Pick<Tour, 'slug' | 'price'> & { priceSuppressed?: boolean },
+  tour: Pick<Tour, 'slug' | 'price'>,
   pageUrl: string,
+  validUntil: string,
 ): TourOffer {
-  const offer: TourOffer = {
+  return {
     '@type': 'Offer',
+    price: tour.price,
     priceCurrency: 'USD',
+    priceValidUntil: validUntil,
     availability: 'https://schema.org/InStock',
     url: pageUrl,
   }
-  if (!tour.priceSuppressed) offer.price = tour.price
-  return offer
 }
