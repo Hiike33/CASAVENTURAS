@@ -16,7 +16,9 @@
     "indexDescription": "Guides pratiques et sans filler, écrits par un opérateur local de tours en petits groupes. Quand venir, quoi emporter, quelle île choisir.",
     "indexIntro": "Articles courts et engagés, depuis le terrain. On sort à El Yunque et à Vieques chaque semaine — voici ce qu'on dit vraiment à nos invités.",
     "readLabel": "Lire",
-    "relatedTourEyebrow": "Prêt·e à réserver ?"
+    "relatedTourEyebrow": "Prêt·e à réserver ?",
+    "relatedGuides": "Guides associés",
+    "helpfulGuides": "Guides utiles"
   },
   "Hero": {
     "estLabel": "Est. 2021",

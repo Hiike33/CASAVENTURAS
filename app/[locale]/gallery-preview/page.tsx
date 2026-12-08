@@ -1,5 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { localeStaticParams } from '@/lib/seo/static-params'
+
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 // DEV-ONLY preview page — 4 candidate gallery patterns rendered with real
 // Casa Venturas photos. NOT linked from the site nav. Remove once a pattern

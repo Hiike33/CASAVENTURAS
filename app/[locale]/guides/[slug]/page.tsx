@@ -11,13 +11,16 @@ import { Link } from '@/i18n/navigation'
 import { articleBySlug, articlesFor, siteConfigFor, toursForHourly } from '@/lib/cms/client'
 import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import { displayedAmount } from '@/lib/bokun/public-price'
+import { RelatedGuides } from '@/components/GuideLinks'
 import { pageMetadata } from '@/lib/seo/metadata'
 import { keywordFor } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
-export const revalidate = 60
+export const revalidate = 3600
+export const dynamic = 'force-static'
+export const dynamicParams = false
 
 export async function generateStaticParams() {
   // Slugs are identical across locales (see articles.*.ts), so one locale
@@ -126,6 +129,7 @@ export default async function ArticlePage({ params }: Props) {
               </Link>
             </aside>
           )}
+          <RelatedGuides locale={locale} slug={slug} />
         </article>
       </main>
       <Footer />
