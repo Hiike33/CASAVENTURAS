@@ -65,6 +65,23 @@ export const SITEMAP_CHECK_COOKIES: ReadonlyArray<string | null> = [
   'NEXT_LOCALE=fr',
 ]
 
+// The worker origin and the public site. Sitemap locs are absolute
+// casaventuras.com URLs, so each pass rewrites the host onto the origin
+// whose sitemap was just fetched.
+export const SITEMAP_CHECK_ORIGINS = [
+  'https://casaventuras.elie-belkheir.workers.dev',
+  'https://casaventuras.com',
+] as const
+
+export function rewriteUrlToOrigin(url: string, origin: string): string {
+  const target = new URL(origin)
+  const parsed = new URL(url)
+  parsed.protocol = target.protocol
+  parsed.hostname = target.hostname
+  parsed.port = target.port
+  return parsed.toString()
+}
+
 export type SitemapCheckFailure = {
   url: string
   cookie: string | null
@@ -77,6 +94,7 @@ export async function checkSitemapStatuses(options: {
   fetchText: (url: string) => Promise<string>
   fetchPage: (url: string, cookie: string | null) => Promise<number>
   cookies?: ReadonlyArray<string | null>
+  rewriteOrigin?: string
   log?: (message: string) => void
 }): Promise<{ ok: boolean; failures: SitemapCheckFailure[] }> {
   const log = options.log ?? (() => {})
@@ -84,6 +102,9 @@ export async function checkSitemapStatuses(options: {
   let urls: string[]
   try {
     urls = await pageUrlsFromSitemap(options.fetchText, options.sitemapUrl)
+    if (options.rewriteOrigin) {
+      urls = urls.map(url => rewriteUrlToOrigin(url, options.rewriteOrigin as string))
+    }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     log(`sitemap check failed: ${detail}`)

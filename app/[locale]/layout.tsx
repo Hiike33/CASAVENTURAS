@@ -21,10 +21,9 @@ export function generateStaticParams() {
 }
 
 // Stay on the default (true). `false` makes Next throw NoFallbackError for
-// /es and /fr when the R2 incremental cache is empty — the deploy does not
-// upload that cache — and OpenNext then serves a 404. Prerendered HTML is
-// still served from the cache when it is present. An unknown prefix 404s
-// from notFound() in this layout.
+// /es and /fr on an R2 cache miss, and OpenNext then serves a 404. The
+// deploy fills that cache before the worker goes live; a miss still renders.
+// An unknown prefix 404s from notFound() in this layout.
 export const dynamicParams = true
 
 type Props = { params: Promise<{ locale: string }> }

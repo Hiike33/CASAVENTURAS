@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkSitemapStatuses, pageUrlsFromSitemap, warmSitemap } from './warm-sitemap.ts'
+import {
+  checkSitemapStatuses,
+  pageUrlsFromSitemap,
+  rewriteUrlToOrigin,
+  SITEMAP_CHECK_ORIGINS,
+  warmSitemap,
+} from './warm-sitemap.ts'
 
 const SITEMAP = `<?xml version="1.0"?>
 <urlset>
@@ -54,6 +60,34 @@ test('sitemap check fails unless every URL is 200 for each cookie', async () => 
   assert.equal(seen.length, 6)
   assert.equal(seen[0].cookie, null)
   assert.equal(seen[3].cookie, 'NEXT_LOCALE=es')
+})
+
+test('sitemap check rewrites locs onto each origin', async () => {
+  assert.deepEqual(SITEMAP_CHECK_ORIGINS, [
+    'https://casaventuras.elie-belkheir.workers.dev',
+    'https://casaventuras.com',
+  ])
+  assert.equal(
+    rewriteUrlToOrigin('https://casaventuras.com/es', 'https://casaventuras.elie-belkheir.workers.dev'),
+    'https://casaventuras.elie-belkheir.workers.dev/es',
+  )
+  const seen: string[] = []
+  const result = await checkSitemapStatuses({
+    sitemapUrl: 'https://casaventuras.elie-belkheir.workers.dev/sitemap.xml',
+    rewriteOrigin: 'https://casaventuras.elie-belkheir.workers.dev',
+    fetchText: async () => SITEMAP,
+    cookies: [null],
+    fetchPage: async url => {
+      seen.push(url)
+      return 200
+    },
+  })
+  assert.equal(result.ok, true)
+  assert.deepEqual(seen, [
+    'https://casaventuras.elie-belkheir.workers.dev/',
+    'https://casaventuras.elie-belkheir.workers.dev/tours/el-yunque',
+    'https://casaventuras.elie-belkheir.workers.dev/guides/a&b',
+  ])
 })
 
 test('sitemap check passes when every landing status is 200', async () => {
