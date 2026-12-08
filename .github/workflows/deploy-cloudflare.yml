@@ -25,9 +25,19 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # A healthy run is about a minute. Fifteen minutes covers the Next.js
+    # build and the asset upload, then frees the deploy-cloudflare group.
+    # Remote R2 populate is not part of this job: it logged one line and
+    # then sat for hours.
+    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # OpenNext reads CLOUDFLARE_ACCOUNT_ID (then CF_ACCOUNT_ID). It does
+      # not read wrangler.jsonc account_id. The GitHub secret is blank, so
+      # an unset value lists accounts and, when there is more than one,
+      # waits on an interactive prompt. This is the account wrangler
+      # already uses. It is not an API token.
+      CLOUDFLARE_ACCOUNT_ID: "42f1ff5c412f53c54404943fa9d8cdd3"
       NEXT_PUBLIC_BOKUN_CHANNEL_UUID: db3d303f-f72c-4ef5-983b-821ad33b7ded
       NEXT_PUBLIC_BOKUN_PRODUCT_EL_YUNQUE: '448405'
       NEXT_PUBLIC_BOKUN_PRODUCT_CATAMARAN: '1134501'
@@ -60,7 +70,16 @@ jobs:
           fi
           echo "Bundle is clean."
 
+      # Do not delegate to `opennextjs-cloudflare deploy`. That command
+      # populates the remote R2 incremental cache before the worker upload,
+      # and the populate has no deadline and no further log line. Wrangler
+      # skips the delegation when OPEN_NEXT_DEPLOY=true and uploads this
+      # worker. It refuses the upload unless workers/index.ts exports
+      # DOQueueHandler, and only then applies migration v1. The warm step
+      # requests each sitemap URL after the worker is already live.
       - name: Deploy to Cloudflare Workers
+        env:
+          OPEN_NEXT_DEPLOY: "true"
         run: npx wrangler deploy
 
       - name: Smoke test live URL
@@ -76,6 +95,15 @@ jobs:
             exit 1
           fi
           echo "All smoke tests passed."
+
+      # Request every sitemap URL once so the HTML edge cache is warm.
+      # A non-200, a timeout, or a thrown error is logged and must not fail
+      # this deploy.
+      - name: Warm HTML cache from sitemap
+        continue-on-error: true
+        env:
+          WARM_ORIGIN: https://casaventuras.elie-belkheir.workers.dev
+        run: node --experimental-strip-types scripts/warm-sitemap.ts
 
       # POST https://api.indexnow.org/indexnow after the worker is live.
       # The script logs the HTTP status. A non-200, a timeout, or a thrown
