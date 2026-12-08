@@ -11,17 +11,11 @@ import HomeBookingForm from '@/components/HomeBookingForm'
 import { getCMS } from '@/lib/cms'
 import { routing, type Locale } from '@/i18n/routing'
 import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '@/lib/seo/metadata'
-import { localeStaticParams } from '@/lib/seo/static-params'
 import { setRequestLocale } from 'next-intl/server'
 
-// Built for every locale. Revalidated hourly so the KV price is picked up
-// without a deploy. A miss falls back to the committed snapshot.
-export const revalidate = 3600
-export const dynamic = 'force-static'
-
-export function generateStaticParams() {
-  return localeStaticParams()
-}
+// ISR — regenerated at most once every 60 s so the hourly KV prices show up
+// without a deploy. If KV is empty or the read fails, the snapshot file is used.
+export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
 

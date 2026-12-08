@@ -20,8 +20,9 @@ export function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }))
 }
 
-// Only the three locales are built. An unknown prefix 404s without a render.
-export const dynamicParams = false
+// Re-read the hourly price document on the same cadence as the home and tour
+// pages. A miss falls back to the committed snapshot inside the provider.
+export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
 

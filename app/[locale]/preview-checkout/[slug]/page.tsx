@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation'
 import CheckoutPanel from '@/components/CheckoutPanel'
-import { routing } from '@/i18n/routing'
 import { tours } from '@/lib/tours'
 
 // Ephemeral preview route — iterates the checkout UI in isolation without
@@ -8,11 +7,6 @@ import { tours } from '@/lib/tours'
 // wired into the tour pages.
 
 export const dynamic = 'force-static'
-export const dynamicParams = false
-
-export function generateStaticParams() {
-  return routing.locales.flatMap(locale => tours.map(tour => ({ locale, slug: tour.slug })))
-}
 
 export default async function PreviewCheckoutPage({
   params,

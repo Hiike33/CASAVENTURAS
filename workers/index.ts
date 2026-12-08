@@ -5,10 +5,6 @@
 
 // @ts-expect-error generated at build time by opennextjs-cloudflare
 import { default as handler } from '../.open-next/worker.js'
-// @ts-expect-error generated at build time by opennextjs-cloudflare
-export { DOQueueHandler } from '../.open-next/worker.js'
-
-import { withHtmlCacheControl } from '../lib/http/html-cache-control.ts'
 
 import snapshot from '../lib/cms/data/bokun-snapshot.json'
 import { priceCatalogFromSnapshot } from '../lib/bokun/hourly-prices.ts'
@@ -31,10 +27,7 @@ type ScheduledContext = {
 }
 
 export default {
-  async fetch(request: Request, env: PriceWorkerEnv, ctx: ExecutionContext) {
-    const response = await handler.fetch(request, env, ctx)
-    return withHtmlCacheControl(request, response)
-  },
+  fetch: handler.fetch,
 
   async scheduled(_event: unknown, env: PriceWorkerEnv, ctx: ScheduledContext) {
     ctx.waitUntil(

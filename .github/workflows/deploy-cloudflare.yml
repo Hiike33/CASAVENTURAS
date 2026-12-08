@@ -77,15 +77,6 @@ jobs:
           fi
           echo "All smoke tests passed."
 
-      # Request every sitemap URL once so the HTML edge cache is warm.
-      # A non-200, a timeout, or a thrown error is logged and must not fail
-      # this deploy.
-      - name: Warm HTML cache from sitemap
-        continue-on-error: true
-        env:
-          WARM_ORIGIN: https://casaventuras.elie-belkheir.workers.dev
-        run: node --experimental-strip-types scripts/warm-sitemap.ts
-
       # POST https://api.indexnow.org/indexnow after the worker is live.
       # The script logs the HTTP status. A non-200, a timeout, or a thrown
       # error is logged and must not fail this deploy.

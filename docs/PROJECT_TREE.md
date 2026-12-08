@@ -125,7 +125,6 @@
 │   ├── GeoLanding.tsx
 │   ├── GoogleAnalytics.test.ts
 │   ├── GoogleAnalytics.tsx
-│   ├── GuideLinks.tsx
 │   ├── Hero.test.ts
 │   ├── Hero.tsx
 │   ├── HeroVideo.tsx
@@ -281,14 +280,9 @@
 │   ├── html
 │   │   ├── inline.tsx
 │   │   └── to-list.ts
-│   ├── http
-│   │   ├── html-cache-control.test.ts
-│   │   └── html-cache-control.ts
 │   ├── schema
 │   │   ├── organization.test.ts
-│   │   ├── organization.ts
-│   │   ├── tourist-trip.test.ts
-│   │   └── tourist-trip.ts
+│   │   └── organization.ts
 │   ├── security
 │   │   ├── contact-request.test.ts
 │   │   ├── contact-request.ts
@@ -309,18 +303,10 @@
 │   │   ├── catalog.ts
 │   │   ├── metadata.test.ts
 │   │   ├── metadata.ts
-│   │   ├── related-links.test.ts
-│   │   ├── related-links.ts
 │   │   ├── sms-meta.ts
-│   │   ├── static-params.ts
-│   │   ├── static-rendering.test.ts
-│   │   ├── titles.ts
-│   │   ├── warm-sitemap.test.ts
-│   │   └── warm-sitemap.ts
+│   │   └── titles.ts
 │   ├── types
 │   │   └── cms.ts
-│   ├── booking-source.test.ts
-│   ├── booking-source.ts
 │   ├── cavi-intents.test.ts
 │   ├── cavi-intents.ts
 │   ├── csp-report.test.ts
@@ -392,15 +378,13 @@
 ├── scripts
 │   ├── fetch-bokun-snapshot.ts
 │   ├── indexnow-notify.ts
-│   ├── validate-translations.sh
-│   └── warm-sitemap.ts
+│   └── validate-translations.sh
 ├── workers
 │   └── index.ts
 ├── CLAUDE.md
 ├── decisions.md
 ├── middleware.ts
 ├── next.config.js
-├── next-env.d.ts
 ├── open-next.config.ts
 ├── package.json
 ├── package-lock.json
@@ -408,8 +392,9 @@
 ├── STRUCTURE.md
 ├── tailwind.config.ts
 ├── tsconfig.json
+├── tsconfig.tsbuildinfo
 ├── Untitled
 ├── vibesrails.yaml
 └── wrangler.jsonc
 
-73 directories, 340 files
+65 directories, 299 files
