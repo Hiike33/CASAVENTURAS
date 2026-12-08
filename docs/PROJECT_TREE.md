@@ -280,6 +280,9 @@
 │   ├── html
 │   │   ├── inline.tsx
 │   │   └── to-list.ts
+│   ├── schema
+│   │   ├── organization.test.ts
+│   │   └── organization.ts
 │   ├── security
 │   │   ├── contact-request.test.ts
 │   │   ├── contact-request.ts
@@ -321,6 +324,8 @@
 │   └── fr.json
 ├── public
 │   ├── images
+│   │   ├── logo
+│   │   │   └── casa-venturas.png
 │   │   ├── og
 │   │   │   ├── casa-ventura-adventures.png
 │   │   │   ├── og-1200.jpg

@@ -92,10 +92,10 @@ test('footer publishes the Viator rating and certification, not the office stree
 })
 
 test('Organization sameAs reads the two supplied profiles and no others are set', () => {
-  const schema = readFileSync(resolve(here, '../../../components/SchemaOrg.tsx'), 'utf-8')
+  const schema = readFileSync(resolve(here, '../../../lib/schema/organization.ts'), 'utf-8')
   const orgStart = schema.indexOf('function buildOrganization')
-  const tripStart = schema.indexOf('function buildTouristTrip')
-  const org = schema.slice(orgStart, tripStart)
+  assert.ok(orgStart !== -1, 'buildOrganization lives in lib/schema/organization.ts')
+  const org = schema.slice(orgStart)
   assert.match(org, /siteConfig\.social\.viator/)
   assert.match(org, /siteConfig\.social\.instagram/)
   for (const config of [en, es, fr]) {

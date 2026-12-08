@@ -20,6 +20,7 @@ import { tours } from '../lib/cms/data/tours.en.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const source = readFileSync(resolve(here, 'SchemaOrg.tsx'), 'utf-8')
+const orgSource = readFileSync(resolve(here, '../lib/schema/organization.ts'), 'utf-8')
 
 // Isolate the buildTouristTrip function body so assertions about its
 // content don't accidentally match patterns elsewhere in the file.
@@ -102,28 +103,15 @@ test('Organization (TravelAgency) emits aggregateRating from siteConfig', () => 
   // Brand-level AggregateRating (5.0 / 1458 reviews) is the single rating
   // signal allowed on the site. Sourced from siteConfig.tripAdvisor so
   // it cannot drift from the verified TripAdvisor listing.
-  assert.match(source, /'@type':\s*'TravelAgency'/)
-  assert.match(source, /aggregateRating:\s*\{/)
-  assert.match(source, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
-  assert.match(source, /reviewCount:\s*siteConfig\.tripAdvisor\.reviews/)
+  assert.match(orgSource, /'@type': homepage \? \['TravelAgency', 'Organization'\] : 'TravelAgency'/)
+  assert.match(orgSource, /aggregateRating:\s*\{/)
+  assert.match(orgSource, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
+  assert.match(orgSource, /reviewCount:\s*siteConfig\.tripAdvisor\.reviews/)
 })
 
 test('TravelAgency emits foundingDate 2021', () => {
-  const start = source.indexOf('function buildOrganization')
-  if (start === -1) throw new Error('buildOrganization not found in SchemaOrg.tsx')
-  const openIdx = source.indexOf('{', start)
-  let depth = 0
-  let i = openIdx
-  for (; i < source.length; i++) {
-    if (source[i] === '{') depth++
-    else if (source[i] === '}') {
-      depth--
-      if (depth === 0) break
-    }
-  }
-  const orgBlock = source.slice(start, i + 1)
   assert.match(
-    orgBlock,
+    orgSource,
     /foundingDate:\s*'2021'/,
     'TravelAgency must declare foundingDate 2021',
   )
@@ -135,25 +123,25 @@ test('TravelAgency emits foundingDate 2021', () => {
 })
 
 test('Organization geo is the office pin from siteConfig, not a hardcoded meeting point', () => {
-  assert.match(source, /latitude:\s*siteConfig\.geo\.latitude/)
-  assert.match(source, /longitude:\s*siteConfig\.geo\.longitude/)
+  assert.match(orgSource, /latitude:\s*siteConfig\.geo\.latitude/)
+  assert.match(orgSource, /longitude:\s*siteConfig\.geo\.longitude/)
+  assert.doesNotMatch(orgSource, /18\.4527|-66\.0723/)
   assert.doesNotMatch(source, /18\.4527|-66\.0723/)
 })
 
 test('Organization publishes the tourism certification without a license number', () => {
-  const credStart = source.indexOf('hasCredential:')
-  const credEnd = source.indexOf('additionalProperty:')
+  const credStart = orgSource.indexOf('hasCredential:')
+  const credEnd = orgSource.indexOf('additionalProperty:')
   assert.ok(credStart !== -1 && credEnd > credStart, 'hasCredential block must precede the Viator property')
-  const cred = source.slice(credStart, credEnd)
+  const cred = orgSource.slice(credStart, credEnd)
   assert.match(cred, /credentialCategory:\s*'certification'/)
   assert.match(cred, /name:\s*siteConfig\.certification\.recognizedBy/)
   assert.doesNotMatch(cred, /identifier|licenseNumber|credentialId/)
 })
 
 test('TravelAgency opening hours match the Google Business Profile close', () => {
-  const start = source.indexOf('function buildOrganization')
-  const tripStart = source.indexOf('function buildTouristTrip')
-  const org = source.slice(start, tripStart)
+  const start = orgSource.indexOf('function buildOrganization')
+  const org = orgSource.slice(start)
   assert.match(org, /openingHours:\s*'Mo-Su 07:00-18:00'/)
   assert.match(org, /'@type':\s*'OpeningHoursSpecification'/)
   assert.match(org, /opens:\s*'07:00'/)
@@ -164,9 +152,10 @@ test('TravelAgency opening hours match the Google Business Profile close', () =>
 })
 
 test('Viator rating stays beside the TripAdvisor aggregateRating', () => {
-  assert.match(source, /name:\s*'Viator rating'/)
-  assert.match(source, /value:\s*siteConfig\.viator\.rating/)
-  assert.match(source, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
+  assert.match(orgSource, /name:\s*'Viator rating'/)
+  assert.match(orgSource, /value:\s*siteConfig\.viator\.rating/)
+  assert.match(orgSource, /ratingValue:\s*siteConfig\.tripAdvisor\.rating/)
+  assert.doesNotMatch(orgSource, /\b4\.8\b/)
   assert.doesNotMatch(source, /\b4\.8\b/)
 })
 
@@ -188,7 +177,7 @@ test('Organization includes founder Person nodes (E-E-A-T signal)', () => {
   // E-E-A-T signal for LLMs. Removing them silently would degrade the
   // brand entity graph without breaking any UI.
   assert.match(
-    source,
+    orgSource,
     /founder:\s*siteConfig\.founders\.map/,
     'founder array must be mapped from siteConfig.founders',
   )
