@@ -15,6 +15,15 @@ export const ORG_ID = `${siteConfig.url}/#organization`
 // Puerto Rico Tourism Company's public site, as supplied for this node.
 const PRTC_URL = 'https://www.prtourism.com'
 
+/** Same certifier node on every page. Homepage and the other 63 pages share it. */
+export function recognizedByOrganization(name: string) {
+  return {
+    '@type': 'GovernmentOrganization' as const,
+    name,
+    url: PRTC_URL,
+  }
+}
+
 export function buildOrganization(options?: { homepage?: boolean }) {
   const homepage = options?.homepage === true
 
@@ -161,19 +170,12 @@ export function buildOrganization(options?: { homepage?: boolean }) {
             '@type': 'EducationalOccupationalCredential' as const,
             name: siteConfig.certification.recognizedBy,
             credentialCategory: 'certification' as const,
-            recognizedBy: {
-              '@type': 'GovernmentOrganization' as const,
-              name: siteConfig.certification.recognizedBy,
-              url: PRTC_URL,
-            },
+            recognizedBy: recognizedByOrganization(siteConfig.certification.recognizedBy),
           }
         : {
             '@type': 'EducationalOccupationalCredential' as const,
             credentialCategory: 'certification' as const,
-            recognizedBy: {
-              '@type': 'Organization' as const,
-              name: siteConfig.certification.recognizedBy,
-            },
+            recognizedBy: recognizedByOrganization(siteConfig.certification.recognizedBy),
           },
     }),
     // Viator score only. The review count is published in llms.txt and is

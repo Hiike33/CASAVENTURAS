@@ -114,7 +114,7 @@ const rawTours: Tour[] = [
     heroTag: 'Sailing · Punta Arena, Vieques',
     photos: [
       '/images/tours/catamaran/bali1-hd.jpg',
-      '/images/tours/catamaran/CatamaranGroup.png',
+      '/images/tours/catamaran/CatamaranGroup.webp',
       '/images/tours/catamaran/bali2-hd.jpg',
       '/images/tours/catamaran/bali3-hd.jpg',
       '/images/tours/catamaran/bali4-hd.jpg',
@@ -125,7 +125,7 @@ const rawTours: Tour[] = [
     ],
     galleryPhotos: [
       '/images/tours/catamaran/bali1-hd.jpg',
-      '/images/tours/catamaran/CatamaranGroup.png',
+      '/images/tours/catamaran/CatamaranGroup.webp',
       '/images/tours/catamaran/bali2-hd.jpg',
       '/images/tours/catamaran/bali3-hd.jpg',
       '/images/tours/catamaran/bali4-hd.jpg',

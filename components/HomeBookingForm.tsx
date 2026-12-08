@@ -211,7 +211,10 @@ export default function HomeBookingForm() {
   // Total respects selectedTour.pricedPerPerson (set by Bokun enrichment).
   // Flat-fee tours (private catamaran charter) charge a single amount
   // regardless of guest count , getBookingTotal handles both modes.
-  const total = selectedTour ? getBookingTotal(selectedTour, guestsNum) : 0
+  const total =
+    selectedTour && !selectedTour.priceSuppressed
+      ? getBookingTotal(selectedTour, guestsNum)
+      : null
 
   const bokunCheckoutUrl = bokunConfigured
     ? `https://widgets.bokun.io/online-sales/${BOKUN_CHANNEL_UUID}/experience/${productId}`
@@ -378,7 +381,9 @@ export default function HomeBookingForm() {
       {selectedTour && (
         <div className="flex items-baseline justify-between py-2.5 border-t border-[#f0f0f0] mb-3">
           <span className="text-[10px] font-medium tracking-[0.14em] uppercase text-[#888]">{t('total')}</span>
-          <span className="text-[22px] font-light text-[#111] tracking-tight">${total}</span>
+          <span className="text-[22px] font-light text-[#111] tracking-tight">
+            {selectedTour.priceSuppressed || total == null ? seeLivePrices(locale) : `$${total}`}
+          </span>
         </div>
       )}
 

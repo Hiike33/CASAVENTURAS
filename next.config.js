@@ -46,7 +46,12 @@ const nextConfig = {
   // middleware.delete('X-Powered-By') isn't racing against the runtime.
   poweredByHeader: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // WebP only. Sharp's AVIF at quality 75 of dsc8267-hd.jpg at w=640 is
+    // 112KB, over the 100KB cap. The same request as WebP is 89KB.
+    formats: ['image/webp'],
+    // Default deviceSizes includes 2048 and 3840. Cap at 1920 so next/image
+    // never asks the optimizer for w=3840.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
     ],

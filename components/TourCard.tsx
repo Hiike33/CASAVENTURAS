@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Tour } from '@/lib/tours'
-import { displayedAmount } from '@/lib/bokun/public-price'
+import LiveDisplayedAmount from '@/components/LiveDisplayedAmount'
 
 export default function TourCard({
   tour,
@@ -83,9 +83,7 @@ export default function TourCard({
 
         <div className="flex flex-row md:flex-col items-end md:items-end gap-6 md:gap-4 flex-shrink-0">
           <div className="text-right">
-            <div className={`${tour.priceSuppressed ? 'text-[18px] md:text-[22px]' : 'text-[34px] md:text-[44px]'} font-light text-white leading-none tracking-tight`}>
-              {displayedAmount(tour, locale)}
-            </div>
+            <LiveDisplayedAmount tour={tour} locale={locale} card />
             <div className="text-[9px] md:text-[10px] text-white/60 mt-2 font-light tracking-wide">
               {tour.priceNote}
             </div>

@@ -2,7 +2,7 @@ import { siteConfig } from '@/lib/cms/data/site-config.en'
 import type { Tour, FAQ, Guide, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
 import { buildOrganization, ORG_ID } from '@/lib/schema/organization.ts'
-import { buildTouristTrip } from '@/lib/schema/tourist-trip.ts'
+import LiveTourJsonLd from '@/components/LiveTourJsonLd'
 
 // Maps i18n locale → schema.org BCP-47 language code. Puerto Rico uses es-PR
 // (not es-ES) for geographic accuracy; FR visitors are primarily from France
@@ -155,7 +155,11 @@ function Script({ data }: { data: unknown }) {
 export default function SchemaOrg({ locale = 'en', tour, guides, faqs, itemList, website, webPage, article, homepage }: Props) {
   return (
     <>
-      <Script data={tour ? buildTouristTrip(tour, locale) : { '@context': 'https://schema.org', ...buildOrganization({ homepage }) }} />
+      {tour ? (
+        <LiveTourJsonLd tour={tour} locale={locale} />
+      ) : (
+        <Script data={{ '@context': 'https://schema.org', ...buildOrganization({ homepage }) }} />
+      )}
       {website && <Script data={buildWebSite(locale)} />}
       {webPage && <Script data={buildWebPage(webPage, locale)} />}
       {faqs && faqs.length > 0 && <Script data={buildFaqPage(faqs, locale, tour)} />}

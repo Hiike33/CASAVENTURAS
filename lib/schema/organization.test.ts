@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { siteConfig } from '../cms/data/site-config.en.ts'
-import { buildOrganization, HOMEPAGE_LOGO, ORG_ID } from './organization.ts'
+import { buildOrganization, HOMEPAGE_LOGO, ORG_ID, recognizedByOrganization } from './organization.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
@@ -124,10 +124,19 @@ test('non-homepage organization graph stays the previous shape', () => {
   assert.equal('width' in org.logo, false)
   assert.ok(org.hasCredential)
   assert.equal('name' in org.hasCredential, false)
+  assert.deepEqual(
+    org.hasCredential.recognizedBy,
+    recognizedByOrganization('Puerto Rico Tourism Company'),
+  )
   assert.deepEqual(org.hasCredential.recognizedBy, {
-    '@type': 'Organization',
+    '@type': 'GovernmentOrganization',
     name: 'Puerto Rico Tourism Company',
+    url: 'https://www.prtourism.com',
   })
+  assert.deepEqual(
+    org.hasCredential.recognizedBy,
+    buildOrganization({ homepage: true }).hasCredential.recognizedBy,
+  )
   const home = buildOrganization({ homepage: true })
   for (const key of [
     '@id',

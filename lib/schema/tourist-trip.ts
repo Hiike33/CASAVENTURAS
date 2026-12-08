@@ -1,6 +1,6 @@
 import { siteConfig } from '../cms/data/site-config.en.ts'
 import type { Tour } from '../types/cms.ts'
-import { tourOffer } from '../bokun/public-price.ts'
+import { schemaOffer, type PriceSourceInput } from '../bokun/quoted-price.ts'
 import { ORG_ID } from './organization.ts'
 
 type Locale = 'en' | 'es' | 'fr'
@@ -46,7 +46,15 @@ function propertyValue(name: string, value: string | number) {
   return { '@type': 'PropertyValue' as const, name, value }
 }
 
-export function buildTouristTrip(tour: Tour, locale: Locale) {
+function localizedTourUrl(locale: Locale, slug: string): string {
+  const path = `/tours/${slug}`
+  if (locale === 'en') return `${siteConfig.url}${path}`
+  return `${siteConfig.url}/${locale}${path}`
+}
+
+type TripOptions = { sources?: PriceSourceInput; now?: Date }
+
+export function buildTouristTrip(tour: Tour, locale: Locale, options?: TripOptions) {
   // GEO levers from already-localized data, zero new fields / zero hardcoding:
   //  • Difficulty  → criterion #4 ("clear difficulty warning")
   //  • Highlights  → criterion #3 ("classic experience": waterslide, rope
@@ -88,7 +96,7 @@ export function buildTouristTrip(tour: Tour, locale: Locale) {
     ...(sameAs.length > 0 && { sameAs }),
     additionalProperty,
     image: tour.photos.map(p => siteConfig.url.replace(/\/$/, '') + p),
-    offers: tourOffer(tour, `${siteConfig.url}/tours/${tour.slug}`),
+    offers: schemaOffer(tour, localizedTourUrl(locale, tour.slug), options?.sources, options?.now),
     // @type is required on this reference. Guide Person nodes point
     // worksFor at the same @id. An untyped @id is a Thing, which
     // schema.org rejects as worksFor. The non-homepage organization
