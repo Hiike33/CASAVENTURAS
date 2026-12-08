@@ -1,10 +1,22 @@
 import type { MetadataRoute } from 'next'
-import { articles } from '../lib/cms/data/articles.en.ts'
+import { articles as articlesEn } from '../lib/cms/data/articles.en.ts'
+import { articles as articlesEs } from '../lib/cms/data/articles.es.ts'
+import { articles as articlesFr } from '../lib/cms/data/articles.fr.ts'
 import { privacy, terms, cookies } from '../lib/cms/data/legal.en.ts'
 import { siteConfig } from '../lib/cms/data/site-config.en.ts'
 import { tours } from '../lib/cms/data/tours.en.ts'
 import { GEO_LASTMOD, GEO_SLUGS } from '../lib/geo/paths.ts'
-import { routing } from '../i18n/routing.ts'
+import { routing, type Locale } from '../i18n/routing.ts'
+
+const articlesByLocale: Record<Locale, typeof articlesEn> = {
+  en: articlesEn,
+  es: articlesEs,
+  fr: articlesFr,
+}
+
+// The guides index is not one of the 45 articles. Its lastmod stays on the
+// previous newest article (2026-05-30) and does not follow article.updatedAt.
+const GUIDES_INDEX_LASTMOD = '2026-05-30'
 
 // Multilingual sitemap. Each URL is emitted once per locale with an
 // `alternates.languages` block so Google understands the three versions
@@ -30,18 +42,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...Object.fromEntries(routing.locales.map(l => [l, pathFor(l, path)])),
   })
 
-  // Routes with no CMS lastUpdated. Replaces the May 2026 placeholders.
-  // 2026-12-08 is the static-cache deploy (origin/main 2875b38) that last
-  // shipped home, contact, sms, and the tour routes. Tour copy in
-  // tours.*.ts was revised 2026-12-05; this deploy date is later.
+  // Fixed dates. A deploy must not move lastmod on a page whose content
+  // did not change. Home, contact, sms, and the tours stay on 2026-12-08
+  // (static-cache deploy 2875b38). Tour copy in tours.*.ts was revised
+  // 2026-12-05; that published date is left as it is.
   const routeLastMod = new Date('2026-12-08')
-
-  // Derive the guides index date from the most recently updated article so
-  // the index lastModified stays current without a separate field.
-  const latestArticle = articles.reduce(
-    (max, a) => (a.lastUpdated > max ? a.lastUpdated : max),
-    articles[0]?.lastUpdated ?? '2026-05-01',
-  )
 
   const paths: Array<{
     path: string
@@ -61,28 +66,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
       lastModified: routeLastMod,
     })),
-    { path: '/guides', changeFrequency: 'monthly', priority: 0.6, lastModified: new Date(latestArticle) },
+    { path: '/guides', changeFrequency: 'monthly', priority: 0.6, lastModified: new Date(GUIDES_INDEX_LASTMOD) },
     ...GEO_SLUGS.map(slug => ({
       path: `/${slug}`,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
       lastModified: new Date(GEO_LASTMOD),
     })),
-    ...articles.map(a => ({
-      path: `/guides/${a.slug}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-      lastModified: new Date(a.lastUpdated),
-    })),
   ]
 
-  return routing.locales.flatMap(locale =>
-    paths.map(({ path, changeFrequency, priority, lastModified }) => ({
+  return routing.locales.flatMap(locale => {
+    const articlePaths = articlesByLocale[locale].map(article => ({
+      path: `/guides/${article.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      lastModified: new Date(article.updatedAt),
+    }))
+    return [...paths, ...articlePaths].map(({ path, changeFrequency, priority, lastModified }) => ({
       url: pathFor(locale, path),
       lastModified,
       changeFrequency,
       priority,
       alternates: { languages: alternatesFor(path) },
-    })),
-  )
+    }))
+  })
 }

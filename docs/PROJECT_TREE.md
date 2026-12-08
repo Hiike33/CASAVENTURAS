@@ -234,6 +234,9 @@
 │   │   └── use-promo-validation.ts
 │   ├── cms
 │   │   ├── data
+│   │   │   ├── article-freshness.json
+│   │   │   ├── article-freshness.test.ts
+│   │   │   ├── article-freshness.ts
 │   │   │   ├── articles.en.ts
 │   │   │   ├── articles.es.ts
 │   │   │   ├── articles.fr.ts

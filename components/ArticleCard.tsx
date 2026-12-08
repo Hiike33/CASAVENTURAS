@@ -22,7 +22,7 @@ export default function ArticleCard({ article, readLabel }: { article: Article; 
         )}
         <div className="p-6 md:p-7 flex-1 flex flex-col">
           <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#248D6C] mb-3">
-            {article.lastUpdated}
+            {article.updatedAt}
           </p>
           <h3 className="text-[20px] md:text-[22px] font-light text-[#111] tracking-tight leading-[1.2] mb-3">
             {article.title}

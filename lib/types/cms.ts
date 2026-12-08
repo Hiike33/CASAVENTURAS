@@ -140,8 +140,11 @@ export type ArticleBlock =
 export type Article = {
   /** URL slug — same across locales so hreflang alternates line up */
   slug: string
-  /** yyyy-MM-dd, last revision (drives JSON-LD dateModified) */
-  lastUpdated: string
+  /**
+   * yyyy-MM-dd content revision for this locale. Source of truth for
+   * JSON-LD dateModified, the visible date, and sitemap lastmod.
+   */
+  updatedAt: string
   /** Display title (H1, meta title, JSON-LD headline) */
   title: string
   /** 150-160 char SEO description used in generateMetadata */
