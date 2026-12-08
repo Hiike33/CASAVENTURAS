@@ -14,7 +14,7 @@ export const siteConfig: SiteConfig = {
   location: 'San Juan, Puerto Rico',
   hours: 'Lun–Dom · 7:00 AM – 6:00 PM AST',
   url: 'https://casaventuras.com',
-  ogImage: '/images/og/casa-ventura-adventures.png',
+  ogImage: '/images/og/casa-ventura-adventures.webp',
   // Razón social del registro de Puerto Rico (OpenCorporates PR/460115-1511).
   legalName: 'Casa Venturas LLC',
   // Solo la oficina. Los clientes no van allí. No es punto de encuentro,

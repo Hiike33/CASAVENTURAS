@@ -172,7 +172,7 @@ export default async function ElYunquePage({ params }: Props) {
       >
         <HeroVideo
           src="/videos/hero-el-yunque.mp4"
-          poster="/images/posters/hero-el-yunque.jpg"
+          poster="/images/posters/hero-el-yunque.webp"
           alt={tour.name}
           opacity={0.75}
         />

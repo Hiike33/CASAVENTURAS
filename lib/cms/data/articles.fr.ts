@@ -70,7 +70,7 @@ export const articles: Article[] = [
     metaDescription:
       'El Yunque mois par mois : pluviométrie, températures, affluence, moustiques et meilleurs moments pour les cascades. Par un opérateur local porto-ricain.',
     excerpt: 'El Yunque est accessible toute l’année, mais l’expérience varie radicalement entre février et septembre. Voici à quoi vous attendre.',
-    heroImage: '/images/tours/el-yunque/dsc8267-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8267-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -140,7 +140,7 @@ export const articles: Article[] = [
     metaDescription:
       'Comment s’habiller pour la randonnée El Yunque, chaussures d’eau, tissus, équipement à laisser à l’hôtel. Liste honnête d’un opérateur porto-ricain.',
     excerpt: 'Les mauvaises chaussures gâchent la moitié des journées. Voici la liste courte et honnête de ce qui fonctionne dans une forêt tropicale humide.',
-    heroImage: '/images/tours/el-yunque/dsc8332-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8332-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -206,7 +206,7 @@ export const articles: Article[] = [
     metaDescription:
       'Jamais dansé de salsa ? Guide honnête de votre premier cours rooftop à San Juan, déroulé, profils, climat de la séance, et pourquoi les débutants y réussissent.',
     excerpt: 'Oui, vous pouvez vous présenter sans avoir jamais dansé. La moitié de la salle est dans le même cas. Voici ce qu’il s’y passe réellement.',
-    heroImage: '/images/tours/salsa/salsapic7-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic7-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -270,7 +270,7 @@ export const articles: Article[] = [
     metaDescription:
       'Porto Rico est un territoire américain, passeport et ESTA requis pour les voyageurs français. Règles actuelles et cas particuliers, par un opérateur local.',
     excerpt: 'Version courte : pour les voyageurs français, oui, passeport et ESTA requis comme pour les États-Unis. La version longue couvre les cas particuliers.',
-    heroImage: '/images/tours/el-yunque/dsc8278-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8278-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -330,7 +330,7 @@ export const articles: Article[] = [
     metaDescription:
       'Porto Rico mois par mois, météo, affluence, risque cyclonique, tarifs, festivals. Par des locaux qui guident chaque semaine. Le créneau idéal : décembre-avril.',
     excerpt: 'La plupart des guides en ligne recommandent « décembre à avril » sans expliquer pourquoi. Voici la version avec les arbitrages nommés honnêtement.',
-    heroImage: '/images/tours/catamaran/customer1-hd.jpg',
+    heroImage: '/images/tours/catamaran/customer1-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -404,7 +404,7 @@ export const articles: Article[] = [
     metaDescription:
       'Combien de temps passer à Porto Rico, itinéraires 3, 5, 7 jours par un opérateur de tours à San Juan. Réaliste sur ce qui tient et ce qui se précipite.',
     excerpt: 'La réponse change selon que vous voulez « voir San Juan » ou « voir Porto Rico ». Deux voyages très différents.',
-    heroImage: '/images/tours/salsa/salsapic8-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic8-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -464,7 +464,7 @@ export const articles: Article[] = [
     metaDescription:
       'Mosquito Bay à Vieques est la baie bioluminescente la plus brillante du monde, visible la nuit, par lune absente. Journée depuis San Juan ou nuit sur place ?',
     excerpt: 'Vous ne pouvez pas voir la bioluminescence en excursion d’une journée. Le calcul horaire impose un choix. Voici comment nous aidons nos clients à décider.',
-    heroImage: '/images/tours/catamaran/customer2-hd.jpg',
+    heroImage: '/images/tours/catamaran/customer2-hd.webp',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -596,7 +596,7 @@ export const articles: Article[] = [
     metaDescription:
       'Guide honnête du snorkeling à Vieques, espèces de poissons, qualité du récif, visibilité, comparaison Culebra et BVI. Par un opérateur catamaran porto-ricain.',
     excerpt: 'Vieques offre un beau snorkeling. Ce n’est pas les Bahamas ni les BVI. Voici ce que vous voyez réellement à Punta Arena.',
-    heroImage: '/images/tours/catamaran/bali4-hd.jpg',
+    heroImage: '/images/tours/catamaran/bali4-hd.webp',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -674,7 +674,7 @@ export const articles: Article[] = [
     metaDescription:
       'Pistes de salsa à San Juan recommandées par les locaux : Calle Loíza, Santurce, Vieux San Juan. Où les débutants sont bienvenus, et où il vaut mieux attendre.',
     excerpt: 'Vous avez suivi le cours. Où aller danser pour de vrai ? Voici les adresses que les locaux fréquentent réellement.',
-    heroImage: '/images/tours/salsa/salsapic5-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic5-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -743,7 +743,7 @@ export const articles: Article[] = [
     metaDescription:
       'Tenue cours de salsa San Juan, chaussures, tissus, talons ou pas, ce qui fonctionne sur un rooftop au coucher du soleil. Conseils honnêtes de l’équipe.',
     excerpt: 'Talons oui ou non ? Baskets ? Quelle matière ? Voici la réponse pratique et sans détour pour un rooftop tropical.',
-    heroImage: '/images/tours/salsa/salsapic6-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic6-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -813,7 +813,7 @@ export const articles: Article[] = [
     metaDescription:
       'Comment la salsa est née à New York et Porto Rico, Fania, Hector Lavoe, El Gran Combo, Marc Anthony. La version courte et juste pour voyageurs curieux.',
     excerpt: 'La salsa n’est pas cubaine. La salsa n’est pas porto-ricaine. La salsa est les deux, et c’est précisément l’ambiguïté qui en fait le sens.',
-    heroImage: '/images/tours/salsa/salsasite1-hd.jpg',
+    heroImage: '/images/tours/salsa/salsasite1-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -945,7 +945,7 @@ export const articles: Article[] = [
     metaDescription:
       "Choses à faire à Porto Rico, par un opérateur local : forêt, voile, salsa, cuisine et plages cachées. Sélection honnête et ce qu'il vaut mieux éviter.",
     excerpt: 'La plupart des listes « choses à faire à Porto Rico » sont du TripAdvisor copié sur un blog. Voici ce que les locaux recommandent vraiment — y compris ce qu’il vaut mieux éviter.',
-    heroImage: '/images/tours/el-yunque/dsc8354-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8354-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {

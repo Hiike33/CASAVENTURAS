@@ -322,42 +322,42 @@
 ├── public
 │   ├── images
 │   │   ├── og
-│   │   │   ├── casa-ventura-adventures.png
-│   │   │   ├── og-1200.jpg
+│   │   │   ├── casa-ventura-adventures.webp
+│   │   │   ├── og-1200.webp
 │   │   │   └── og-1200x630.jpg
 │   │   ├── posters
 │   │   │   ├── hero-catamaran.jpg
-│   │   │   ├── hero-el-yunque.jpg
-│   │   │   ├── hero-home.jpg
+│   │   │   ├── hero-el-yunque.webp
+│   │   │   ├── hero-home.webp
 │   │   │   └── hero-salsa.jpg
 │   │   └── tours
 │   │       ├── catamaran
 │   │       │   ├── bali1-hd.jpg
 │   │       │   ├── bali2-hd.jpg
 │   │       │   ├── bali3-hd.jpg
-│   │       │   ├── bali4-hd.jpg
+│   │       │   ├── bali4-hd.webp
 │   │       │   ├── bali5-hd.jpg
 │   │       │   ├── bathroom-hd.jpg
-│   │       │   ├── CatamaranGroup.png
-│   │       │   ├── customer1-hd.jpg
-│   │       │   └── customer2-hd.jpg
+│   │       │   ├── CatamaranGroup.webp
+│   │       │   ├── customer1-hd.webp
+│   │       │   └── customer2-hd.webp
 │   │       ├── el-yunque
-│   │       │   ├── dsc8267-hd.jpg
-│   │       │   ├── dsc8278-hd.jpg
-│   │       │   ├── dsc8314-hd.jpg
-│   │       │   ├── dsc8332-hd.jpg
-│   │       │   ├── dsc8354-hd.jpg
-│   │       │   ├── dsc8453-hd.jpg
-│   │       │   └── dsc8463-hd.jpg
+│   │       │   ├── dsc8267-hd.webp
+│   │       │   ├── dsc8278-hd.webp
+│   │       │   ├── dsc8314-hd.webp
+│   │       │   ├── dsc8332-hd.webp
+│   │       │   ├── dsc8354-hd.webp
+│   │       │   ├── dsc8453-hd.webp
+│   │       │   └── dsc8463-hd.webp
 │   │       └── salsa
-│   │           ├── salsapic3-hd.jpg
-│   │           ├── salsapic5-hd.jpg
-│   │           ├── salsapic6-hd.jpg
-│   │           ├── salsapic7-hd.jpg
-│   │           ├── salsapic8-hd.jpg
-│   │           ├── salsasite1-hd.jpg
-│   │           ├── salsasite2-hd.jpg
-│   │           └── salsasite3-hd.jpg
+│   │           ├── salsapic3-hd.webp
+│   │           ├── salsapic5-hd.webp
+│   │           ├── salsapic6-hd.webp
+│   │           ├── salsapic7-hd.webp
+│   │           ├── salsapic8-hd.webp
+│   │           ├── salsasite1-hd.webp
+│   │           ├── salsasite2-hd.webp
+│   │           └── salsasite3-hd.webp
 │   ├── videos
 │   │   ├── hero-catamaran.av1.mp4
 │   │   ├── hero-catamaran.mp4

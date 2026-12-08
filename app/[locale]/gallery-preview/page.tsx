@@ -6,33 +6,33 @@ import Link from 'next/link'
 // is chosen and ported into `components/TourGallery.tsx`.
 
 const ELYUNQUE = [
-  '/images/tours/el-yunque/dsc8314-hd.jpg',
-  '/images/tours/el-yunque/dsc8278-hd.jpg',
-  '/images/tours/el-yunque/dsc8267-hd.jpg',
-  '/images/tours/el-yunque/dsc8332-hd.jpg',
-  '/images/tours/el-yunque/dsc8354-hd.jpg',
-  '/images/tours/el-yunque/dsc8453-hd.jpg',
-  '/images/tours/el-yunque/dsc8463-hd.jpg',
+  '/images/tours/el-yunque/dsc8314-hd.webp',
+  '/images/tours/el-yunque/dsc8278-hd.webp',
+  '/images/tours/el-yunque/dsc8267-hd.webp',
+  '/images/tours/el-yunque/dsc8332-hd.webp',
+  '/images/tours/el-yunque/dsc8354-hd.webp',
+  '/images/tours/el-yunque/dsc8453-hd.webp',
+  '/images/tours/el-yunque/dsc8463-hd.webp',
 ]
 
 const CATAMARAN = [
   '/images/tours/catamaran/bali2-hd.jpg',
   '/images/tours/catamaran/bali1-hd.jpg',
   '/images/tours/catamaran/bali3-hd.jpg',
-  '/images/tours/catamaran/bali4-hd.jpg',
+  '/images/tours/catamaran/bali4-hd.webp',
   '/images/tours/catamaran/bali5-hd.jpg',
   '/images/tours/catamaran/bathroom-hd.jpg',
-  '/images/tours/catamaran/customer1-hd.jpg',
-  '/images/tours/catamaran/customer2-hd.jpg',
+  '/images/tours/catamaran/customer1-hd.webp',
+  '/images/tours/catamaran/customer2-hd.webp',
 ]
 
 const SALSA = [
-  '/images/tours/salsa/salsapic3-hd.jpg',
-  '/images/tours/salsa/salsapic5-hd.jpg',
-  '/images/tours/salsa/salsapic6-hd.jpg',
-  '/images/tours/salsa/salsapic7-hd.jpg',
-  '/images/tours/salsa/salsapic8-hd.jpg',
-  '/images/tours/salsa/salsasite1-hd.jpg',
+  '/images/tours/salsa/salsapic3-hd.webp',
+  '/images/tours/salsa/salsapic5-hd.webp',
+  '/images/tours/salsa/salsapic6-hd.webp',
+  '/images/tours/salsa/salsapic7-hd.webp',
+  '/images/tours/salsa/salsapic8-hd.webp',
+  '/images/tours/salsa/salsasite1-hd.webp',
 ]
 
 export default function GalleryPreview() {

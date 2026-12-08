@@ -47,6 +47,9 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Default deviceSizes includes 2048 and 3840. Cap at 1920 so a full-bleed
+    // photo is never requested at 3840px.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
     ],

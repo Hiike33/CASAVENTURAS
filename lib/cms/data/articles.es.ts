@@ -70,7 +70,7 @@ export const articles: Article[] = [
     metaDescription:
       'El Yunque mes a mes: lluvia, temperaturas, afluencia, mosquitos y los mejores momentos para las cascadas. Por un operador local puertorriqueño.',
     excerpt: 'El Yunque opera todo el año, pero la experiencia cambia radicalmente entre febrero y septiembre. Esto es lo que puede esperar.',
-    heroImage: '/images/tours/el-yunque/dsc8267-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8267-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -140,7 +140,7 @@ export const articles: Article[] = [
     metaDescription:
       'Cómo vestirse para la caminata en El Yunque: zapatos acuáticos, tejidos, equipo a dejar en el hotel. Lista honesta de un operador local de Puerto Rico.',
     excerpt: 'El calzado equivocado arruina la mitad de las jornadas. Esta es la lista corta y honesta de lo que funciona en un bosque tropical lluvioso.',
-    heroImage: '/images/tours/el-yunque/dsc8332-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8332-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {
@@ -206,7 +206,7 @@ export const articles: Article[] = [
     metaDescription:
       '¿Nunca bailó salsa? Guía honesta de su primera clase en el rooftop de San Juan: desarrollo, perfiles, ambiente y por qué los principiantes funcionan aquí.',
     excerpt: 'Sí, puede presentarse sin haber bailado jamás. La mitad de la sala está en la misma situación. Esto es lo que ocurre realmente.',
-    heroImage: '/images/tours/salsa/salsapic7-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic7-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -270,7 +270,7 @@ export const articles: Article[] = [
     metaDescription:
       'Pasaporte para Puerto Rico: los ciudadanos de EE. UU. no lo necesitan. Los visitantes internacionales usan ESTA o visa. Reglas actuales de un operador local.',
     excerpt: 'Versión corta: ciudadanos USA, sin pasaporte; visitantes internacionales, sí. La versión larga cubre los casos particulares.',
-    heroImage: '/images/tours/el-yunque/dsc8278-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8278-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -330,7 +330,7 @@ export const articles: Article[] = [
     metaDescription:
       'Puerto Rico mes a mes: clima, afluencia, riesgo ciclónico, precios, festivales. Por locales que guían cada semana. La franja ideal: diciembre a abril.',
     excerpt: 'La mayoría de las guías en línea recomiendan "diciembre a abril" sin explicar por qué. Esta es la versión con los arbitrajes nombrados honestamente.',
-    heroImage: '/images/tours/catamaran/customer1-hd.jpg',
+    heroImage: '/images/tours/catamaran/customer1-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -404,7 +404,7 @@ export const articles: Article[] = [
     metaDescription:
       'Cuánto tiempo dedicar a Puerto Rico: itinerarios de 3, 5, 7 días por un operador de tours en San Juan. Honesto sobre lo que cabe y lo que va apresurado.',
     excerpt: 'La respuesta cambia según quiera "ver San Juan" o "ver Puerto Rico". Dos viajes muy distintos.',
-    heroImage: '/images/tours/salsa/salsapic8-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic8-hd.webp',
     relatedTourSlug: undefined,
     body: [
       {
@@ -464,7 +464,7 @@ export const articles: Article[] = [
     metaDescription:
       'Bahía bioluminiscente de Vieques, la más brillante del mundo, visible de noche sin luna. ¿Día de excursión desde San Juan o una noche en la isla?',
     excerpt: 'No puede ver la bioluminiscencia en una excursión de un día. El cálculo horario impone una elección. Así ayudamos a nuestros huéspedes a decidir.',
-    heroImage: '/images/tours/catamaran/customer2-hd.jpg',
+    heroImage: '/images/tours/catamaran/customer2-hd.webp',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -596,7 +596,7 @@ export const articles: Article[] = [
     metaDescription:
       'Guía honesta del snorkel en Vieques: especies de peces, calidad del arrecife, visibilidad, comparación con Culebra y BVI. Por un operador catamarán local.',
     excerpt: 'Vieques ofrece buen snorkel. No son las Bahamas ni las BVI. Esto es lo que ve realmente en Punta Arena.',
-    heroImage: '/images/tours/catamaran/bali4-hd.jpg',
+    heroImage: '/images/tours/catamaran/bali4-hd.webp',
     relatedTourSlug: 'catamaran',
     body: [
       {
@@ -674,7 +674,7 @@ export const articles: Article[] = [
     metaDescription:
       'Pistas de salsa en San Juan recomendadas por los locales: Calle Loíza, Santurce, Viejo San Juan. Dónde los principiantes son bienvenidos y dónde aún no.',
     excerpt: 'Tomó la clase. ¿Adónde ir a bailar de verdad? Estas son las direcciones que los locales frecuentan realmente.',
-    heroImage: '/images/tours/salsa/salsapic5-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic5-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -743,7 +743,7 @@ export const articles: Article[] = [
     metaDescription:
       'Vestimenta clase de salsa San Juan: calzado, tejidos, tacones o no, lo que funciona en un rooftop al atardecer. Consejos honestos del equipo instructor.',
     excerpt: '¿Tacones sí o no? ¿Zapatillas? ¿Qué tejido? Aquí va la respuesta práctica y sin rodeos para un rooftop tropical.',
-    heroImage: '/images/tours/salsa/salsapic6-hd.jpg',
+    heroImage: '/images/tours/salsa/salsapic6-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -813,7 +813,7 @@ export const articles: Article[] = [
     metaDescription:
       'Cómo nació la salsa en Nueva York y Puerto Rico: Fania, Hector Lavoe, El Gran Combo, Marc Anthony. Versión corta y precisa para viajeros curiosos.',
     excerpt: 'La salsa no es cubana. La salsa no es puertorriqueña. La salsa es ambas, y precisamente esa ambigüedad le da el sentido.',
-    heroImage: '/images/tours/salsa/salsasite1-hd.jpg',
+    heroImage: '/images/tours/salsa/salsasite1-hd.webp',
     relatedTourSlug: 'salsa',
     body: [
       {
@@ -945,7 +945,7 @@ export const articles: Article[] = [
     metaDescription:
       'Cosas que hacer en Puerto Rico, por un operador local: selva, navegación, salsa, comida y playas escondidas. Selección honesta y qué conviene evitar.',
     excerpt: 'La mayoría de las listas "cosas que hacer en Puerto Rico" son TripAdvisor copiado en un blog. Esto es lo que los locales realmente recomiendan — incluido lo que conviene evitar.',
-    heroImage: '/images/tours/el-yunque/dsc8354-hd.jpg',
+    heroImage: '/images/tours/el-yunque/dsc8354-hd.webp',
     relatedTourSlug: 'el-yunque',
     body: [
       {

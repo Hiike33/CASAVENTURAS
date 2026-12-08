@@ -62,7 +62,7 @@ Palette finale :
 - `/public/images/tours/el-yunque/` : 7 photos (dsc8267…dsc8463)
 - `/public/images/tours/catamaran/` : 8 photos (bali1-5, bathroom, customer1-2)
 - `/public/images/tours/salsa/` : 8 photos (salsapic3,5,6,7,8, salsasite1-3)
-- `/public/images/og/casa-ventura-adventures.png` (OG image 600×800)
+- `/public/images/og/casa-ventura-adventures.webp` (OG image 600×800)
 **Raison** : hotlinking = risque de CSP, pas d'optimisation Next/Image possible, dépendance site live. Local = optimisation AVIF/WebP + srcset + priorité LCP.
 **Alternative rejetée** : embed via URL absolue → pas d'optimisation, performance SEO dégradée.
 **Licence** : propres photos client (mêmes URLs sur son site). Usage identique autorisé implicitement — à confirmer avec le client en prod.
