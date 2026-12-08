@@ -3,7 +3,7 @@ import type { Article } from '@/lib/types/cms'
 export const articles: Article[] = [
   {
     slug: 'vieques-vs-culebra-which-island-for-a-day-sail',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Vieques ou Culebra : vers quelle île de Porto Rico naviguer pour une journée ?',
     metaDescription:
       'Vieques contre Culebra pour une journée depuis San Juan, comparaison honnête sur les plages, l’accès, l’affluence et le bon choix selon votre profil voyageur.',
@@ -65,7 +65,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'when-is-the-best-time-to-visit-el-yunque',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Quand visiter El Yunque ? Un guide mois par mois',
     metaDescription:
       'El Yunque mois par mois : pluviométrie, températures, affluence, moustiques et meilleurs moments pour les cascades. Par un opérateur local porto-ricain.',
@@ -135,7 +135,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'what-to-wear-for-el-yunque-rainforest-hike',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Quoi porter pour El Yunque : la liste pratique de nos guides locaux',
     metaDescription:
       'Comment s’habiller pour la randonnée El Yunque, chaussures d’eau, tissus, équipement à laisser à l’hôtel. Liste honnête d’un opérateur porto-ricain.',
@@ -201,7 +201,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'salsa-dancing-for-beginners-san-juan',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Votre premier cours de salsa à San Juan : à quoi vous attendre si vous ne dansez pas',
     metaDescription:
       'Jamais dansé de salsa ? Guide honnête de votre premier cours rooftop à San Juan, déroulé, profils, climat de la séance, et pourquoi les débutants y réussissent.',
@@ -265,7 +265,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'puerto-rico-tour-passport-requirements',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Faut-il un passeport pour Porto Rico ? La réponse honnête pour voyageurs français',
     metaDescription:
       'Porto Rico est un territoire américain, passeport et ESTA requis pour les voyageurs français. Règles actuelles et cas particuliers, par un opérateur local.',
@@ -325,7 +325,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'best-time-of-year-to-visit-puerto-rico',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Quand visiter Porto Rico ? Un guide mois par mois honnête',
     metaDescription:
       'Porto Rico mois par mois, météo, affluence, risque cyclonique, tarifs, festivals. Par des locaux qui guident chaque semaine. Le créneau idéal : décembre-avril.',
@@ -399,7 +399,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'how-many-days-in-san-juan-puerto-rico',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Combien de jours pour Porto Rico ? Des itinéraires honnêtes par un opérateur local',
     metaDescription:
       'Combien de temps passer à Porto Rico, itinéraires 3, 5, 7 jours par un opérateur de tours à San Juan. Réaliste sur ce qui tient et ce qui se précipite.',
@@ -459,7 +459,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'vieques-bioluminescent-bay-day-trip-or-overnight',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Baie bioluminescente de Vieques : excursion d’une journée ou nuit sur place ?',
     metaDescription:
       'Mosquito Bay à Vieques est la baie bioluminescente la plus brillante du monde, visible la nuit, par lune absente. Journée depuis San Juan ou nuit sur place ?',
@@ -518,7 +518,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'catamaran-day-from-humacao-hour-by-hour',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Une journée en catamaran de Humacao à Vieques : à quoi ressemble-t-elle, heure par heure',
     metaDescription:
       'Journée catamaran de San Juan vers Vieques, déroulé complet : prise en charge, marina, navigation, snorkeling, plage, retour au coucher du soleil.',
@@ -591,7 +591,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'snorkeling-vieques-what-you-actually-see',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Snorkeling à Vieques : ce que vous voyez réellement (et ce qu’il ne faut pas espérer)',
     metaDescription:
       'Guide honnête du snorkeling à Vieques, espèces de poissons, qualité du récif, visibilité, comparaison Culebra et BVI. Par un opérateur catamaran porto-ricain.',
@@ -669,7 +669,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'best-salsa-bars-in-san-juan-after-your-first-lesson',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Où danser la salsa à San Juan après votre premier cours',
     metaDescription:
       'Pistes de salsa à San Juan recommandées par les locaux : Calle Loíza, Santurce, Vieux San Juan. Où les débutants sont bienvenus, et où il vaut mieux attendre.',
@@ -738,7 +738,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'what-to-wear-for-salsa-dancing-in-san-juan',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Quoi porter pour un cours de salsa à San Juan : guide pratique pour première fois',
     metaDescription:
       'Tenue cours de salsa San Juan, chaussures, tissus, talons ou pas, ce qui fonctionne sur un rooftop au coucher du soleil. Conseils honnêtes de l’équipe.',
@@ -808,7 +808,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'puerto-rico-salsa-history-five-minute-primer',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Porto Rico et l’histoire de la salsa : un précis de 5 minutes pour voyageurs',
     metaDescription:
       'Comment la salsa est née à New York et Porto Rico, Fania, Hector Lavoe, El Gran Combo, Marc Anthony. La version courte et juste pour voyageurs curieux.',
@@ -874,7 +874,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'surfing-in-puerto-rico-beginner-guide',
-    lastUpdated: '2026-05-28',
+    updatedAt: '2026-12-08',
     title: 'Surfer à Porto Rico : guide débutant des spots, niveaux et saisons',
     metaDescription:
       'Où surfer à Porto Rico quand vous débutez — spots accessibles près de San Juan, la bonne saison, l’équipement et ce qui vous attend à votre première session.',
@@ -940,7 +940,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'things-to-do-in-puerto-rico',
-    lastUpdated: '2026-05-30',
+    updatedAt: '2026-12-08',
     title: 'Choses à faire à Porto Rico : le vrai guide d’un local (pas un top 10)',
     metaDescription:
       "Choses à faire à Porto Rico, par un opérateur local : forêt, voile, salsa, cuisine et plages cachées. Sélection honnête et ce qu'il vaut mieux éviter.",

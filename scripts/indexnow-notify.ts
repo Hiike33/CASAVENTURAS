@@ -1,10 +1,14 @@
 #!/usr/bin/env node
-// Submit the live sitemap to IndexNow. Always exits 0: a non-200, a timeout,
-// or a thrown error is logged by runIndexNow and must not fail the deploy.
+// Submit changed sitemap URLs to IndexNow. Always exits 0: a non-200, a
+// timeout, a KV error, or a thrown error is logged by runIndexNow and must
+// not fail the deploy.
 
-import { runIndexNow } from '../lib/indexnow.ts'
+import { readLastmodFromKv, runIndexNow, writeLastmodToKv } from '../lib/indexnow.ts'
 
-runIndexNow()
+runIndexNow({
+  loadPrevious: () => readLastmodFromKv(),
+  savePrevious: map => writeLastmodToKv(map),
+})
   .then(code => {
     process.exit(code)
   })

@@ -3,7 +3,7 @@ import type { Article } from '@/lib/types/cms'
 export const articles: Article[] = [
   {
     slug: 'vieques-vs-culebra-which-island-for-a-day-sail',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: '¿Vieques o Culebra? ¿A qué isla de Puerto Rico navegar por un día?',
     metaDescription:
       'Vieques contra Culebra para una jornada desde San Juan: comparación honesta sobre playas, acceso, afluencia y cuándo escoger cada una.',
@@ -65,7 +65,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'when-is-the-best-time-to-visit-el-yunque',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: '¿Cuándo visitar El Yunque? Una guía honesta mes a mes',
     metaDescription:
       'El Yunque mes a mes: lluvia, temperaturas, afluencia, mosquitos y los mejores momentos para las cascadas. Por un operador local puertorriqueño.',
@@ -135,7 +135,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'what-to-wear-for-el-yunque-rainforest-hike',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Qué llevar a El Yunque: la lista práctica de nuestros guías locales',
     metaDescription:
       'Cómo vestirse para la caminata en El Yunque: zapatos acuáticos, tejidos, equipo a dejar en el hotel. Lista honesta de un operador local de Puerto Rico.',
@@ -201,7 +201,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'salsa-dancing-for-beginners-san-juan',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Su primera clase de salsa en San Juan: qué esperar si no sabe bailar',
     metaDescription:
       '¿Nunca bailó salsa? Guía honesta de su primera clase en el rooftop de San Juan: desarrollo, perfiles, ambiente y por qué los principiantes funcionan aquí.',
@@ -265,7 +265,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'puerto-rico-tour-passport-requirements',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: '¿Se necesita pasaporte para Puerto Rico? La respuesta honesta',
     metaDescription:
       'Pasaporte para Puerto Rico: los ciudadanos de EE. UU. no lo necesitan. Los visitantes internacionales usan ESTA o visa. Reglas actuales de un operador local.',
@@ -325,7 +325,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'best-time-of-year-to-visit-puerto-rico',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: '¿Cuándo visitar Puerto Rico? Una guía honesta mes a mes',
     metaDescription:
       'Puerto Rico mes a mes: clima, afluencia, riesgo ciclónico, precios, festivales. Por locales que guían cada semana. La franja ideal: diciembre a abril.',
@@ -399,7 +399,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'how-many-days-in-san-juan-puerto-rico',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: '¿Cuántos días en Puerto Rico? Itinerarios honestos por un operador local',
     metaDescription:
       'Cuánto tiempo dedicar a Puerto Rico: itinerarios de 3, 5, 7 días por un operador de tours en San Juan. Honesto sobre lo que cabe y lo que va apresurado.',
@@ -459,7 +459,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'vieques-bioluminescent-bay-day-trip-or-overnight',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Bahía bioluminiscente de Vieques: ¿excursión de un día o noche en la isla?',
     metaDescription:
       'Bahía bioluminiscente de Vieques, la más brillante del mundo, visible de noche sin luna. ¿Día de excursión desde San Juan o una noche en la isla?',
@@ -518,7 +518,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'catamaran-day-from-humacao-hour-by-hour',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Una jornada en catamarán de Humacao a Vieques: cómo se ve realmente, hora por hora',
     metaDescription:
       'Jornada catamarán de San Juan a Vieques: desglose completo, recogida, marina, navegación, snorkel, playa, regreso al atardecer. Por un operador local.',
@@ -591,7 +591,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'snorkeling-vieques-what-you-actually-see',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Snorkel en Vieques: lo que realmente ve (y lo que no debe esperar)',
     metaDescription:
       'Guía honesta del snorkel en Vieques: especies de peces, calidad del arrecife, visibilidad, comparación con Culebra y BVI. Por un operador catamarán local.',
@@ -669,7 +669,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'best-salsa-bars-in-san-juan-after-your-first-lesson',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Dónde bailar salsa en San Juan después de su primera clase',
     metaDescription:
       'Pistas de salsa en San Juan recomendadas por los locales: Calle Loíza, Santurce, Viejo San Juan. Dónde los principiantes son bienvenidos y dónde aún no.',
@@ -738,7 +738,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'what-to-wear-for-salsa-dancing-in-san-juan',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Qué llevar a una clase de salsa en San Juan: guía práctica para primera vez',
     metaDescription:
       'Vestimenta clase de salsa San Juan: calzado, tejidos, tacones o no, lo que funciona en un rooftop al atardecer. Consejos honestos del equipo instructor.',
@@ -808,7 +808,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'puerto-rico-salsa-history-five-minute-primer',
-    lastUpdated: '2026-05-23',
+    updatedAt: '2026-12-08',
     title: 'Puerto Rico y la historia de la salsa: un compendio de 5 minutos para viajeros',
     metaDescription:
       'Cómo nació la salsa en Nueva York y Puerto Rico: Fania, Hector Lavoe, El Gran Combo, Marc Anthony. Versión corta y precisa para viajeros curiosos.',
@@ -874,7 +874,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'surfing-in-puerto-rico-beginner-guide',
-    lastUpdated: '2026-05-28',
+    updatedAt: '2026-12-08',
     title: 'Surfear en Puerto Rico: guía para principiantes con spots, niveles y temporadas',
     metaDescription:
       'Dónde surfear en Puerto Rico cuando comienza — spots accesibles cerca de San Juan, la temporada adecuada, el equipo y qué esperar en su primera sesión.',
@@ -940,7 +940,7 @@ export const articles: Article[] = [
   },
   {
     slug: 'things-to-do-in-puerto-rico',
-    lastUpdated: '2026-05-30',
+    updatedAt: '2026-12-08',
     title: 'Cosas que hacer en Puerto Rico: la guía real de un local (no es un top 10)',
     metaDescription:
       'Cosas que hacer en Puerto Rico, por un operador local: selva, navegación, salsa, comida y playas escondidas. Selección honesta y qué conviene evitar.',

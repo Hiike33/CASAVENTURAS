@@ -61,7 +61,7 @@ export default async function ArticlePage({ params }: Props) {
     <>
       <SchemaOrg
         locale={locale}
-        webPage={{ path: `/guides/${slug}`, name: article.title, dateModified: article.lastUpdated }}
+        webPage={{ path: `/guides/${slug}`, name: article.title, dateModified: article.updatedAt }}
         article={{ article, path: `/guides/${slug}` }}
       />
       <Breadcrumb
@@ -76,7 +76,7 @@ export default async function ArticlePage({ params }: Props) {
         <section className="bg-white pt-[120px] pb-10 px-6 md:px-[52px] border-b border-[#E5E5E5]">
           <p className="text-[10px] font-medium tracking-[0.26em] uppercase text-[#248D6C] mb-4 flex items-center gap-3">
             <span className="inline-block w-7 h-px bg-[#248D6C]" />
-            {t('eyebrow')} · {article.lastUpdated}
+            {t('eyebrow')} · {article.updatedAt}
           </p>
           <h1
             className="text-[#111] font-light leading-[1.05] tracking-tight mb-5 max-w-[920px]"

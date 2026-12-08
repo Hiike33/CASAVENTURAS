@@ -1,7 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { privacy, terms, cookies } from '../lib/cms/data/legal.en.ts'
 import { articles } from '../lib/cms/data/articles.en.ts'
+import { articles as articlesEs } from '../lib/cms/data/articles.es.ts'
+import { articles as articlesFr } from '../lib/cms/data/articles.fr.ts'
 import sitemap from './sitemap.ts'
 
 // Date tests check the source data consumed by app/sitemap.ts.
@@ -42,11 +47,13 @@ test('sitemap: privacy lastUpdated matches legal.en.ts value', () => {
   assert.equal(privacy.lastUpdated, '2026-12-04')
 })
 
-test('sitemap: articles all have historical lastUpdated dates', () => {
+test('sitemap: articles all have historical updatedAt dates', () => {
+  // A revision may be dated the UTC day it ships, so updatedAt may equal
+  // today. A later day is still a failure.
   const today = new Date().toISOString().split('T')[0]
   for (const article of articles) {
-    assert.match(article.lastUpdated, ISO_DATE, `"${article.slug}" lastUpdated not ISO`)
-    assert.ok(article.lastUpdated < today, `"${article.slug}" lastUpdated ${article.lastUpdated} >= today`)
+    assert.match(article.updatedAt, ISO_DATE, `"${article.slug}" updatedAt not ISO`)
+    assert.ok(article.updatedAt <= today, `"${article.slug}" updatedAt ${article.updatedAt} is in the future`)
   }
 })
 
@@ -114,4 +121,42 @@ test('sitemap: x-default matches the EN url, and routes without a CMS date use t
   }
   const privacyEntry = entries.find(entry => entry.url === 'https://casaventuras.com/privacy')
   assert.equal(privacyEntry?.lastModified?.toISOString().slice(0, 10), privacy.lastUpdated)
+})
+
+test('sitemap: guide lastmod is that locale updatedAt, and other pages keep their dates', () => {
+  const entries = sitemap()
+  const day = (url: string) =>
+    entries.find(entry => entry.url === url)?.lastModified?.toISOString().slice(0, 10)
+
+  assert.equal(day('https://casaventuras.com'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/es'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/fr'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/contact'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/es/contact'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/sms'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/tours/el-yunque'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/es/tours/catamaran'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/fr/tours/salsa'), '2026-12-08')
+  assert.equal(day('https://casaventuras.com/guides'), '2026-05-30')
+  assert.equal(day('https://casaventuras.com/es/guides'), '2026-05-30')
+  assert.equal(day('https://casaventuras.com/fr/guides'), '2026-05-30')
+  assert.equal(day('https://casaventuras.com/partners'), '2026-12-05')
+  assert.equal(day('https://casaventuras.com/privacy'), privacy.lastUpdated)
+  assert.equal(day('https://casaventuras.com/terms'), terms.lastUpdated)
+  assert.equal(day('https://casaventuras.com/cookies'), cookies.lastUpdated)
+
+  for (const article of articles) {
+    assert.equal(day(`https://casaventuras.com/guides/${article.slug}`), article.updatedAt)
+  }
+  for (const article of articlesEs) {
+    assert.equal(day(`https://casaventuras.com/es/guides/${article.slug}`), article.updatedAt)
+  }
+  for (const article of articlesFr) {
+    assert.equal(day(`https://casaventuras.com/fr/guides/${article.slug}`), article.updatedAt)
+  }
+})
+
+test('sitemap source does not stamp lastmod with the build clock', () => {
+  const src = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'sitemap.ts'), 'utf8')
+  assert.doesNotMatch(src, /new Date\(\s*\)/)
 })

@@ -3,14 +3,23 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import sitemap from '../app/sitemap.ts'
 import {
   buildIndexNowPayload,
   collectPageUrls,
   extractLocs,
   INDEXNOW_ENDPOINT,
+  INDEXNOW_KV_KEY,
+  INDEXNOW_KV_NAMESPACE_ID,
+  isFirstRunIndexNowUrl,
+  parseLastmodMap,
   readIndexNowKey,
+  readLastmodFromKv,
   runIndexNow,
+  selectIndexNowUrls,
   urlsForHost,
+  writeLastmodToKv,
+  type LastmodMap,
 } from './indexnow.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -136,4 +145,171 @@ test('the deploy workflow pings IndexNow after a successful Cloudflare deploy', 
   const script = readFileSync(resolve(root, 'scripts/indexnow-notify.ts'), 'utf8')
   assert.match(script, /process\.exit\(0\)/)
   assert.match(script, /runIndexNow/)
+  assert.match(script, /readLastmodFromKv/)
+  assert.match(script, /writeLastmodToKv/)
+  const checkAt = workflow.indexOf('id: sitemap-check')
+  assert.ok(checkAt > deployAt)
+  assert.ok(stepAt > checkAt)
+})
+
+function sitemapLastmods(): LastmodMap {
+  const map: LastmodMap = {}
+  for (const entry of sitemap()) {
+    const modified = entry.lastModified
+    const day = modified instanceof Date ? modified.toISOString().slice(0, 10) : String(modified).slice(0, 10)
+    map[entry.url] = day
+  }
+  return map
+}
+
+test('the first run submits the 45 guides, 9 tour pages, and 3 homepages', () => {
+  const urls = selectIndexNowUrls(sitemapLastmods(), null)
+  const pathOf = (url: string) => new URL(url).pathname
+  const guides = urls.filter(url => /\/guides\/[^/]+$/.test(pathOf(url)))
+  const tours = urls.filter(url => /\/tours\/[^/]+$/.test(pathOf(url)))
+  const homes = urls.filter(url => {
+    const path = pathOf(url)
+    return path === '/' || path === '/es' || path === '/fr'
+  })
+  assert.equal(guides.length, 45)
+  assert.equal(tours.length, 9)
+  assert.equal(homes.length, 3)
+  assert.equal(urls.length, 57)
+  assert.equal(urls.every(isFirstRunIndexNowUrl), true)
+  assert.equal(urls.some(url => pathOf(url) === '/contact' || pathOf(url).endsWith('/contact')), false)
+  assert.equal(urls.some(url => pathOf(url) === '/guides' || pathOf(url) === '/es/guides'), false)
+  assert.equal(urls.some(url => pathOf(url) === '/partners'), false)
+})
+
+test('a stored lastmod map submits only URLs whose day changed', () => {
+  const current = sitemapLastmods()
+  assert.deepEqual(selectIndexNowUrls(current, { ...current }), [])
+  const previous = { ...current }
+  const changed = 'https://casaventuras.com/guides/things-to-do-in-puerto-rico'
+  previous[changed] = '2026-05-30'
+  assert.deepEqual(selectIndexNowUrls(current, previous), [changed])
+  const added = 'https://casaventuras.com/guides/new-guide'
+  assert.deepEqual(selectIndexNowUrls({ ...current, [added]: '2026-12-08' }, current), [added])
+})
+
+test('a bare origin loc is submitted without a trailing slash', async () => {
+  let posted = ''
+  await runIndexNow({
+    publicDir,
+    log: () => {},
+    fetchText: async () => '<urlset><url><loc>https://casaventuras.com</loc><lastmod>2026-12-08</lastmod></url></urlset>',
+    post: async body => {
+      posted = body
+      return { status: 200 }
+    },
+  })
+  const payload = JSON.parse(posted) as { urlList: string[] }
+  assert.deepEqual(payload.urlList, ['https://casaventuras.com'])
+})
+
+test('IndexNow stores the lastmod map only after a 2xx', async () => {
+  const xml = [
+    '<urlset>',
+    '<url><loc>https://casaventuras.com/guides/a</loc><lastmod>2026-12-08T00:00:00.000Z</lastmod></url>',
+    '<url><loc>https://casaventuras.com/contact</loc><lastmod>2026-12-08</lastmod></url>',
+    '</urlset>',
+  ].join('')
+  const saved: LastmodMap[] = []
+  const lines: string[] = []
+  const ok = await runIndexNow({
+    publicDir,
+    log: message => lines.push(message),
+    fetchText: async () => xml,
+    loadPrevious: async () => ({
+      'https://casaventuras.com/guides/a': '2026-05-23',
+      'https://casaventuras.com/contact': '2026-12-08',
+    }),
+    savePrevious: async map => {
+      saved.push(map)
+    },
+    post: async () => ({ status: 200 }),
+  })
+  assert.equal(ok, 0)
+  assert.equal(saved.length, 1)
+  assert.deepEqual(saved[0], {
+    'https://casaventuras.com/guides/a': '2026-12-08',
+    'https://casaventuras.com/contact': '2026-12-08',
+  })
+  assert.match(lines.join('\n'), /IndexNow: submitting 1 URL/)
+  assert.match(lines.join('\n'), /IndexNow HTTP status: 200/)
+
+  const rejected: LastmodMap[] = []
+  const rejectedLines: string[] = []
+  await runIndexNow({
+    publicDir,
+    log: message => rejectedLines.push(message),
+    fetchText: async () => xml,
+    loadPrevious: async () => ({
+      'https://casaventuras.com/guides/a': '2026-05-23',
+      'https://casaventuras.com/contact': '2026-12-08',
+    }),
+    savePrevious: async map => {
+      rejected.push(map)
+    },
+    post: async () => ({ status: 422 }),
+  })
+  assert.equal(rejected.length, 0)
+  assert.match(rejectedLines.join('\n'), /lastmod map kept/)
+})
+
+test('a KV read or write failure is logged and does not fail the deploy', async () => {
+  const lines: string[] = []
+  let posted = ''
+  const code = await runIndexNow({
+    publicDir,
+    log: message => lines.push(message),
+    fetchText: async () => [
+      '<urlset>',
+      '<url><loc>https://casaventuras.com/contact</loc><lastmod>2026-12-08</lastmod></url>',
+      '<url><loc>https://casaventuras.com</loc><lastmod>2026-12-08</lastmod></url>',
+      '</urlset>',
+    ].join(''),
+    loadPrevious: async () => {
+      throw new Error('KV read HTTP 403')
+    },
+    savePrevious: async () => {
+      throw new Error('KV write HTTP 403')
+    },
+    post: async body => {
+      posted = body
+      return { status: 200 }
+    },
+  })
+  assert.equal(code, 0)
+  const payload = JSON.parse(posted) as { urlList: string[] }
+  assert.deepEqual(payload.urlList, ['https://casaventuras.com'])
+  const text = lines.join('\n')
+  assert.match(text, /could not read lastmod map: KV read HTTP 403/)
+  assert.match(text, /IndexNow HTTP status: 200/)
+  assert.match(text, /could not store lastmod map: KV write HTTP 403/)
+})
+
+test('KV lastmod read and write use the price namespace and a distinct key', async () => {
+  const wrangler = readFileSync(resolve(root, 'wrangler.jsonc'), 'utf8')
+  assert.match(wrangler, new RegExp(`"id":\\s*"${INDEXNOW_KV_NAMESPACE_ID}"`))
+  assert.equal(INDEXNOW_KV_KEY, 'indexnow-lastmod')
+  assert.equal(parseLastmodMap('{"https://casaventuras.com":"2026-12-08"}')?.['https://casaventuras.com'], '2026-12-08')
+  assert.equal(parseLastmodMap('{"https://casaventuras.com":"nope"}'), null)
+  assert.equal(parseLastmodMap('[]'), null)
+
+  const env = { CLOUDFLARE_API_TOKEN: 'token', CLOUDFLARE_ACCOUNT_ID: 'account' }
+  const calls: Array<{ url: string; method: string; body?: string }> = []
+  const kvFetch = async (url: string, init?: RequestInit) => {
+    calls.push({ url, method: init?.method ?? 'GET', body: typeof init?.body === 'string' ? init.body : undefined })
+    if ((init?.method ?? 'GET') === 'GET') {
+      return { status: 404, text: async () => '' }
+    }
+    return { status: 200, text: async () => '{"success":true}' }
+  }
+  assert.equal(await readLastmodFromKv({ env, fetch: kvFetch }), null)
+  await writeLastmodToKv({ 'https://casaventuras.com/guides/a': '2026-12-08' }, { env, fetch: kvFetch })
+  assert.match(calls[0].url, new RegExp(`/storage/kv/namespaces/${INDEXNOW_KV_NAMESPACE_ID}/values/${INDEXNOW_KV_KEY}$`))
+  assert.equal(calls[1].method, 'PUT')
+  assert.equal(calls[1].body, '{"https://casaventuras.com/guides/a":"2026-12-08"}')
+  assert.equal(await readLastmodFromKv({ env: {}, fetch: kvFetch }), null)
 })
