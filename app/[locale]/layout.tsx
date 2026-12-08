@@ -20,8 +20,11 @@ export function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }))
 }
 
-// Only the three locales are built. An unknown prefix 404s without a render.
-export const dynamicParams = false
+// Stay on the default (true). `false` makes Next throw NoFallbackError for
+// /es and /fr on an R2 cache miss, and OpenNext then serves a 404. The
+// deploy fills that cache before the worker goes live; a miss still renders.
+// An unknown prefix 404s from notFound() in this layout.
+export const dynamicParams = true
 
 type Props = { params: Promise<{ locale: string }> }
 

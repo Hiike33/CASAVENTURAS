@@ -25,10 +25,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # A healthy run is about a minute. Fifteen minutes covers the Next.js
-    # build and the asset upload, then frees the deploy-cloudflare group.
-    # Remote R2 populate is not part of this job: it logged one line and
-    # then sat for hours.
+    # Fifteen minutes covers the Next.js build, a bounded R2 populate, and
+    # the asset upload. The populate step has its own 3 minute timeout so
+    # it cannot sit for hours the way `opennextjs-cloudflare deploy` did.
     timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -70,13 +69,19 @@ jobs:
           fi
           echo "Bundle is clean."
 
-      # Do not delegate to `opennextjs-cloudflare deploy`. That command
-      # populates the remote R2 incremental cache before the worker upload,
-      # and the populate has no deadline and no further log line. Wrangler
-      # skips the delegation when OPEN_NEXT_DEPLOY=true and uploads this
-      # worker. It refuses the upload unless workers/index.ts exports
-      # DOQueueHandler, and only then applies migration v1. The warm step
-      # requests each sitemap URL after the worker is already live.
+      # `populateCache remote` writes the prerendered HTML into the remote
+      # R2 incremental cache (populateR2IncrementalCache) before the worker
+      # upload, so the new build id is served from cache as soon as the
+      # version is live. Do not call `opennextjs-cloudflare deploy`: that
+      # command runs the same populate with no deadline. CLOUDFLARE_ACCOUNT_ID
+      # is set on the job, so ensureR2Bucket does not wait on an account
+      # prompt. The step timeout kills a stuck populate. Wrangler deploy
+      # below sets OPEN_NEXT_DEPLOY=true so it uploads this worker instead
+      # of delegating back to that command.
+      - name: Populate remote R2 incremental cache
+        timeout-minutes: 3
+        run: npx opennextjs-cloudflare populateCache remote
+
       - name: Deploy to Cloudflare Workers
         env:
           OPEN_NEXT_DEPLOY: "true"
@@ -95,6 +100,24 @@ jobs:
             exit 1
           fi
           echo "All smoke tests passed."
+
+      # Every sitemap URL must land on HTTP 200 on the workers.dev origin
+      # and on https://casaventuras.com, with no cookie, with NEXT_LOCALE=es,
+      # and with NEXT_LOCALE=fr. Redirects are followed: the cookie sends
+      # unprefixed English URLs to /es or /fr, and the page those land on
+      # has to be 200. A 404 fails this deploy and rolls the worker back.
+      - name: Fail deploy if a sitemap URL is not 200
+        id: sitemap-check
+        env:
+          SITEMAP_CHECK_ORIGINS: https://casaventuras.elie-belkheir.workers.dev,https://casaventuras.com
+        run: node --experimental-strip-types scripts/check-sitemap.ts
+
+      # wrangler rollback restores the previous 100% Worker version. It does
+      # not roll back R2. --message supplies the prompt default so CI does
+      # not wait. The check step already failed, so this job stays red.
+      - name: Roll back the worker if a sitemap URL is not 200
+        if: failure() && steps.sitemap-check.outcome == 'failure'
+        run: npx wrangler rollback --yes --message "sitemap check failed"
 
       # Request every sitemap URL once so the HTML edge cache is warm.
       # A non-200, a timeout, or a thrown error is logged and must not fail
