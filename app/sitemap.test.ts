@@ -2,11 +2,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { privacy, terms, cookies } from '../lib/cms/data/legal.en.ts'
 import { articles } from '../lib/cms/data/articles.en.ts'
+import sitemap from './sitemap.ts'
 
-// These tests verify the source data consumed by app/sitemap.ts.
-// sitemap.ts cannot be imported directly in node --test because it references
-// Next.js path aliases (@/lib/tours, @/i18n/routing) that require the Next.js
-// resolver. Testing the data layer achieves the same regression coverage.
+// Date tests check the source data consumed by app/sitemap.ts.
+// The URL test calls sitemap() and fails if a locale home is emitted
+// with a trailing slash (https://casaventuras.com/es/ or /fr/).
+
+const LOCALE_HOME_WITH_SLASH = [
+  'https://casaventuras.com/es/',
+  'https://casaventuras.com/fr/',
+] as const
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -48,4 +53,42 @@ test('sitemap: articles all have historical lastUpdated dates', () => {
 test('sitemap: legal pages have distinct dates (not all identical)', () => {
   const dates = new Set([privacy.lastUpdated, terms.lastUpdated, cookies.lastUpdated])
   assert.ok(dates.size > 1, 'all legal pages share the same lastUpdated — suspicious')
+})
+
+function emittedUrls(entries: ReturnType<typeof sitemap>): string[] {
+  return entries.flatMap(entry => {
+    const languages = entry.alternates?.languages ?? {}
+    const hrefs = Object.values(languages).filter((href): href is string => typeof href === 'string')
+    return [entry.url, ...hrefs]
+  })
+}
+
+test('sitemap: locale homes are /es and /fr, never /es/ or /fr/', () => {
+  const entries = sitemap()
+  const urls = emittedUrls(entries)
+
+  for (const url of urls) {
+    assert.equal(
+      (LOCALE_HOME_WITH_SLASH as readonly string[]).includes(url),
+      false,
+      `sitemap emitted ${url}`,
+    )
+  }
+
+  const homes = entries.filter(entry =>
+    entry.url === 'https://casaventuras.com/' ||
+    entry.url === 'https://casaventuras.com/es' ||
+    entry.url === 'https://casaventuras.com/fr',
+  )
+  assert.equal(homes.length, 3)
+  for (const entry of homes) {
+    assert.deepEqual(entry.alternates?.languages, {
+      en: 'https://casaventuras.com/',
+      es: 'https://casaventuras.com/es',
+      fr: 'https://casaventuras.com/fr',
+    })
+  }
+
+  assert.equal(urls.includes('https://casaventuras.com/es/contact'), true)
+  assert.equal(urls.includes('https://casaventuras.com/fr/contact'), true)
 })
