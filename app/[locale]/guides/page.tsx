@@ -7,7 +7,14 @@ import SchemaOrg from '@/components/SchemaOrg'
 import ArticleCard from '@/components/ArticleCard'
 import { articlesFor, siteConfigFor } from '@/lib/cms/client'
 import { pageMetadata } from '@/lib/seo/metadata'
+import { localeStaticParams } from '@/lib/seo/static-params'
 import type { Locale } from '@/i18n/routing'
+
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 type Props = { params: Promise<{ locale: Locale }> }
 

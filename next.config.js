@@ -54,6 +54,20 @@ const nextConfig = {
   async redirects() {
     return legacyRedirects
   },
+  async headers() {
+    const cache = [
+      {
+        key: 'Cache-Control',
+        value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+      },
+    ]
+    // Document navigations only. API and RSC requests do not send text/html.
+    const has = [{ type: 'header', key: 'accept', value: '.*text/html.*' }]
+    return [
+      { source: '/', has, headers: cache },
+      { source: '/:path*', has, headers: cache },
+    ]
+  },
 }
 
 module.exports = withNextIntl(nextConfig)

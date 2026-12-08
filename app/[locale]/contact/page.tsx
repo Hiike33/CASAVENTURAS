@@ -13,13 +13,19 @@ import { resolvePriceTokens } from '@/lib/bokun/hourly-prices'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
 import { pageMetadata } from '@/lib/seo/metadata'
+import { localeStaticParams } from '@/lib/seo/static-params'
 import { generalFaqs as generalFaqsEn } from '@/lib/cms/data/faqs.en'
 import { generalFaqs as generalFaqsEs } from '@/lib/cms/data/faqs.es'
 import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
-export const revalidate = 60
+export const revalidate = 3600
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 const FAQS_BY_LOCALE = {
   en: generalFaqsEn,

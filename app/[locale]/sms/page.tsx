@@ -9,7 +9,14 @@ import { Link } from '@/i18n/navigation'
 import { siteConfigFor } from '@/lib/cms/client'
 import { pageMetadata } from '@/lib/seo/metadata'
 import { SMS_META } from '@/lib/seo/sms-meta'
+import { localeStaticParams } from '@/lib/seo/static-params'
 import type { Locale } from '@/i18n/routing'
+
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return localeStaticParams()
+}
 
 type Props = { params: Promise<{ locale: Locale }> }
 
