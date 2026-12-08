@@ -12,7 +12,7 @@ import { displayedAmount } from '@/lib/bokun/public-price'
 import { resolvePriceTokens } from '@/lib/bokun/hourly-prices'
 import bokunSnapshot from '@/lib/cms/data/bokun-snapshot.json'
 import type { BokunSnapshotMap } from '@/lib/bokun/snapshot'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
 import { generalFaqs as generalFaqsEn } from '@/lib/cms/data/faqs.en'
 import { generalFaqs as generalFaqsEs } from '@/lib/cms/data/faqs.es'
 import type { Locale } from '@/i18n/routing'
@@ -31,30 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const siteConfig = siteConfigFor(locale)
   const t = await getTranslations({ locale, namespace: 'ContactPage' })
-  // Bare title — layout template '%s · Casa Venturas' adds the brand suffix
-  // automatically. The OG title gets the brand inline (separate from template).
   const title = t('eyebrow')
-  const ogTitle = `${title} · Casa Venturas`
   const description = `${title} Casa Venturas. ${siteConfig.email} · ${siteConfig.phone}. ${siteConfig.location}. ${siteConfig.hours}.`
-  return {
+  return pageMetadata({
+    locale,
+    path: '/contact',
     title,
     description,
-    alternates: localizedAlternates('/contact', locale, siteConfig.url),
-    openGraph: {
-      title: ogTitle,
-      description: t('intro'),
-      url: `${siteConfig.url}/contact`,
-      type: 'website',
-      images: [
-        {
-          url: '/images/og/og-1200x630.jpg',
-          width: 1200,
-          height: 630,
-          alt: 'Casa Venturas, Puerto Rico experiences',
-        },
-      ],
-    },
-  }
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function ContactPage({ params }: Props) {

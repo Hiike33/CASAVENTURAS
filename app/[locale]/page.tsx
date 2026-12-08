@@ -10,7 +10,7 @@ import YouTubeFacade from '@/components/YouTubeFacade'
 import HomeBookingForm from '@/components/HomeBookingForm'
 import { getCMS } from '@/lib/cms'
 import { routing, type Locale } from '@/i18n/routing'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '@/lib/seo/metadata'
 import { setRequestLocale } from 'next-intl/server'
 
 // ISR — regenerated at most once every 60 s so the hourly KV prices show up
@@ -93,7 +93,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cms = getCMS()
   const loc = (routing.locales as readonly string[]).includes(locale) ? (locale as Locale) : routing.defaultLocale
   const siteConfig = await cms.getSiteConfig(loc)
-  return { alternates: localizedAlternates('/', loc, siteConfig.url) }
+  return pageMetadata({
+    locale: loc,
+    path: '/',
+    title: HOME_TITLE[loc],
+    description: HOME_DESCRIPTION[loc],
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function Home({ params }: Props) {

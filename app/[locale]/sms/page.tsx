@@ -7,7 +7,8 @@ import Breadcrumb from '@/components/Breadcrumb'
 import SchemaOrg from '@/components/SchemaOrg'
 import { Link } from '@/i18n/navigation'
 import { siteConfigFor } from '@/lib/cms/client'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { SMS_META } from '@/lib/seo/sms-meta'
 import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -19,9 +20,6 @@ const REPLY =
 
 const COPY = {
   en: {
-    metaTitle: 'SMS Booking Notifications',
-    metaDescription:
-      'How to sign up for Casa Venturas booking text messages. Text PICKUP for pickup address confirmation. Reply STOP to opt out, HELP for help.',
     eyebrow: 'SMS',
     title: 'Casa Venturas SMS Booking Notifications',
     intro:
@@ -47,9 +45,6 @@ const COPY = {
     terms: 'Terms & Conditions',
   },
   fr: {
-    metaTitle: 'Notifications de réservation par SMS',
-    metaDescription:
-      'Comment recevoir les SMS de réservation Casa Venturas. Envoyez PICKUP pour confirmer l’adresse de prise en charge. Répondez STOP pour vous désinscrire, HELP pour de l’aide.',
     eyebrow: 'SMS',
     title: 'Notifications de réservation par SMS Casa Venturas',
     intro:
@@ -75,9 +70,6 @@ const COPY = {
     terms: 'conditions générales',
   },
   es: {
-    metaTitle: 'Notificaciones de reserva por SMS',
-    metaDescription:
-      'Cómo recibir los SMS de reserva de Casa Venturas. Envíe PICKUP para confirmar la dirección de recogida. Responda STOP para darse de baja, HELP para ayuda.',
     eyebrow: 'SMS',
     title: 'Notificaciones de reserva por SMS de Casa Venturas',
     intro:
@@ -115,20 +107,15 @@ function withKeywords(text: string): ReactNode[] {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
-  const copy = COPY[locale] ?? COPY.en
   const siteConfig = siteConfigFor(locale)
-  return {
-    title: copy.metaTitle,
-    description: copy.metaDescription,
-    alternates: localizedAlternates('/sms', locale, siteConfig.url),
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: `${copy.title}`,
-      description: copy.metaDescription,
-      url: `${siteConfig.url}/sms`,
-      type: 'website',
-    },
-  }
+  const meta = SMS_META[locale] ?? SMS_META.en
+  return pageMetadata({
+    locale,
+    path: '/sms',
+    title: meta.title,
+    description: meta.description,
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function SmsPage({ params }: Props) {

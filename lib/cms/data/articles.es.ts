@@ -268,7 +268,7 @@ export const articles: Article[] = [
     lastUpdated: '2026-05-23',
     title: '¿Se necesita pasaporte para Puerto Rico? La respuesta honesta',
     metaDescription:
-      'Puerto Rico es territorio estadounidense: sin pasaporte para ciudadanos USA, con ESTA o visa para visitantes internacionales. Reglas actuales por un operador local.',
+      'Pasaporte para Puerto Rico: los ciudadanos de EE. UU. no lo necesitan. Los visitantes internacionales usan ESTA o visa. Reglas actuales de un operador local.',
     excerpt: 'Versión corta: ciudadanos USA, sin pasaporte; visitantes internacionales, sí. La versión larga cubre los casos particulares.',
     heroImage: '/images/tours/el-yunque/dsc8278-hd.jpg',
     relatedTourSlug: undefined,
@@ -462,7 +462,7 @@ export const articles: Article[] = [
     lastUpdated: '2026-05-23',
     title: 'Bahía bioluminiscente de Vieques: ¿excursión de un día o noche en la isla?',
     metaDescription:
-      'Mosquito Bay en Vieques es la bahía bioluminiscente más brillante del mundo: visible solo de noche, en luna ausente. ¿Excursión desde San Juan o noche en la isla?',
+      'Bahía bioluminiscente de Vieques, la más brillante del mundo, visible de noche sin luna. ¿Día de excursión desde San Juan o una noche en la isla?',
     excerpt: 'No puede ver la bioluminiscencia en una excursión de un día. El cálculo horario impone una elección. Así ayudamos a nuestros huéspedes a decidir.',
     heroImage: '/images/tours/catamaran/customer2-hd.jpg',
     relatedTourSlug: 'catamaran',
@@ -943,7 +943,7 @@ export const articles: Article[] = [
     lastUpdated: '2026-05-30',
     title: 'Cosas que hacer en Puerto Rico: la guía real de un local (no es un top 10)',
     metaDescription:
-      'Cosas reales que hacer en Puerto Rico por un operador local de grupos pequeños. Selva, navegación, salsa, comida, playas escondidas. Picks honestos + qué evitar.',
+      'Cosas que hacer en Puerto Rico, por un operador local: selva, navegación, salsa, comida y playas escondidas. Selección honesta y qué conviene evitar.',
     excerpt: 'La mayoría de las listas "cosas que hacer en Puerto Rico" son TripAdvisor copiado en un blog. Esto es lo que los locales realmente recomiendan — incluido lo que conviene evitar.',
     heroImage: '/images/tours/el-yunque/dsc8354-hd.jpg',
     relatedTourSlug: 'el-yunque',

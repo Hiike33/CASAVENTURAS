@@ -16,7 +16,8 @@ import HeroVideo from '@/components/HeroVideo'
 import TourViewTracker from '@/components/TourViewTracker'
 import { getCMS } from '@/lib/cms'
 import { displayedAmount, formatFromPrice } from '@/lib/bokun/public-price'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { TOUR_TITLE } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
 // ISR — see app/[locale]/page.tsx. Picks up the hourly KV price; snapshot file
@@ -125,26 +126,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cms = getCMS()
   const [tour, siteConfig] = await Promise.all([cms.getTour('el-yunque', locale), cms.getSiteConfig(locale)])
   if (!tour) return {}
-  // Bare title — the layout template '%s · Casa Venturas' (set in
-  // app/[locale]/layout.tsx) appends the brand suffix automatically.
-  // Including it here would yield "X | Casa Venturas · Casa Venturas".
-  const title = locale === 'es'
-    ? 'Tour de El Yunque desde San Juan'
-    : locale === 'fr'
-      ? "Tour d'El Yunque depuis San Juan"
-      : 'El Yunque Rainforest Tour San Juan'
-  return {
-    title,
+  return pageMetadata({
+    locale,
+    path: '/tours/el-yunque',
+    title: TOUR_TITLE[locale]['el-yunque'],
     description: tour.seoDescription ?? tour.description,
-    alternates: localizedAlternates('/tours/el-yunque', locale as Locale, siteConfig.url),
-    openGraph: {
-      title: tour.name,
-      description: tour.description,
-      url: `${siteConfig.url}/tours/el-yunque`,
-      images: [{ url: tour.photos[0], width: 1200, height: 800 }],
-      type: 'website',
-    },
-  }
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function ElYunquePage({ params }: Props) {

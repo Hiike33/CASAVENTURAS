@@ -73,15 +73,15 @@ test('how-many-days guide states the El Yunque tour as 4–5 hours', () => {
   assert.doesNotMatch(fr, /récupérons à 8 h, retour à 16 h/)
 })
 
-// metaDescription length enforced: 100-170 chars keeps Google from
+// metaDescription length enforced: 100-160 chars keeps Google from
 // truncating the SERP snippet.
-test('articles metaDescription is within SEO length bounds (100-170 chars)', () => {
+test('articles metaDescription is within SEO length bounds (100-160 chars)', () => {
   for (const arr of [articlesEn, articlesEs, articlesFr]) {
     for (const article of arr) {
       const len = article.metaDescription.length
       assert.ok(
-        len >= 100 && len <= 170,
-        `${article.slug}: metaDescription length ${len} out of [100,170]`,
+        len >= 100 && len <= 160,
+        `${article.slug}: metaDescription length ${len} out of [100,160]`,
       )
     }
   }

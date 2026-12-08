@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { routing, type Locale } from '@/i18n/routing'
+import { routing, type Locale } from '../../i18n/routing.ts'
 
 /**
  * Build a Next.js Metadata `alternates` block with the full hreflang map.

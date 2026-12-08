@@ -308,7 +308,7 @@ export const terms: LegalPage = {
 export const cookies: LegalPage = {
   lastUpdated: '2026-12-04',
   metaDescription:
-    'Cómo usa cookies Casa Venturas. Cookies estrictamente necesarias para seguridad, cookies opcionales de Google Analytics y Google Ads tras consentimiento explícito, y cookies del widget de Bókun activadas al interactuar.',
+    'Cómo usa Casa Venturas las cookies: necesarias para la seguridad, Google Analytics y Google Ads opcionales tras consentimiento, y cookies de Bókun al reservar.',
   introHtml: `Esta Política de Cookies explica cómo Casa Venturas y sus proveedores usan cookies y tecnologías similares cuando visita ${siteUrl}. Complementa nuestra <a href="/privacy" class="text-[#248D6C] hover:underline">Política de Privacidad</a>.`,
   sections: [
     {

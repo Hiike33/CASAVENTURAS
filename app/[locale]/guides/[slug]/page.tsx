@@ -11,7 +11,8 @@ import { Link } from '@/i18n/navigation'
 import { articleBySlug, articlesFor, siteConfigFor, toursForHourly } from '@/lib/cms/client'
 import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import { displayedAmount } from '@/lib/bokun/public-price'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
+import { keywordFor } from '@/lib/seo/titles'
 import { routing, type Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
@@ -32,18 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = articleBySlug(locale, slug)
   const siteConfig = siteConfigFor(locale)
   if (!article) return { title: 'Not found' }
-  return {
-    title: article.title,
+  const path = `/guides/${slug}`
+  return pageMetadata({
+    locale,
+    path,
+    title: keywordFor(locale, path, article.title),
     description: article.metaDescription,
-    alternates: localizedAlternates(`/guides/${slug}`, locale, siteConfig.url),
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: article.title,
-      description: article.metaDescription,
-      url: `${siteConfig.url}/guides/${slug}`,
-      type: 'article',
-    },
-  }
+    type: 'article',
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function ArticlePage({ params }: Props) {

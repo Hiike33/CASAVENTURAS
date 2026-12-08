@@ -6,7 +6,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import SchemaOrg from '@/components/SchemaOrg'
 import ArticleCard from '@/components/ArticleCard'
 import { articlesFor, siteConfigFor } from '@/lib/cms/client'
-import { localizedAlternates } from '@/lib/seo/alternates'
+import { pageMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/routing'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -15,18 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'Guides' })
   const siteConfig = siteConfigFor(locale)
-  return {
+  return pageMetadata({
+    locale,
+    path: '/guides',
     title: t('indexTitle'),
     description: t('indexDescription'),
-    alternates: localizedAlternates('/guides', locale, siteConfig.url),
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: `${t('indexTitle')} · Casa Venturas`,
-      description: t('indexDescription'),
-      url: `${siteConfig.url}/guides`,
-      type: 'website',
-    },
-  }
+    baseUrl: siteConfig.url,
+  })
 }
 
 export default async function GuidesIndexPage({ params }: Props) {
