@@ -119,7 +119,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
-      <SchemaOrg website faqs={generalFaqs} itemList={tours} locale={locale} />
+      <SchemaOrg website faqs={generalFaqs} itemList={tours} locale={locale} homepage />
       <Nav />
       <main>
       <Hero />

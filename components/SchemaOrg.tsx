@@ -2,6 +2,7 @@ import { siteConfig } from '@/lib/cms/data/site-config.en'
 import type { Tour, FAQ, Guide, Article } from '@/lib/types/cms'
 import type { Locale } from '@/i18n/routing'
 import { tourOffer } from '@/lib/bokun/public-price'
+import { buildOrganization, ORG_ID } from '@/lib/schema/organization.ts'
 
 // Maps i18n locale → schema.org BCP-47 language code. Puerto Rico uses es-PR
 // (not es-ES) for geographic accuracy; FR visitors are primarily from France
@@ -41,152 +42,15 @@ type Props = {
   webPage?: { path: string; name: string; dateModified?: string }
   /** Emit an Article node for /guides/[slug] TOFU editorial pages. */
   article?: { article: Article; path: string }
+  /**
+   * Homepage only (EN /, ES /es, FR /fr). Switches the main entity at
+   * `#organization` to the reviewed graph. Every other page keeps the
+   * previous organization node.
+   */
+  homepage?: boolean
 }
 
-const ORG_ID = `${siteConfig.url}/#organization`
 const WEBSITE_ID = `${siteConfig.url}/#website`
-
-function buildOrganization() {
-  // PostalAddress is the office (siteConfig.registeredAddress). Guests do
-  // not go there. Tour meeting points stay on each TouristTrip itinerary
-  // (`tour.address`), never this street. The literal fallback covers a
-  // config that omits the field.
-  const address = siteConfig.registeredAddress
-    ? {
-        '@type': 'PostalAddress' as const,
-        streetAddress: siteConfig.registeredAddress.streetAddress,
-        postalCode: siteConfig.registeredAddress.postalCode,
-        addressLocality: siteConfig.registeredAddress.addressLocality,
-        addressRegion: siteConfig.registeredAddress.addressRegion,
-        addressCountry: siteConfig.registeredAddress.addressCountry,
-      }
-    : {
-        '@type': 'PostalAddress' as const,
-        addressLocality: 'San Juan',
-        addressRegion: 'PR',
-        addressCountry: 'US',
-      }
-
-  // sameAs gathers every operator-controlled profile that resolves to the
-  // SAME real-world entity (TravelAgency). LLMs use this graph to merge
-  // signals across platforms instead of treating each listing as a
-  // distinct business. Spread-and-filter keeps the array tight when
-  // optional profiles aren't configured yet.
-  const sameAs = [
-    siteConfig.tripAdvisor.url,
-    siteConfig.social.youtube,
-    siteConfig.social.viator,
-    siteConfig.social.getYourGuide,
-    siteConfig.social.opencorporates,
-    siteConfig.social.instagram,
-    siteConfig.social.facebook,
-    siteConfig.social.wikidata,
-  ].filter((u): u is string => Boolean(u))
-
-  return {
-    '@type': 'TravelAgency',
-    '@id': ORG_ID,
-    name: siteConfig.name,
-    // schema.org/foundingDate. A bare ISO 8601 year is a valid Date (D-058).
-    foundingDate: '2021',
-    ...(siteConfig.legalName && { legalName: siteConfig.legalName }),
-    url: siteConfig.url,
-    email: siteConfig.email,
-    telephone: siteConfig.phone,
-    // Google Business Profile: Mon–Sun 7:00 AM – 6:00 PM AST (local, no DST).
-    openingHours: 'Mo-Su 07:00-18:00',
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday',
-      ],
-      opens: '07:00',
-      closes: '18:00',
-    },
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteConfig.url}/icon.png`,
-    },
-    image: `${siteConfig.url}${siteConfig.ogImage}`,
-    description: siteConfig.tagline,
-    address,
-    // Founder Person nodes — verifiable from the public LLC filing
-    // (OpenCorporates). Strong E-E-A-T signal: LLMs prefer brands with
-    // named, attributable humans behind them.
-    ...(siteConfig.founders &&
-      siteConfig.founders.length > 0 && {
-        founder: siteConfig.founders.map(f => ({
-          '@type': 'Person' as const,
-          name: f.name,
-          jobTitle: f.jobTitle,
-          worksFor: { '@id': ORG_ID },
-        })),
-      }),
-    // Office pin only (siteConfig.geo). OpenStreetMap Nominatim coordinates
-    // for the building "1118, Calle Piccioni", cited 2026-12-04. Not a tour
-    // meeting point, pickup point, or a place guests should visit. Tour
-    // itineraries keep their own tour.geo.
-    ...(siteConfig.geo && {
-      geo: {
-        '@type': 'GeoCoordinates' as const,
-        latitude: siteConfig.geo.latitude,
-        longitude: siteConfig.geo.longitude,
-      },
-    }),
-    hasMap: 'https://www.google.com/maps/place/San+Juan,+Puerto+Rico/',
-    areaServed: [
-      { '@type': 'AdministrativeArea', name: 'Puerto Rico' },
-      { '@type': 'Place', name: 'El Yunque National Forest' },
-      { '@type': 'Place', name: 'Vieques' },
-      { '@type': 'Place', name: 'San Juan' },
-    ],
-    knowsAbout: [
-      'El Yunque National Forest',
-      'Puerto Rican rainforest ecology',
-      'Vieques sailing',
-      'Punta Arena beach',
-      'San Juan salsa culture',
-      'Small-group tourism',
-      'Puerto Rican wildlife (coquí, parrots)',
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: siteConfig.tripAdvisor.rating,
-      reviewCount: siteConfig.tripAdvisor.reviews,
-      bestRating: 5,
-      worstRating: 1,
-    },
-    // Certification name only. No license number is emitted.
-    ...(siteConfig.certification && {
-      hasCredential: {
-        '@type': 'EducationalOccupationalCredential' as const,
-        credentialCategory: 'certification',
-        recognizedBy: {
-          '@type': 'Organization' as const,
-          name: siteConfig.certification.recognizedBy,
-        },
-      },
-    }),
-    // Viator score only. The review count is published in llms.txt and is
-    // not emitted here, so this PropertyValue does not replace the
-    // TripAdvisor AggregateRating.
-    ...(siteConfig.viator && {
-      additionalProperty: {
-        '@type': 'PropertyValue' as const,
-        name: 'Viator rating',
-        value: siteConfig.viator.rating,
-        maxValue: 5,
-      },
-    }),
-    sameAs,
-  }
-}
 
 function buildTouristTrip(tour: Tour, locale: Locale) {
   const iso = toISO8601Duration(tour.duration)
@@ -400,10 +264,10 @@ function Script({ data }: { data: unknown }) {
   return <script {...props} />
 }
 
-export default function SchemaOrg({ locale = 'en', tour, guides, faqs, itemList, website, webPage, article }: Props) {
+export default function SchemaOrg({ locale = 'en', tour, guides, faqs, itemList, website, webPage, article, homepage }: Props) {
   return (
     <>
-      <Script data={tour ? buildTouristTrip(tour, locale) : { '@context': 'https://schema.org', ...buildOrganization() }} />
+      <Script data={tour ? buildTouristTrip(tour, locale) : { '@context': 'https://schema.org', ...buildOrganization({ homepage }) }} />
       {website && <Script data={buildWebSite(locale)} />}
       {webPage && <Script data={buildWebPage(webPage, locale)} />}
       {faqs && faqs.length > 0 && <Script data={buildFaqPage(faqs, locale, tour)} />}
