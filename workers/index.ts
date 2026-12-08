@@ -5,8 +5,12 @@
 
 // @ts-expect-error generated at build time by opennextjs-cloudflare
 import { default as handler } from '../.open-next/worker.js'
+// Value export of the class that extends DurableObject. worker.js only
+// re-exports it; import the class from the module that declares it.
+// `wrangler deploy` will not upload this worker, and will not apply
+// migration v1, unless DOQueueHandler is an export of this entry.
 // @ts-expect-error generated at build time by opennextjs-cloudflare
-export { DOQueueHandler } from '../.open-next/worker.js'
+export { DOQueueHandler } from '../.open-next/.build/durable-objects/queue.js'
 
 import { withHtmlCacheControl } from '../lib/http/html-cache-control.ts'
 

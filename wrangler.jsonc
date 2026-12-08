@@ -66,6 +66,10 @@
       }
     ]
   },
+  // Applied by `wrangler deploy` only after that bundle exports
+  // DOQueueHandler from workers/index.ts. The OpenNext env proxy starts
+  // an empty script and warns that the class is missing; it must not be
+  // the command that applies this tag.
   "migrations": [
     {
       "tag": "v1",
