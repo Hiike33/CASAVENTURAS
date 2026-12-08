@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next'
-import { tours, siteConfig } from '@/lib/tours'
-import { articles } from '@/lib/cms/data/articles.en'
-import { privacy, terms, cookies } from '@/lib/cms/data/legal.en'
-import { routing } from '@/i18n/routing'
-import { GEO_LASTMOD, GEO_SLUGS } from '@/lib/geo/paths'
+import { articles } from '../lib/cms/data/articles.en.ts'
+import { privacy, terms, cookies } from '../lib/cms/data/legal.en.ts'
+import { siteConfig } from '../lib/cms/data/site-config.en.ts'
+import { tours } from '../lib/cms/data/tours.en.ts'
+import { GEO_LASTMOD, GEO_SLUGS } from '../lib/geo/paths.ts'
+import { routing } from '../i18n/routing.ts'
 
 // Multilingual sitemap. Each URL is emitted once per locale with an
 // `alternates.languages` block so Google understands the three versions
@@ -12,8 +13,14 @@ import { GEO_LASTMOD, GEO_SLUGS } from '@/lib/geo/paths'
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.url
 
-  const pathFor = (locale: string, path: string) =>
-    locale === routing.defaultLocale ? `${base}${path}` : `${base}/${locale}${path}`
+  // Home is stored as "/". For es/fr, `${base}/${locale}${path}` would emit
+  // https://casaventuras.com/es/ and /fr/, which 308 to the no-slash URLs.
+  // trailingSlash stays false; only this empty home suffix is dropped.
+  const pathFor = (locale: string, path: string) => {
+    if (locale === routing.defaultLocale) return `${base}${path}`
+    if (path === '/') return `${base}/${locale}`
+    return `${base}/${locale}${path}`
+  }
 
   const alternatesFor = (path: string) =>
     Object.fromEntries(routing.locales.map(l => [l, pathFor(l, path)]))
