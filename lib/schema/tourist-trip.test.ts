@@ -121,19 +121,32 @@ test('French PropertyValues do not use an em dash', () => {
   assert.equal(value.includes('\u2013'), false)
 })
 
-test('Offer price stays on the node and the url follows the locale', () => {
+test('Offer price follows the live quote and the url follows the locale', () => {
   const ey = toursEn.find(t => t.slug === 'el-yunque')
   const cata = toursEn.find(t => t.slug === 'catamaran')
   assert.ok(ey && cata)
   const now = new Date('2026-12-08T22:00:15.943Z')
-  const until = priceValidUntil(undefined, now)
+  const until = priceValidUntil(now.toISOString(), now)
   const pageUrl = `${siteConfig.url}/tours/catamaran`
   const live = { ...cata, price: 2000, pricedPerPerson: false as const }
-  assert.deepEqual(buildTouristTrip(live, 'en', { now }).offers, tourOffer(live, pageUrl, until))
-  assert.equal(buildTouristTrip(live, 'en', { now }).offers.price, 2000)
-  assert.equal(buildTouristTrip(live, 'en', { now }).offers.priceValidUntil, until)
+  const sources = {
+    hourly: {
+      v: 1 as const,
+      updatedAt: now.toISOString(),
+      tours: {
+        catamaran: { price: 2100, pricedPerPerson: false, currency: 'USD', productId: 1134501 },
+      },
+    },
+  }
+  const priced = buildTouristTrip(live, 'en', { now, sources })
+  assert.equal(priced.offers.price, 2100)
+  assert.equal(priced.offers.priceValidUntil, until)
+  assert.deepEqual(priced.offers, tourOffer({ ...live, price: 2100 }, pageUrl, until))
+  const shell = buildTouristTrip(live, 'en', { now })
+  assert.equal('price' in shell.offers, false)
+  assert.notEqual(shell.offers.price, live.price)
   const hidden = { ...ey, priceSuppressed: true }
-  assert.equal(buildTouristTrip(hidden, 'en', { now }).offers.price, ey.price)
+  assert.equal('price' in buildTouristTrip(hidden, 'en', { now }).offers, false)
   assert.equal(buildTouristTrip(ey, 'en', { now }).offers.url, `${siteConfig.url}/tours/el-yunque`)
   assert.equal(buildTouristTrip(ey, 'es', { now }).offers.url, `${siteConfig.url}/es/tours/el-yunque`)
   assert.equal(buildTouristTrip(ey, 'fr', { now }).offers.url, `${siteConfig.url}/fr/tours/el-yunque`)

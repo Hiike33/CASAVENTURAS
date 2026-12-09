@@ -51,14 +51,19 @@ test('El Yunque TouristTrip emits the Viator alternateName only', () => {
   )
 })
 
-test('buildTouristTrip keeps Offer.price via schemaOffer, including a snapshot fallback', () => {
+test('buildTouristTrip takes Offer.price from schemaOffer, not the snapshot on the tour', () => {
   assert.match(tripSource, /schemaOffer\(/)
   assert.match(source, /LiveTourJsonLd/)
   assert.doesNotMatch(
     touristTripBlock,
     /price:\s*tour\.price/,
-    'Offer.price must come from schemaOffer so hourly KV and the snapshot fallback stay in one helper',
+    'Offer.price must come from schemaOffer so a hidden quote can omit the snapshot amount',
   )
+  const quoted = readFileSync(resolve(here, '../lib/bokun/quoted-price.ts'), 'utf-8')
+  const jsonLd = readFileSync(resolve(here, 'LiveTourJsonLd.tsx'), 'utf-8')
+  assert.match(quoted, /if \(!live\) delete offer\.price/)
+  assert.doesNotMatch(quoted, /live \? priced\.price : tour\.price/)
+  assert.match(jsonLd, /key=\{json\}/)
 })
 
 test('buildTouristTrip does NOT emit review[] (GSC parent-type fix preserved)', () => {

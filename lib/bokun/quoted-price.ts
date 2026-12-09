@@ -3,8 +3,8 @@
  *
  * Hourly KV wins, then a last-known document inside 7 days. Those are the
  * same documents the nav and tour cards read. When neither is fresh the
- * booking total stays hidden (the snapshot amount is not the live rate).
- * The Offer still falls back to the snapshot amount already on the tour.
+ * booking total stays hidden and Offer.price is omitted. The snapshot
+ * amount on the tour is not a public price.
  */
 
 import type { Tour } from '../types/cms.ts'
@@ -56,8 +56,9 @@ function winningUpdatedAt(sources: PriceSourceInput, now: Date): string | undefi
 }
 
 /**
- * Offer price follows the card: fresh KV, then the snapshot amount on the
- * tour. `price` is never omitted.
+ * Offer.price is the amount the card shows. Fresh hourly KV, then last-known
+ * inside 7 days. When the card hides the price, `price` is omitted. The
+ * snapshot number on the tour is never published.
  */
 export function schemaOffer(
   tour: Pick<Tour, 'slug' | 'price'> & { priceSuppressed?: boolean; pricedPerPerson?: boolean },
@@ -67,9 +68,11 @@ export function schemaOffer(
 ): TourOffer {
   const priced = quoteTour(tour, sources, now)
   const live = priced.priceSuppressed !== true
-  return tourOffer(
-    { slug: tour.slug, price: live ? priced.price : tour.price },
+  const offer = tourOffer(
+    { slug: tour.slug, price: priced.price },
     pageUrl,
     priceValidUntil(live ? winningUpdatedAt(sources, now) : undefined, now),
   )
+  if (!live) delete offer.price
+  return offer
 }

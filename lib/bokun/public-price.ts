@@ -26,7 +26,7 @@ export function formatFromPrice(
 
 export type TourOffer = {
   '@type': 'Offer'
-  price: number
+  price?: number
   priceCurrency: 'USD'
   priceValidUntil: string
   availability: string
@@ -35,8 +35,8 @@ export type TourOffer = {
 
 /**
  * Date the quoted amount stays valid. A KV document is valid for the same
- * 7 days the public price treats as fresh. A snapshot fallback has no
- * timestamp, so the window starts at `now`.
+ * 7 days the public price treats as fresh. A hidden price has no timestamp,
+ * so the window starts at `now`.
  */
 export function priceValidUntil(updatedAt: string | undefined, now: Date): string {
   const parsed = updatedAt ? Date.parse(updatedAt) : Number.NaN
@@ -44,7 +44,7 @@ export function priceValidUntil(updatedAt: string | undefined, now: Date): strin
   return new Date(start + PRICE_MAX_AGE_MS).toISOString().slice(0, 10)
 }
 
-/** Offer always carries the amount the caller resolved (hourly, or snapshot). */
+/** Offer carries the amount the caller resolved. schemaOffer drops `price` when that amount is hidden. */
 export function tourOffer(
   tour: Pick<Tour, 'slug' | 'price'>,
   pageUrl: string,
