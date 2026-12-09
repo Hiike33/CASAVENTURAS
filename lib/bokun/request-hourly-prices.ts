@@ -1,17 +1,19 @@
 /**
- * Read the hourly price document during a Worker request.
+ * Read the hourly price document during a render.
  *
- * OpenNext stores the request's `env` on globalThis[Symbol.for("__cloudflare-context__")]
- * inside the fetch handler. Reading that symbol avoids getCloudflareContext(),
- * which would boot Wrangler's platform proxy during `next build` and fail while
- * the KV namespace id is still the deploy placeholder.
+ * On the Worker (including ISR revalidation) OpenNext stores the request
+ * `env` on globalThis[Symbol.for("__cloudflare-context__")]. That binding
+ * is BOKUN_PRICES. The build has no binding: `scripts/prefetch-kv-prices.ts`
+ * writes lib/bokun/build-kv-prices.json before `next build`, and the
+ * prerender reads that file so the cached HTML already contains the price.
  *
- * Outside a Worker request (build, `next dev`, tests) this returns null and
- * callers keep the snapshot file.
+ * A present binding always wins, including when both keys are empty. The
+ * baked file is not a fourth price source and is not the snapshot.
  */
 
+import bakedPrices from './build-kv-prices.json' with { type: 'json' }
 import { readHourlyPricePayload, readLastKnownPricePayload, type KvBinding } from './hourly-price-store.ts'
-import type { HourlyPricePayload } from './hourly-prices.ts'
+import { parseHourlyPricePayload, type HourlyPricePayload } from './hourly-prices.ts'
 
 export type PriceSources = {
   hourly: HourlyPricePayload | null
@@ -28,13 +30,35 @@ function bindingFromContext(): KvBinding | undefined {
   return kv as KvBinding
 }
 
+export function sourcesFromBaked(raw: { hourly?: unknown; lastKnown?: unknown } | null | undefined): PriceSources {
+  return {
+    hourly: parseHourlyPricePayload(raw?.hourly ?? null),
+    lastKnown: parseHourlyPricePayload(raw?.lastKnown ?? null),
+  }
+}
+
+/** Prefer a KV read that produced a document. Otherwise the public API copy. */
+export function coalesceBuildPrices(
+  primary: { hourly?: unknown; lastKnown?: unknown } | null,
+  fallback: { hourly?: unknown; lastKnown?: unknown } | null,
+): PriceSources {
+  const first = sourcesFromBaked(primary)
+  if (first.hourly || first.lastKnown) return first
+  return sourcesFromBaked(fallback)
+}
+
+const BAKED = sourcesFromBaked(bakedPrices)
+
 export async function getRequestPriceSources(): Promise<PriceSources> {
   const kv = bindingFromContext()
-  const [hourly, lastKnown] = await Promise.all([
-    readHourlyPricePayload(kv),
-    readLastKnownPricePayload(kv),
-  ])
-  return { hourly, lastKnown }
+  if (kv) {
+    const [hourly, lastKnown] = await Promise.all([
+      readHourlyPricePayload(kv),
+      readLastKnownPricePayload(kv),
+    ])
+    return { hourly, lastKnown }
+  }
+  return BAKED
 }
 
 export async function getRequestHourlyPrices(): Promise<HourlyPricePayload | null> {

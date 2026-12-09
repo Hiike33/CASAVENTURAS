@@ -2,15 +2,15 @@
  * Hourly Bókun price payload stored in Workers KV.
  *
  * The cron writes one small JSON document to bokun-hourly-prices and copies it
- * to bokun-last-known-prices. Pages, FAQ, meta, Cavi, and schema read
- * hourly, then last-known. The snapshot file is the last source and has no
- * hourly timestamp, so it counts as older than 7 days and is not shown.
- * Checkout does not read this payload.
+ * to bokun-last-known-prices on every successful fetch. That copy has no KV
+ * expiry. Pages, FAQ, meta, Cavi, and schema read the hourly key, then
+ * last-known. The snapshot file is not a price source. Checkout does not
+ * read this payload.
  */
 
 import type { BokunRatePrice, BokunSnapshotMap } from './snapshot.ts'
 import { retailPriceFromRate, type RetailPrice } from './retail-price.ts'
-import { isPriceTimestampFresh, seeLivePrices } from './see-live-prices.ts'
+import { seeLivePrices } from './see-live-prices.ts'
 
 export const HOURLY_PRICE_KEY = 'bokun-hourly-prices'
 export const LAST_KNOWN_PRICE_KEY = 'bokun-last-known-prices'
@@ -20,6 +20,12 @@ export type HourlyPriceEntry = {
   pricedPerPerson: boolean
   currency: string
   productId: number
+  /**
+   * When this amount became the live price. Hourly refreshes keep it while
+   * the amount stays the same, so a page can be late by the ISR window
+   * without looking stale forever.
+   */
+  since?: string
 }
 
 export type HourlyPricePayload = {
@@ -115,7 +121,11 @@ export function mergeHourlyPrices(
   let successes = 0
   for (const [slug, entry] of Object.entries(updates)) {
     if (entry && isValidHourlyEntry(entry)) {
-      tours[slug] = entry
+      const prev = previous?.tours?.[slug]
+      const unchanged =
+        prev != null && prev.price === entry.price && prev.pricedPerPerson === entry.pricedPerPerson
+      const since = unchanged && typeof prev.since === 'string' && prev.since.length > 0 ? prev.since : updatedAt
+      tours[slug] = { ...entry, since }
       successes += 1
     }
   }
@@ -191,18 +201,16 @@ export type DisplayPriceOptions = {
   locale?: string
 }
 
-export function pricePayloadIsFresh(
-  payload: HourlyPricePayload | null | undefined,
-  now: Date,
-): boolean {
-  if (!payload?.updatedAt) return false
-  return isPriceTimestampFresh(payload.updatedAt, now)
+export type ResolvedDisplayAmount = {
+  price: number
+  pricedPerPerson: boolean
+  /** updatedAt of the KV document that supplied `price`. */
+  updatedAt: string
 }
 
 /**
- * Read order: fresh hourly entry, then fresh last-known entry.
- * The snapshot file and the CMS number have no hourly timestamp. When they
- * are the only source left they count as older than 7 days and this returns null.
+ * Read order: the hourly KV entry, then last-known of any age.
+ * A missing entry is not filled from the snapshot file or the CMS number.
  */
 export function resolveDisplayAmount(
   slug: string,
@@ -210,30 +218,29 @@ export function resolveDisplayAmount(
   snapshot: BokunSnapshotMap,
   cms?: { price: number; pricedPerPerson?: boolean },
   options?: DisplayPriceOptions,
-): { price: number; pricedPerPerson: boolean } | null {
-  const now = options?.now ?? new Date()
-  if (pricePayloadIsFresh(hourly, now)) {
-    const saved = hourly?.tours?.[slug]
-    if (isValidHourlyEntry(saved)) {
-      return { price: saved.price, pricedPerPerson: saved.pricedPerPerson }
-    }
+): ResolvedDisplayAmount | null {
+  const saved = hourly?.tours?.[slug]
+  if (hourly?.updatedAt && isValidHourlyEntry(saved)) {
+    return { price: saved.price, pricedPerPerson: saved.pricedPerPerson, updatedAt: hourly.updatedAt }
   }
   const lastKnown = options?.lastKnown
-  if (pricePayloadIsFresh(lastKnown, now)) {
-    const saved = lastKnown?.tours?.[slug]
-    if (isValidHourlyEntry(saved)) {
-      return { price: saved.price, pricedPerPerson: saved.pricedPerPerson }
+  const remembered = lastKnown?.tours?.[slug]
+  if (lastKnown?.updatedAt && isValidHourlyEntry(remembered)) {
+    return {
+      price: remembered.price,
+      pricedPerPerson: remembered.pricedPerPerson,
+      updatedAt: lastKnown.updatedAt,
     }
   }
-  // snapshot[slug] and cms are exhausted sources. They are not displayed.
+  // snapshot[slug] and cms are not public prices.
   void snapshot
   void cms
   return null
 }
 
 /**
- * Overlay a fresh KV price onto tours that already carry the snapshot amount.
- * Slugs with no fresh hourly or last-known price keep the number for checkout
+ * Overlay the KV price onto tours that already carry a commerce amount.
+ * Slugs with no hourly or last-known price keep that number for checkout
  * and set priceSuppressed so public surfaces hide it.
  */
 export function applyPublicPrices<
@@ -269,8 +276,8 @@ export function applyPublicPrices<
 const PRICE_TOKEN = /(\$)?\{\{price:([a-z0-9-]+)\}\}/g
 
 /**
- * Replace `{{price:slug}}` tokens from the fresh KV read order.
- * A stale or missing price becomes the "see live prices" phrase, and a
+ * Replace `{{price:slug}}` tokens from the KV read order.
+ * A missing price becomes the "see live prices" phrase, and a
  * preceding $ is consumed so the sentence does not read "$See live prices".
  */
 export function resolvePriceTokens(

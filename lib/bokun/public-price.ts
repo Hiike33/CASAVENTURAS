@@ -34,9 +34,9 @@ export type TourOffer = {
 }
 
 /**
- * Date the quoted amount stays valid. A KV document is valid for the same
- * 7 days the public price treats as fresh. A hidden price has no timestamp,
- * so the window starts at `now`.
+ * Date the quoted amount stays valid. A shown KV document is dated from
+ * its updatedAt plus 7 days. A hidden price has no timestamp, so the
+ * window starts at `now`.
  */
 export function priceValidUntil(updatedAt: string | undefined, now: Date): string {
   const parsed = updatedAt ? Date.parse(updatedAt) : Number.NaN

@@ -1,14 +1,12 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { BokunAvailability, BokunAvailabilityResponse } from '@/lib/bokun/types'
-import type { StartingPriceResponse } from '@/app/api/bokun/starting-price/route'
 import { CLIENT_CHECKOUT_MODE } from '@/lib/bokun/checkout-mode'
 import CheckoutPanel from '@/components/CheckoutPanel'
 import { toursForHourly, siteConfigFor } from '@/lib/cms/client'
 import { usePriceSources } from '@/components/HourlyPriceProvider'
 import { seeLivePrices } from '@/lib/bokun/see-live-prices'
-import { applyLivePrices } from '@/lib/bokun/display-price'
 import { getDisplayTime, getDisplayDaysLabel, formatStartTime, getBookingTotal } from '@/lib/bokun/snapshot'
 import {
   computeMaxGuests,
@@ -40,19 +38,8 @@ export default function HomeBookingForm() {
   const tCommon = useTranslations('Common')
   const locale = useLocale() as Locale
   const priceSources = usePriceSources()
-  const snapshotTours = toursForHourly(locale, priceSources)
+  const tours = toursForHourly(locale, priceSources)
   const siteConfig = siteConfigFor(locale)
-
-  // The list above is the hourly KV price, or the snapshot file when KV is
-  // empty. The fetch below uses that same retail rule (first available date,
-  // adult category, channel UUID). A miss keeps the hourly price.
-  const [livePrices, setLivePrices] = useState<ReadonlyMap<number, number>>(
-    () => new Map(),
-  )
-  const tours = useMemo(
-    () => applyLivePrices(snapshotTours, livePrices),
-    [snapshotTours, livePrices],
-  )
 
   const [tourSlug, setTourSlug] = useState(tours[0].slug)
   // PR Alcohol Beverages Act + dram-shop liability — Salsa serves alcohol.
@@ -77,49 +64,6 @@ export default function HomeBookingForm() {
   const productId = selectedTour?.bokunProductId
   const bokunConfigured = Boolean(productId && BOKUN_CHANNEL_UUID)
   const requiresAgeGate = selectedTour?.slug === 'salsa'
-
-  // Refresh the quote with the same retail rule the page uses. A null response
-  // keeps the hourly (or snapshot) number. Checkout submit still asks Bókun.
-  useEffect(() => {
-    const ids = Array.from(
-      new Set(
-        snapshotTours
-          .map(tour => tour.bokunProductId)
-          .filter((id): id is number => Boolean(id)),
-      ),
-    )
-    if (ids.length === 0) return
-    const ctrl = new AbortController()
-    Promise.all(
-      ids.map(async id => {
-        try {
-          const r = await fetch(`/api/bokun/starting-price?productId=${id}`, {
-            signal: ctrl.signal,
-          })
-          const data = (await r.json()) as StartingPriceResponse
-          return [id, data.ok ? data.price : null] as const
-        } catch {
-          return [id, null] as const
-        }
-      }),
-    )
-      .then(entries => {
-        if (ctrl.signal.aborted) return
-        const next = new Map<number, number>()
-        for (const [id, price] of entries) {
-          if (typeof price === 'number' && Number.isFinite(price) && price > 0) {
-            next.set(id, price)
-          }
-        }
-        // Only re-render when we actually learned a live price, so the initial
-        // snapshot render stays stable when Bokun returns nothing usable.
-        if (next.size > 0) setLivePrices(next)
-      })
-      .catch(() => {
-        /* AbortError (unmount / locale switch) or network — keep snapshot. */
-      })
-    return () => ctrl.abort()
-  }, [snapshotTours])
 
   useEffect(() => {
     setAvailability({ kind: 'idle' })

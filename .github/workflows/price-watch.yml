@@ -1,0 +1,32 @@
+name: Price watch
+
+# Read the server HTML of the three English tour pages and the live KV
+# price. A missing price, a card/Offer mismatch, an hourly document older
+# than 24 hours, or a page price that has differed from KV for more than
+# 2 hours fails this run. Nothing is deployed or rolled back.
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Check tour prices
+        env:
+          PRICE_WATCH_ORIGIN: https://casaventuras.com
+        run: node --experimental-strip-types scripts/check-price-watch.ts

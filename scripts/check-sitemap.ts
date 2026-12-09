@@ -9,12 +9,15 @@
 
 import {
   checkSitemapStatuses,
-  pageUrlsFromSitemap,
-  rewriteUrlToOrigin,
   SITEMAP_CHECK_COOKIES,
   SITEMAP_CHECK_ORIGINS,
 } from '../lib/seo/warm-sitemap.ts'
-import { compareOfferToCard, isTourPricePath } from '../lib/seo/tour-price-check.ts'
+import { appendFileSync } from 'node:fs'
+import {
+  auditDeployedTourPages,
+  KV_PRICE_MISSING_MESSAGE,
+  type KvPriceDoc,
+} from '../lib/seo/tour-price-check.ts'
 
 function originsFromEnv(): string[] {
   const raw = process.env.SITEMAP_CHECK_ORIGINS
@@ -41,23 +44,51 @@ async function fetchPage(url: string, cookie: string | null): Promise<number> {
 
 const origins = originsFromEnv()
 
-async function checkOfferPrices(origin: string): Promise<string[]> {
-  const sitemapUrl = new URL('/sitemap.xml', origin).href
-  const urls = (await pageUrlsFromSitemap(fetchText, sitemapUrl))
-    .map(url => rewriteUrlToOrigin(url, origin))
-    .filter(url => isTourPricePath(new URL(url).pathname))
-  const mismatches: string[] = []
-  for (const url of urls) {
-    const html = await fetchText(url)
-    const mismatch = compareOfferToCard(html)
-    if (mismatch) {
-      console.error(`price mismatch ${url}: ${mismatch}`)
-      mismatches.push(`${url}: ${mismatch}`)
-    } else {
-      console.log(`price ok ${url}`)
-    }
+const TOUR_PATHS = (['el-yunque', 'catamaran', 'salsa'] as const).flatMap(slug => [
+  `/tours/${slug}`,
+  `/es/tours/${slug}`,
+  `/fr/tours/${slug}`,
+])
+
+function setRollback(rollback: boolean): void {
+  const file = process.env.GITHUB_OUTPUT
+  if (!file) return
+  appendFileSync(file, `rollback=${rollback ? 'true' : 'false'}\n`)
+}
+
+function asDoc(value: unknown): KvPriceDoc {
+  if (!value || typeof value !== 'object') return null
+  return value as KvPriceDoc
+}
+
+async function readKv(origin: string): Promise<{ hourly: KvPriceDoc; lastKnown: KvPriceDoc }> {
+  try {
+    const response = await fetch(new URL('/api/bokun/hourly-prices', origin), {
+      headers: { accept: 'application/json' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(20_000),
+    })
+    if (!response.ok) return { hourly: null, lastKnown: null }
+    const data = (await response.json()) as { prices?: unknown; lastKnown?: unknown }
+    return { hourly: asDoc(data.prices), lastKnown: asDoc(data.lastKnown) }
+  } catch {
+    return { hourly: null, lastKnown: null }
   }
-  return mismatches
+}
+
+async function checkTourPrices(origin: string): Promise<{ rollback: string[]; kvMissing: boolean }> {
+  const kv = await readKv(origin)
+  const pages = []
+  for (const path of TOUR_PATHS) {
+    const url = new URL(path, origin).href
+    pages.push({ path, html: await fetchText(url) })
+  }
+  const audit = auditDeployedTourPages(pages, kv)
+  for (const failure of audit.rollback) console.error(`price ${origin} ${failure}`)
+  if (audit.rollback.length === 0 && !audit.kvMissing) {
+    for (const path of TOUR_PATHS) console.log(`price ok ${origin}${path}`)
+  }
+  return audit
 }
 
 Promise.all(
@@ -71,28 +102,33 @@ Promise.all(
       cookies: SITEMAP_CHECK_COOKIES,
       log: message => console.log(message),
     })
-    const prices = await checkOfferPrices(origin)
+    const prices = await checkTourPrices(origin)
     return { status, prices }
   }),
 )
   .then(results => {
     const failures = results.flatMap(result => result.status.failures)
-    const prices = results.flatMap(result => result.prices)
-    if (failures.length === 0 && prices.length === 0) {
+    const rollback = results.flatMap(result => result.prices.rollback)
+    const kvMissing = results.some(result => result.prices.kvMissing)
+    if (failures.length === 0 && rollback.length === 0 && !kvMissing) {
       console.log('sitemap check passed')
       process.exit(0)
     }
-    if (failures.length > 0) {
-      console.error(`sitemap check failed: ${failures.length} URL(s)`)
-      for (const failure of failures) {
-        const cookie = failure.cookie ?? 'no-cookie'
-        const detail = failure.detail ? ` ${failure.detail}` : ''
-        console.error(`${failure.status} ${cookie} ${failure.url}${detail}`)
+    if (failures.length > 0 || rollback.length > 0) {
+      if (failures.length > 0) {
+        console.error(`sitemap check failed: ${failures.length} URL(s)`)
+        for (const failure of failures) {
+          const cookie = failure.cookie ?? 'no-cookie'
+          const detail = failure.detail ? ` ${failure.detail}` : ''
+          console.error(`${failure.status} ${cookie} ${failure.url}${detail}`)
+        }
       }
+      if (rollback.length > 0) console.error(`offer price check failed: ${rollback.length}`)
+      setRollback(true)
+      process.exit(1)
     }
-    if (prices.length > 0) {
-      console.error(`offer price check failed: ${prices.length} tour page(s)`)
-    }
+    console.error(KV_PRICE_MISSING_MESSAGE)
+    setRollback(false)
     process.exit(1)
   })
   .catch(error => {

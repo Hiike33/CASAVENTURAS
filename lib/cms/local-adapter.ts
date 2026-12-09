@@ -62,9 +62,9 @@ function withHourlyFaqCopy(
 /**
  * LocalAdapter — reads from static TypeScript files in lib/cms/data/.
  *
- * Default adapter: CMS copy is bundled at build time. Tour prices prefer a
- * fresh hourly KV document, then last-known, and hide the amount when the
- * only source left is older than 7 days. When plugging a real
+ * Default adapter: CMS copy is bundled at build time. Tour prices prefer the
+ * hourly KV document, then last-known with no expiry, and hide the amount
+ * when neither has the slug. When plugging a real
  * CMS, create e.g. SanityAdapter/ContentfulAdapter implementing the same
  * CMSAdapter interface and swap via lib/cms/index.ts.
  *
@@ -72,7 +72,7 @@ function withHourlyFaqCopy(
  * are handled at the file level (tours.fr.ts just re-exports tours.en.ts
  * until a proper French translation lands).
  *
- * Tour prices prefer a fresh hourly KV document, then last-known. Checkout
+ * Tour prices prefer the hourly KV document, then last-known. Checkout
  * does not read that document.
  */
 export class LocalAdapter implements CMSAdapter {
@@ -120,9 +120,8 @@ export class LocalAdapter implements CMSAdapter {
   }
 }
 
-// Display prices come from the hourly KV document, then last-known. The
-// snapshot file has no hourly timestamp and is not shown once it is the
-// only source left.
+// Display prices come from the hourly KV document, then last-known.
+// The snapshot file is not shown.
 // The per-request live starting-price helper stays available for the booking
 // form (/api/bokun/starting-price) and is not applied here. Checkout reads
 // Bókun at submit time and does not use this adapter's price.
