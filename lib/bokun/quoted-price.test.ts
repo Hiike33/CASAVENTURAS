@@ -54,16 +54,24 @@ test('booking total uses the hourly price, not the snapshot times guests', () =>
   assert.equal(quotedBookingTotal(tour, 2, { lastKnown: hourly(85) }, NOW), 170)
 })
 
-test('Offer price is the hourly amount, with the snapshot as fallback', () => {
+test('Offer price uses hourly, then last-known, and omits the snapshot', () => {
   const tour = elYunque(77)
-  const fallback = schemaOffer(tour, PAGE, null, NOW)
-  assert.equal(fallback.price, 77)
-  assert.equal(fallback.priceCurrency, 'USD')
-  assert.equal(fallback.priceValidUntil, priceValidUntil(undefined, NOW))
-  assert.equal(fallback.url, PAGE)
+  const hidden = schemaOffer(tour, PAGE, null, NOW)
+  assert.equal('price' in hidden, false)
+  assert.equal(hidden.priceCurrency, 'USD')
+  assert.equal(hidden.priceValidUntil, priceValidUntil(undefined, NOW))
+  assert.equal(hidden.url, PAGE)
 
   const live = schemaOffer(tour, 'https://casaventuras.com/es/tours/el-yunque', { hourly: hourly(85) }, NOW)
   assert.equal(live.price, 85)
   assert.equal(live.priceValidUntil, '2026-12-15')
   assert.equal(live.url, 'https://casaventuras.com/es/tours/el-yunque')
+
+  const remembered = schemaOffer(tour, PAGE, { lastKnown: hourly(91) }, NOW)
+  assert.equal(remembered.price, 91)
+
+  const stale = hourly(70, '2020-01-01T00:00:00.000Z')
+  const fallen = schemaOffer(tour, PAGE, { hourly: stale, lastKnown: hourly(85) }, NOW)
+  assert.equal(fallen.price, 85)
+  assert.notEqual(fallen.price, tour.price)
 })

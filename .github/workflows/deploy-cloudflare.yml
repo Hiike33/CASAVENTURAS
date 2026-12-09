@@ -105,7 +105,9 @@ jobs:
       # and on https://casaventuras.com, with no cookie, with NEXT_LOCALE=es,
       # and with NEXT_LOCALE=fr. Redirects are followed: the cookie sends
       # unprefixed English URLs to /es or /fr, and the page those land on
-      # has to be 200. A 404 fails this deploy and rolls the worker back.
+      # has to be 200. The same step compares Offer.price in each tour
+      # page's JSON-LD with the price in that page's stat row. A 404 or a
+      # price mismatch fails this deploy and rolls the worker back.
       - name: Fail deploy if a sitemap URL is not 200
         id: sitemap-check
         env:
