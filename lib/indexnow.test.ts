@@ -13,12 +13,20 @@ import {
   INDEXNOW_KV_NAMESPACE_ID,
   isFirstRunIndexNowUrl,
   parseLastmodMap,
+  contentHash,
+  isPriceContentUrl,
   readIndexNowKey,
+  readContentHashFromKv,
   readLastmodFromKv,
   runIndexNow,
+  selectContentHashUrls,
   selectIndexNowUrls,
+  unionIndexNowUrls,
   urlsForHost,
+  writeContentHashToKv,
   writeLastmodToKv,
+  INDEXNOW_HASH_KV_KEY,
+  type ContentHashMap,
   type LastmodMap,
 } from './indexnow.ts'
 
@@ -147,9 +155,15 @@ test('the deploy workflow pings IndexNow after a successful Cloudflare deploy', 
   assert.match(script, /runIndexNow/)
   assert.match(script, /readLastmodFromKv/)
   assert.match(script, /writeLastmodToKv/)
+  assert.match(script, /readContentHashFromKv/)
+  assert.match(script, /writeContentHashToKv/)
   const checkAt = workflow.indexOf('id: sitemap-check')
+  const rollbackAt = workflow.indexOf('Roll back the worker')
   assert.ok(checkAt > deployAt)
   assert.ok(stepAt > checkAt)
+  assert.ok(rollbackAt > checkAt)
+  assert.ok(stepAt > rollbackAt)
+  assert.doesNotMatch(step, /if:\s*(always|failure)\(\)/)
 })
 
 function sitemapLastmods(): LastmodMap {
@@ -235,7 +249,7 @@ test('IndexNow stores the lastmod map only after a 2xx', async () => {
     'https://casaventuras.com/guides/a': '2026-12-08',
     'https://casaventuras.com/contact': '2026-12-08',
   })
-  assert.match(lines.join('\n'), /IndexNow: submitting 1 URL/)
+  assert.match(lines.join('\n'), /IndexNow: 1 from lastmod, 0 from content hash, submitting 1/)
   assert.match(lines.join('\n'), /IndexNow HTTP status: 200/)
 
   const rejected: LastmodMap[] = []
@@ -254,7 +268,7 @@ test('IndexNow stores the lastmod map only after a 2xx', async () => {
     post: async () => ({ status: 422 }),
   })
   assert.equal(rejected.length, 0)
-  assert.match(rejectedLines.join('\n'), /lastmod map kept/)
+  assert.match(rejectedLines.join('\n'), /maps kept/)
 })
 
 test('a KV read or write failure is logged and does not fail the deploy', async () => {
@@ -312,4 +326,149 @@ test('KV lastmod read and write use the price namespace and a distinct key', asy
   assert.equal(calls[1].method, 'PUT')
   assert.equal(calls[1].body, '{"https://casaventuras.com/guides/a":"2026-12-08"}')
   assert.equal(await readLastmodFromKv({ env: {}, fetch: kvFetch }), null)
+  const hash = '0123456789abcdef'
+  assert.equal(await readContentHashFromKv({ env, fetch: kvFetch }), null)
+  await writeContentHashToKv({ 'https://casaventuras.com/tours/el-yunque': hash }, { env, fetch: kvFetch })
+  assert.match(calls[2].url, new RegExp(`/values/${INDEXNOW_HASH_KV_KEY}$`))
+  assert.equal(calls[3].method, 'PUT')
+  assert.equal(calls[3].body, `{"https://casaventuras.com/tours/el-yunque":"${hash}"}`)
+  assert.equal(INDEXNOW_HASH_KV_KEY, 'indexnow-content-hash')
+  assert.notEqual(INDEXNOW_HASH_KV_KEY, INDEXNOW_KV_KEY)
+})
+
+function pageHtml(price: string, deployId: string): string {
+  return [
+    '<html><head>',
+    `<meta name="cv-deploy-id" content="${deployId}">`,
+    `<script nonce="n-${deployId}" src="/_next/static/${deployId.slice(0, 8)}/_buildManifest.js"></script>`,
+    '</head><body>',
+    `<p>${price}</p>`,
+    `<script type="application/ld+json">{"@type":"Offer","price":${price.replace('$', '')},"buildId":"${deployId.slice(0, 8)}"}</script>`,
+    `<span>${deployId}</span>`,
+    '<time>2026-12-09T00:00:15.724Z</time>',
+    '</body></html>',
+  ].join('')
+}
+
+test('a new deploy id does not change the content hash, and a price does', () => {
+  const first = contentHash(pageHtml('$85', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'))
+  const redeploy = contentHash(pageHtml('$85', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'))
+  const repriced = contentHash(pageHtml('$90', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'))
+  assert.equal(first, redeploy)
+  assert.notEqual(first, repriced)
+})
+
+test('same content with a new deploy id is not submitted; a price change is', async () => {
+  const home = 'https://casaventuras.com'
+  const tour = 'https://casaventuras.com/tours/el-yunque'
+  const xml = [
+    '<urlset>',
+    `<url><loc>${home}</loc><lastmod>2026-12-08</lastmod></url>`,
+    `<url><loc>${tour}</loc><lastmod>2026-12-08</lastmod></url>`,
+    '</urlset>',
+  ].join('')
+  const previousLastmod = { [home]: '2026-12-08', [tour]: '2026-12-08' }
+  const stable = pageHtml('$85', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')
+  const previousHashes = { [home]: contentHash(stable), [tour]: contentHash(stable) }
+  const saved: ContentHashMap[] = []
+  const quiet: string[] = []
+  let posted = ''
+  const unchanged = await runIndexNow({
+    publicDir,
+    log: message => quiet.push(message),
+    fetchText: async url => (url.includes('sitemap') ? xml : pageHtml('$85', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')),
+    loadPrevious: async () => previousLastmod,
+    loadHashes: async () => previousHashes,
+    saveHashes: async map => {
+      saved.push(map)
+    },
+    post: async body => {
+      posted = body
+      return { status: 200 }
+    },
+  })
+  assert.equal(unchanged, 0)
+  assert.equal(posted, '')
+  assert.match(quiet.join('\n'), /0 from lastmod, 0 from content hash, submitting 0/)
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0][tour], previousHashes[tour])
+
+  posted = ''
+  const priced: string[] = []
+  const changed = await runIndexNow({
+    publicDir,
+    log: message => priced.push(message),
+    fetchText: async url => (url.includes('sitemap') ? xml : pageHtml('$90', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')),
+    loadPrevious: async () => previousLastmod,
+    loadHashes: async () => previousHashes,
+    post: async body => {
+      posted = body
+      return { status: 200 }
+    },
+  })
+  assert.equal(changed, 0)
+  const payload = JSON.parse(posted) as { urlList: string[] }
+  assert.deepEqual(payload.urlList, [home, tour])
+  assert.match(priced.join('\n'), /0 from lastmod, 2 from content hash, submitting 2/)
+  assert.match(priced.join('\n'), /IndexNow HTTP status: 200/)
+})
+
+test('the first content-hash run submits the 9 tour pages and 3 homepages', async () => {
+  const current = sitemapLastmods()
+  const selected = selectContentHashUrls(
+    Object.fromEntries(Object.keys(current).map(url => [url, '0123456789abcdef'])),
+    null,
+  )
+  const pathOf = (url: string) => new URL(url).pathname
+  const tours = selected.filter(url => /\/tours\/[^/]+$/.test(pathOf(url)))
+  const homes = selected.filter(url => {
+    const path = pathOf(url)
+    return path === '/' || path === '/es' || path === '/fr'
+  })
+  assert.equal(tours.length, 9)
+  assert.equal(homes.length, 3)
+  assert.equal(selected.length, 12)
+  assert.equal(selected.every(isPriceContentUrl), true)
+  assert.equal(selected.some(url => pathOf(url).includes('/guides/')), false)
+  assert.deepEqual(unionIndexNowUrls(selectIndexNowUrls(current, current), selected), selected)
+
+  const xml = `<urlset>${Object.entries(current)
+    .map(([url, day]) => `<url><loc>${url}</loc><lastmod>${day}</lastmod></url>`)
+    .join('')}</urlset>`
+  let posted = ''
+  const stored: ContentHashMap[] = []
+  const lines: string[] = []
+  await runIndexNow({
+    publicDir,
+    log: message => lines.push(message),
+    fetchText: async url => (url.includes('sitemap') ? xml : pageHtml('$85', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')),
+    loadPrevious: async () => current,
+    loadHashes: async () => null,
+    saveHashes: async map => {
+      stored.push(map)
+    },
+    post: async body => {
+      posted = body
+      return { status: 200 }
+    },
+  })
+  const payload = JSON.parse(posted) as { urlList: string[] }
+  assert.deepEqual(payload.urlList, selected)
+  assert.equal(stored.length, 1)
+  assert.equal(Object.keys(stored[0]).length, Object.keys(current).length)
+  assert.match(lines.join('\n'), /0 from lastmod, 12 from content hash, submitting 12/)
+
+  const rejected: ContentHashMap[] = []
+  await runIndexNow({
+    publicDir,
+    log: () => {},
+    fetchText: async url => (url.includes('sitemap') ? xml : pageHtml('$85', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')),
+    loadPrevious: async () => current,
+    loadHashes: async () => null,
+    saveHashes: async map => {
+      rejected.push(map)
+    },
+    post: async () => ({ status: 422 }),
+  })
+  assert.equal(rejected.length, 0)
 })

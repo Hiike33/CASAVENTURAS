@@ -182,7 +182,73 @@ test('deploy id injection and the cache key include the version', () => {
   const html = injectDeployId('<html><head><title>t</title></head></html>', VERSION)
   assert.match(html, new RegExp(`<head><meta name="cv-deploy-id" content="${VERSION}">`))
   assert.equal(injectDeployId(html, VERSION), html)
-  const key = htmlCacheKey(new Request('https://casaventuras.com/es'), VERSION)
+  const key = htmlCacheKey(new Request('https://casaventuras.com/es'), VERSION, 'none')
   assert.match(key.url, /__cv=11111111-1111-1111-1111-111111111111/)
+  assert.match(key.url, /__cvp=none/)
   assert.match(key.url, /__cvm=GET/)
+})
+
+test('same deploy id and a different KV price document is a MISS', async () => {
+  const cache = memoryCache()
+  const docs = {
+    hourly: '{"tours":{"el-yunque":{"price":85}}}',
+    last: '{"tours":{"el-yunque":{"price":85}}}',
+  }
+  let reads = 0
+  const kv = {
+    async get(key: string) {
+      reads += 1
+      if (key === 'bokun-hourly-prices') return docs.hourly
+      if (key === 'bokun-last-known-prices') return docs.last
+      return null
+    },
+  }
+  const env = { CF_VERSION_METADATA: { id: VERSION }, BOKUN_PRICES: kv }
+  const origin = async () => page('en', 'price')
+  const url = 'https://casaventuras.com/tours/el-yunque'
+  const first = await serveWithHtmlEdgeCache(new Request(url), env, {}, origin, cache)
+  assert.equal(first.headers.get('x-cv-cache'), 'MISS')
+  assert.equal(reads, 2)
+  const second = await serveWithHtmlEdgeCache(new Request(url), env, {}, origin, cache)
+  assert.equal(second.headers.get('x-cv-cache'), 'HIT')
+  const before = htmlCacheKey(new Request(url), VERSION, 'ignored')
+  docs.hourly = '{"tours":{"el-yunque":{"price":90}}}'
+  const third = await serveWithHtmlEdgeCache(new Request(url), env, {}, origin, cache)
+  assert.equal(third.headers.get('x-cv-cache'), 'MISS')
+  const storedKeys = [...cache.stored.keys()]
+  assert.equal(storedKeys.length, 2)
+  assert.notEqual(storedKeys[0], storedKeys[1])
+  assert.equal(before.url.includes('__cv='), true)
+})
+
+test('cache.put is handed to waitUntil and does not block the response', async () => {
+  let released = false
+  const cache: EdgeCacheStore = {
+    async match() {
+      return undefined
+    },
+    put() {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          released = true
+          resolve()
+        }, 250)
+      })
+    },
+  }
+  let pending: Promise<unknown> | null = null
+  const started = Date.now()
+  const response = await serveWithHtmlEdgeCache(
+    new Request('https://casaventuras.com/'),
+    { CF_VERSION_METADATA: { id: VERSION } },
+    { waitUntil(promise) { pending = promise } },
+    async () => page('en'),
+    cache,
+  )
+  assert.equal(response.headers.get('x-cv-cache'), 'MISS')
+  assert.ok(Date.now() - started < 120)
+  assert.equal(released, false)
+  assert.ok(pending)
+  await pending
+  assert.equal(released, true)
 })

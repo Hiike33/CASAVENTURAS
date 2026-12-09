@@ -148,12 +148,15 @@ jobs:
           WARM_ORIGIN: https://casaventuras.elie-belkheir.workers.dev
         run: node --experimental-strip-types scripts/warm-sitemap.ts
 
-      # POST https://api.indexnow.org/indexnow after the sitemap check.
-      # Submits URLs whose lastmod changed versus the map in KV
-      # (indexnow-lastmod). The first run, with no map, submits the guide
-      # articles, tour pages, and homepages. The script logs the count and
-      # HTTP status. A non-200, a timeout, or a thrown error is logged and
-      # must not fail this deploy.
+      # POST https://api.indexnow.org/indexnow after the sitemap check
+      # has passed. This step is skipped when that check fails, including
+      # when the worker is rolled back, so indexnow-content-hash is never
+      # written on a bad deploy. Submits the deduplicated union of URLs
+      # whose lastmod changed (indexnow-lastmod) and URLs whose rendered
+      # HTML hash changed. The first hash run stores the map and submits
+      # the 9 tour pages and 3 homepages. The log is the lastmod count,
+      # the content-hash count, the total, and the HTTP status. A non-200,
+      # a timeout, or a thrown error is logged and must not fail this deploy.
       - name: Submit sitemap to IndexNow
         continue-on-error: true
         run: node scripts/indexnow-notify.ts

@@ -18,7 +18,13 @@ import {
   KV_PRICE_MISSING_MESSAGE,
   type KvPriceDoc,
 } from '../lib/seo/tour-price-check.ts'
-import { secondRequestMustHit } from '../lib/seo/edge-cache-check.ts'
+import {
+  HIT_FOLLOW_UP_ATTEMPTS,
+  HIT_RETRY_PAUSE_MS,
+  followUpHitFailure,
+  originRequiresHtmlCacheHit,
+  sleep,
+} from '../lib/seo/edge-cache-check.ts'
 
 function originsFromEnv(): string[] {
   const raw = process.env.SITEMAP_CHECK_ORIGINS
@@ -35,19 +41,28 @@ async function fetchText(url: string): Promise<string> {
 async function fetchPage(url: string, cookie: string | null): Promise<number> {
   const headers: Record<string, string> = { accept: 'text/html' }
   if (cookie) headers.cookie = cookie
-  let status = 0
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  const requireHit = originRequiresHtmlCacheHit(url)
+  const prime = await fetch(url, {
+    headers,
+    redirect: 'follow',
+    signal: AbortSignal.timeout(20_000),
+  })
+  let status = prime.status
+  const followUps: { status: number; cache: string | null }[] = []
+  const attempts = requireHit ? HIT_FOLLOW_UP_ATTEMPTS : 1
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) await sleep(HIT_RETRY_PAUSE_MS)
     const response = await fetch(url, {
       headers,
       redirect: 'follow',
       signal: AbortSignal.timeout(20_000),
     })
     status = response.status
-    if (attempt === 2) {
-      const problem = secondRequestMustHit(status, response.headers.get('x-cv-cache'))
-      if (problem) throw new Error(`${url} ${problem}`)
-    }
+    followUps.push({ status, cache: response.headers.get('x-cv-cache') })
+    if (requireHit && status === 200 && response.headers.get('x-cv-cache') === 'HIT') break
   }
+  const problem = followUpHitFailure(requireHit, followUps)
+  if (problem) throw new Error(`${url} ${problem}`)
   return status
 }
 

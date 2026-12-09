@@ -5,8 +5,10 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   GUIDE_PATH,
+  followUpHitFailure,
   languageFailures,
   localeRedirectFailures,
+  originRequiresHtmlCacheHit,
   parseWranglerVersionId,
   prefixedLanguageFailures,
   priceFailures,
@@ -89,6 +91,29 @@ test('price, version, errors, and live routes', () => {
   assert.match(versionFailures([sample().html], 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb').join('\n'), /deploy id/)
   assert.equal(secondRequestMustHit(200, 'HIT'), null)
   assert.match(secondRequestMustHit(200, 'MISS') ?? '', /not a cache HIT/)
+  assert.equal(originRequiresHtmlCacheHit('https://casaventuras.com'), true)
+  assert.equal(originRequiresHtmlCacheHit('https://casaventuras.elie-belkheir.workers.dev'), false)
+  assert.equal(followUpHitFailure(false, [{ status: 200, cache: 'MISS' }, { status: 200, cache: 'MISS' }]), null)
+  assert.equal(followUpHitFailure(true, [{ status: 200, cache: 'MISS' }, { status: 200, cache: 'HIT' }]), null)
+  assert.match(followUpHitFailure(true, [{ status: 200, cache: 'MISS' }, { status: 200, cache: 'MISS' }, { status: 200, cache: 'MISS' }]) ?? '', /no cache HIT/)
+  const workersDev = languageFailures({
+    path: '/',
+    cookie: null,
+    requireHit: false,
+    samples: [sample({ cache: 'MISS' }), sample({ cache: 'MISS' })],
+  })
+  assert.deepEqual(workersDev, [])
+  const retried = prefixedLanguageFailures({
+    path: '/es',
+    expected: 'es',
+    requireHit: true,
+    samples: [
+      sample({ cache: 'MISS', finalPath: '/es', html: '<html lang="es"></html>' }),
+      sample({ cache: 'MISS', finalPath: '/es', html: '<html lang="es"></html>' }),
+      sample({ cache: 'HIT', finalPath: '/es', html: '<html lang="es"></html>' }),
+    ],
+  })
+  assert.deepEqual(retried, [])
   assert.deepEqual(uncachedFailures('/es/guides/does-not-exist', [sample({ status: 404, cache: 'BYPASS' }), sample({ status: 404, cache: 'MISS' })], 404), [])
   assert.match(uncachedFailures('/api/bokun/hourly-prices', [sample({ cache: 'HIT' })], 200).join('\n'), /cache HIT/)
   assert.equal(
@@ -104,7 +129,10 @@ test('the deploy step records the version and the sitemap step runs the edge che
   assert.match(workflow, /version_id=/)
   assert.match(workflow, /CV_DEPLOY_ID:/)
   assert.match(workflow, /scripts\/check-edge-cache\.ts/)
-  assert.match(script, /secondRequestMustHit/)
+  assert.match(script, /originRequiresHtmlCacheHit/)
+  assert.match(script, /HIT_FOLLOW_UP_ATTEMPTS/)
+  assert.match(edge, /originRequiresHtmlCacheHit/)
+  assert.match(edge, /HIT_FOLLOW_UP_ATTEMPTS/)
   assert.match(edge, /GUIDE_PATH/)
   assert.match(edge, /pagePriceEqualsKv|priceFailures/)
   const checkAt = workflow.indexOf('id: sitemap-check')

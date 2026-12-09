@@ -1,11 +1,46 @@
 // Post-deploy checks for the Workers HTML cache. A failure rolls the worker
-// back through the same sitemap-check step. Each probe is taken twice; the
-// second response of a cacheable 200 must be a cache HIT.
+// back through the same sitemap-check step. Cacheable 200s must observe a
+// cache HIT, but only on https://casaventuras.com: the Cache API is a no-op
+// on *.workers.dev. caches.default is per data center, so a HIT is retried.
 
 import { pagePriceEqualsKv } from './tour-price-check.ts'
 import { DEPLOY_ID_META } from '../http/html-edge-cache.ts'
 
 export const GUIDE_PATH = '/guides/when-is-the-best-time-to-visit-el-yunque'
+
+/** Follow-up requests that may land in the colo that stored the page. */
+export const HIT_FOLLOW_UP_ATTEMPTS = 3
+
+export const HIT_RETRY_PAUSE_MS = 200
+
+/** True only for the custom domain. workers.dev does not store Cache API entries. */
+export function originRequiresHtmlCacheHit(urlOrOrigin: string): boolean {
+  try {
+    return new URL(urlOrOrigin).hostname === 'casaventuras.com'
+  } catch {
+    return false
+  }
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+/**
+ * Fail only when a HIT was required and none of the follow-ups was a HIT.
+ * Non-200 follow-ups are ignored: a 404 must never be required to hit.
+ */
+export function followUpHitFailure(
+  requireHit: boolean,
+  samples: readonly { status: number; cache: string | null }[],
+): string | null {
+  if (!requireHit) return null
+  const live = samples.filter(sample => sample.status === 200)
+  if (live.length === 0) return null
+  if (live.some(sample => sample.cache === 'HIT')) return null
+  const shown = live.map(sample => sample.cache ?? 'none').join(', ')
+  return `no cache HIT in ${live.length} follow-up(s) (${shown})`
+}
 
 export const LANGUAGE_PATHS = ['/', '/tours/el-yunque', GUIDE_PATH] as const
 
@@ -75,6 +110,7 @@ export function languageFailures(input: {
   path: string
   cookie: null | 'es' | 'fr'
   samples: readonly CacheSample[]
+  requireHit?: boolean
 }): string[] {
   const problems: string[] = []
   const expectedLang = input.cookie ?? 'en'
@@ -86,7 +122,7 @@ export function languageFailures(input: {
     const lang = htmlLang(sample.html)
     if (lang !== expectedLang) problems.push(`${where} lang=${lang ?? 'missing'}`)
   }
-  const hit = secondRequestMustHit(input.samples[1]?.status ?? 0, input.samples[1]?.cache ?? null)
+  const hit = followUpHitFailure(input.requireHit !== false, input.samples.slice(1))
   if (hit) problems.push(`${input.path} ${input.cookie ?? 'no-cookie'} ${hit}`)
   return problems
 }
@@ -95,6 +131,7 @@ export function prefixedLanguageFailures(input: {
   path: string
   expected: 'es' | 'fr'
   samples: readonly CacheSample[]
+  requireHit?: boolean
 }): string[] {
   const problems: string[] = []
   for (const [index, sample] of input.samples.entries()) {
@@ -104,7 +141,7 @@ export function prefixedLanguageFailures(input: {
     const lang = htmlLang(sample.html)
     if (lang !== input.expected) problems.push(`${where} lang=${lang ?? 'missing'}`)
   }
-  const hit = secondRequestMustHit(input.samples[1]?.status ?? 0, input.samples[1]?.cache ?? null)
+  const hit = followUpHitFailure(input.requireHit !== false, input.samples.slice(1))
   if (hit) problems.push(`${input.path} ${hit}`)
   return problems
 }

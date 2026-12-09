@@ -5,13 +5,15 @@
 // header on the Worker response is not enough: Cloudflare does not put that
 // response in its HTTP cache. caches.default does.
 //
-// The cache key includes the Worker version id, so a deploy stops reading
-// the previous version's entries. Entries also expire with s-maxage=3600,
-// the same window as ISR. Redirects, errors, APIs, preview-checkout, and
-// any response that sets a cookie other than NEXT_LOCALE are not stored.
-// The locale cookie is removed before put and added again on the way out,
-// so the cached response itself does not set a cookie.
+// The cache key includes the Worker version id and a short hash of the
+// current KV price document, read once per request. A deploy or a Bókun
+// price change then misses immediately instead of waiting out s-maxage=3600.
+// Redirects, errors, APIs, preview-checkout, and any response that sets a
+// cookie other than NEXT_LOCALE are not stored. The locale cookie is removed
+// before put and added again on the way out. cache.put is handed to
+// ctx.waitUntil so a miss is not blocked on the write.
 
+import { HOURLY_PRICE_KEY, LAST_KNOWN_PRICE_KEY } from '../bokun/hourly-prices.ts'
 import { HTML_CACHE_CONTROL } from './html-cache-control.ts'
 import {
   applyLocaleRedirectHeaders,
@@ -34,8 +36,13 @@ export type EdgeCacheStore = {
   put(request: Request, response: Response): Promise<void>
 }
 
+export type PriceKv = {
+  get(key: string): Promise<string | null>
+}
+
 export type DeployEnv = {
   CF_VERSION_METADATA?: { id?: string }
+  BOKUN_PRICES?: PriceKv
 }
 
 type Origin = (request: Request, env: DeployEnv, ctx: ExecutionWait) => Promise<Response>
@@ -61,9 +68,37 @@ export function injectDeployId(html: string, version: string): string {
   return html
 }
 
-export function htmlCacheKey(request: Request, version: string): Request {
+/** FNV-1a, 8 hex chars. Stable in Workers and in node:test. */
+export function shortPriceHash(value: string): string {
+  let hash = 2166136261
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0')
+}
+
+/**
+ * One KV read of the hourly document and the last-known copy.
+ * Both raw strings are hashed so a price change misses on the next request.
+ */
+export async function priceCacheToken(kv: PriceKv | undefined): Promise<string> {
+  if (!kv) return 'none'
+  try {
+    const [hourly, lastKnown] = await Promise.all([
+      kv.get(HOURLY_PRICE_KEY),
+      kv.get(LAST_KNOWN_PRICE_KEY),
+    ])
+    return shortPriceHash(`${hourly ?? ''}\n${lastKnown ?? ''}`)
+  } catch {
+    return 'none'
+  }
+}
+
+export function htmlCacheKey(request: Request, version: string, priceToken: string): Request {
   const url = new URL(request.url)
   url.searchParams.set('__cv', version)
+  url.searchParams.set('__cvp', priceToken)
   url.searchParams.set('__cvm', request.method.toUpperCase())
   return new Request(url.toString(), { method: 'GET' })
 }
@@ -127,9 +162,12 @@ export async function serveWithHtmlEdgeCache(
   cache: EdgeCacheStore | null = workerCache(),
 ): Promise<Response> {
   const version = deployVersion(env)
-  if (cache && canReadHtmlCache(request)) {
+  const readable = Boolean(cache) && canReadHtmlCache(request)
+  const priceToken = readable ? await priceCacheToken(env.BOKUN_PRICES) : 'none'
+  const key = htmlCacheKey(request, version, priceToken)
+  if (readable && cache) {
     try {
-      const hit = await cache.match(htmlCacheKey(request, version))
+      const hit = await cache.match(key)
       if (hit) return asHit(request, hit)
     } catch {
       // A cache read failure still has to render the page.
@@ -168,10 +206,10 @@ export async function serveWithHtmlEdgeCache(
   cacheHeaders.delete('set-cookie')
   cacheHeaders.delete('x-middleware-set-cookie')
   const stored = new Response(html, { status: response.status, statusText: response.statusText, headers: cacheHeaders })
-  try {
-    await cache.put(htmlCacheKey(request, version), stored.clone())
-  } catch {
-    // Serving the fresh page matters more than a failed write.
-  }
+  const write = cache.put(key, stored.clone()).then(
+    () => undefined,
+    () => undefined,
+  )
+  if (typeof ctx.waitUntil === 'function') ctx.waitUntil(write)
   return new Response(html, { status: response.status, statusText: response.statusText, headers })
 }
