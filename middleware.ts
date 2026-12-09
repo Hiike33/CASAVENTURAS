@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 import { routing } from './i18n/routing'
+import { applyLocaleRedirectHeaders, isUnprefixedLocaleRedirect } from './lib/http/locale-cache'
 import { CSP_VALUE } from './lib/security/csp'
 
 // Composes two responsibilities:
@@ -45,6 +46,10 @@ export default function middleware(req: NextRequest) {
     return applySecurityHeaders(NextResponse.next())
   }
   const res = intlMiddleware(req)
+  // Cookie (and Accept-Language) redirects must not be reusable. The Worker
+  // sets the same headers again on the way out; this covers any path that
+  // returns the middleware response directly.
+  if (isUnprefixedLocaleRedirect(req, res)) applyLocaleRedirectHeaders(res.headers)
   return applySecurityHeaders(res)
 }
 

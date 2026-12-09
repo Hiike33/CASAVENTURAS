@@ -70,6 +70,17 @@ export function compareOfferToCard(html: string): string | null {
   return compareShownPrices(card, offer)
 }
 
+/** Null when the card and Offer.price both equal the live KV amount. */
+export function pagePriceEqualsKv(html: string, kvPrice: number): string | null {
+  const card = cardPrice(html)
+  const offer = offerPrice(html)
+  const mismatch = compareShownPrices(card, offer)
+  if (mismatch) return mismatch
+  if (card.kind !== 'amount' || card.value !== kvPrice) return `card ${priceLabel(card)} != KV ${kvPrice}`
+  if (offer.kind !== 'amount' || offer.value !== kvPrice) return `Offer.price ${priceLabel(offer)} != KV ${kvPrice}`
+  return null
+}
+
 function compareShownPrices(card: CardPrice, offer: OfferPrice): string | null {
   if (card.kind === 'missing') return card.detail
   if (offer.kind === 'missing') return offer.detail

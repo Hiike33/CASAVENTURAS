@@ -12,7 +12,7 @@ import { default as handler } from '../.open-next/worker.js'
 // @ts-expect-error generated at build time by opennextjs-cloudflare
 export { DOQueueHandler } from '../.open-next/.build/durable-objects/queue.js'
 
-import { withHtmlCacheControl } from '../lib/http/html-cache-control.ts'
+import { serveWithHtmlEdgeCache } from '../lib/http/html-edge-cache.ts'
 
 import snapshot from '../lib/cms/data/bokun-snapshot.json'
 import { priceCatalogFromSnapshot } from '../lib/bokun/hourly-prices.ts'
@@ -28,6 +28,7 @@ type PriceWorkerEnv = {
   BOKUN_API_HOST?: string
   RESEND_API_KEY?: string
   RESEND_FROM?: string
+  CF_VERSION_METADATA?: { id?: string; tag?: string; timestamp?: string }
 }
 
 type ScheduledContext = {
@@ -36,8 +37,9 @@ type ScheduledContext = {
 
 export default {
   async fetch(request: Request, env: PriceWorkerEnv, ctx: ExecutionContext) {
-    const response = await handler.fetch(request, env, ctx)
-    return withHtmlCacheControl(request, response)
+    return serveWithHtmlEdgeCache(request, env, ctx, (next, nextEnv, nextCtx) =>
+      handler.fetch(next, nextEnv, nextCtx),
+    )
   },
 
   async scheduled(_event: unknown, env: PriceWorkerEnv, ctx: ScheduledContext) {

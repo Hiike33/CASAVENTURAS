@@ -83,9 +83,19 @@ jobs:
         run: npx opennextjs-cloudflare populateCache remote
 
       - name: Deploy to Cloudflare Workers
+        id: cf-deploy
         env:
           OPEN_NEXT_DEPLOY: "true"
-        run: npx wrangler deploy
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee "$RUNNER_TEMP/wrangler-deploy.txt"
+          id="$(DEPLOY_LOG="$RUNNER_TEMP/wrangler-deploy.txt" node --experimental-strip-types -e '
+            const { readFileSync } = require("node:fs")
+            const text = readFileSync(process.env.DEPLOY_LOG, "utf8")
+            const match = text.match(/Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i)
+            process.stdout.write(match ? match[1] : "")
+          ')"
+          echo "version_id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test live URL
         run: |
@@ -109,12 +119,18 @@ jobs:
       # page's JSON-LD with the price in that page's stat row. A 404, a
       # price mismatch, the El Yunque snapshot amount, or a locale drift
       # fails this deploy and rolls the worker back. An empty KV price
-      # fails the job and leaves the new worker in place.
+      # fails the job and leaves the new worker in place. The same step
+      # then checks language, the El Yunque KV price, the deploy id in the
+      # HTML, uncached errors, and uncached booking routes. Every request
+      # is sent twice so the second can hit the HTML edge cache.
       - name: Fail deploy if a sitemap URL is not 200
         id: sitemap-check
         env:
           SITEMAP_CHECK_ORIGINS: https://casaventuras.elie-belkheir.workers.dev,https://casaventuras.com
-        run: node --experimental-strip-types scripts/check-sitemap.ts
+          CV_DEPLOY_ID: ${{ steps.cf-deploy.outputs.version_id }}
+        run: |
+          node --experimental-strip-types scripts/check-sitemap.ts
+          node --experimental-strip-types scripts/check-edge-cache.ts
 
       # wrangler rollback restores the previous 100% Worker version. It does
       # not roll back R2. --message supplies the prompt default so CI does

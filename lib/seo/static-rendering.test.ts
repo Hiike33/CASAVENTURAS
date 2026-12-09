@@ -82,7 +82,7 @@ test('OpenNext incremental cache is R2 with a revalidation queue', () => {
   assert.match(wrangler, /WORKER_SELF_REFERENCE/)
   const worker = source('workers/index.ts')
   assert.match(worker, /export \{ DOQueueHandler \}/)
-  assert.match(worker, /withHtmlCacheControl/)
+  assert.match(worker, /serveWithHtmlEdgeCache/)
   const workflow = source('.github/workflows/deploy-cloudflare.yml')
   assert.match(workflow, /warm-sitemap\.ts/)
   assert.match(workflow, /continue-on-error: true/)

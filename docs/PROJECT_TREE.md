@@ -290,7 +290,11 @@
 │   │   └── to-list.ts
 │   ├── http
 │   │   ├── html-cache-control.test.ts
-│   │   └── html-cache-control.ts
+│   │   ├── html-cache-control.ts
+│   │   ├── html-edge-cache.test.ts
+│   │   ├── html-edge-cache.ts
+│   │   ├── locale-cache.test.ts
+│   │   └── locale-cache.ts
 │   ├── schema
 │   │   ├── organization.test.ts
 │   │   ├── organization.ts
@@ -315,6 +319,8 @@
 │   │   ├── alternates.ts
 │   │   ├── catalog.ts
 │   │   ├── deploy-hang.test.ts
+│   │   ├── edge-cache-check.test.ts
+│   │   ├── edge-cache-check.ts
 │   │   ├── image-delivery.test.ts
 │   │   ├── metadata.test.ts
 │   │   ├── metadata.ts
@@ -402,6 +408,7 @@
 │   ├── favicon.ico
 │   └── llms.txt
 ├── scripts
+│   ├── check-edge-cache.ts
 │   ├── check-sitemap.ts
 │   ├── fetch-bokun-snapshot.ts
 │   ├── indexnow-notify.ts
