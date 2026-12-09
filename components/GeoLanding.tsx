@@ -38,9 +38,10 @@ async function load(locale: Locale, slug: GeoSlug) {
   const raw = bundle.pages.find(item => item.slug === slug)
   if (!raw) return null
   const page = withGeoVars(raw, {
-    price: tour?.price,
+    price: tour && tour.priceSuppressed !== true ? tour.price : undefined,
     email: siteConfig.email,
     phone: siteConfig.phone,
+    locale,
   })
   return { page, siteConfig, bundle }
 }

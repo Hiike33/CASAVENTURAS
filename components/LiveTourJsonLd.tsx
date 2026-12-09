@@ -6,11 +6,11 @@ import { buildTouristTrip } from '@/lib/schema/tourist-trip'
 import { usePriceSources } from '@/components/HourlyPriceProvider'
 
 /**
- * Tour JSON-LD. The static shell has no KV, so the first render omits
- * Offer.price, the same way the card says "See live prices". After
- * HourlyPriceProvider loads, the script is replaced with the quoted amount.
- * The key remounts the node: React does not reliably rewrite a script that
- * is already in the document.
+ * Tour JSON-LD. The server render already has the KV quote, so the first
+ * HTML includes Offer.price when a live or last-known price exists. After
+ * HourlyPriceProvider refreshes, the script is replaced. The key remounts
+ * the node: React does not reliably rewrite a script that is already in
+ * the document.
  */
 export default function LiveTourJsonLd({ tour, locale }: { tour: Tour; locale: Locale }) {
   const sources = usePriceSources()

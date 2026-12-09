@@ -123,8 +123,15 @@ test('mergeHourlyPrices keeps the previous slug when this hour failed', () => {
     '2026-12-05T01:00:00.000Z',
   )
   assert.equal(merged?.tours['el-yunque'].price, 95)
+  assert.equal(merged?.tours['el-yunque'].since, '2026-12-05T01:00:00.000Z')
   assert.equal(merged?.tours.catamaran.price, 2100)
   assert.equal(merged?.tours.catamaran.pricedPerPerson, false)
+  const again = mergeHourlyPrices(
+    merged,
+    { 'el-yunque': { price: 95, pricedPerPerson: true, currency: 'USD', productId: 448405 } },
+    '2026-12-05T02:00:00.000Z',
+  )
+  assert.equal(again?.tours['el-yunque'].since, '2026-12-05T01:00:00.000Z')
   assert.equal(mergeHourlyPrices(saved, { 'el-yunque': null, catamaran: null }, 't'), null)
   assert.equal(mergeHourlyPrices(null, { salsa: null }, 't'), null)
 })
@@ -233,6 +240,7 @@ test('resolveDisplayAmount prefers a fresh hourly price and hides snapshot-only 
   assert.deepEqual(resolveDisplayAmount('el-yunque', saved, snapshot, { price: 89 }, { now: NOW }), {
     price: 91,
     pricedPerPerson: true,
+    updatedAt: saved.updatedAt,
   })
   assert.equal(resolveDisplayAmount('salsa', null, snapshot, { price: 65 }, { now: NOW }), null)
   assert.equal(resolveDisplayAmount('catamaran', null, snapshot, undefined, { now: NOW }), null)

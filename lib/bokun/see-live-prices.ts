@@ -1,5 +1,5 @@
 /**
- * Copy shown when the only price source left is older than 7 days.
+ * Copy shown when hourly KV and last-known are both missing for a tour.
  * ES and FR are used on surfaces that are already localized.
  */
 
@@ -16,11 +16,5 @@ export function seeLivePrices(locale: string | undefined): string {
   return SEE_LIVE_PRICES.en
 }
 
-/** A stored price is fresh through the end of the 7th day. Older than that is hidden. */
+/** How long a quoted Offer stays valid after the KV document's updatedAt. */
 export const PRICE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
-
-export function isPriceTimestampFresh(updatedAt: string, now: Date, maxAgeMs = PRICE_MAX_AGE_MS): boolean {
-  const ts = Date.parse(updatedAt)
-  if (!Number.isFinite(ts)) return false
-  return now.getTime() - ts <= maxAgeMs
-}

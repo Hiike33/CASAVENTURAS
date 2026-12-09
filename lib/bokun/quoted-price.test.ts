@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { schemaOffer, quotedBookingTotal } from './quoted-price.ts'
-import { priceValidUntil } from './public-price.ts'
+import { schemaOffer, quotedBookingTotal, quoteTour } from './quoted-price.ts'
+import { displayedAmount, priceValidUntil } from './public-price.ts'
 import type { HourlyPricePayload } from './hourly-prices.ts'
 import type { Tour } from '../types/cms.ts'
 
@@ -70,8 +70,31 @@ test('Offer price uses hourly, then last-known, and omits the snapshot', () => {
   const remembered = schemaOffer(tour, PAGE, { lastKnown: hourly(91) }, NOW)
   assert.equal(remembered.price, 91)
 
-  const stale = hourly(70, '2020-01-01T00:00:00.000Z')
-  const fallen = schemaOffer(tour, PAGE, { hourly: stale, lastKnown: hourly(85) }, NOW)
-  assert.equal(fallen.price, 85)
-  assert.notEqual(fallen.price, tour.price)
+  const staleHourly = hourly(70, '2020-01-01T00:00:00.000Z')
+  const hourlyWins = schemaOffer(tour, PAGE, { hourly: staleHourly, lastKnown: hourly(85) }, NOW)
+  assert.equal(hourlyWins.price, 70)
+  assert.notEqual(hourlyWins.price, tour.price)
+
+  const aged = schemaOffer(tour, PAGE, { hourly: null, lastKnown: hourly(85, '2020-01-01T00:00:00.000Z') }, NOW)
+  assert.equal(aged.price, 85)
+  assert.equal(aged.priceValidUntil, '2020-01-08')
+})
+
+test('card price, widget starting price, and Offer.price are one quote', () => {
+  const tour = elYunque(77)
+  const sources = { hourly: hourly(85) }
+  const priced = quoteTour(tour, sources, NOW)
+  const offer = schemaOffer(tour, PAGE, sources, NOW)
+  assert.equal(priced.priceSuppressed, false)
+  assert.equal(displayedAmount(priced, 'en'), '$85')
+  assert.equal(offer.price, 85)
+  assert.equal(offer.priceCurrency, 'USD')
+  assert.equal(quotedBookingTotal(tour, 2, sources, NOW), 170)
+  assert.equal(priced.price, offer.price)
+  assert.notEqual(offer.price, 77)
+
+  const hidden = quoteTour(tour, null, NOW)
+  assert.equal(displayedAmount(hidden, 'en'), 'See live prices')
+  assert.equal(quotedBookingTotal(tour, 2, null, NOW), null)
+  assert.equal('price' in schemaOffer(tour, PAGE, null, NOW), false)
 })

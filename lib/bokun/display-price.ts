@@ -2,18 +2,10 @@
  * Client-side counterpart of the server enrichment in
  * lib/cms/live-price-enrichment.ts.
  *
- * Client components read tours via the SYNCHRONOUS accessor toursFor()
- * (lib/cms/client.ts), which applies ONLY the ≤6h-stale build-time snapshot
- * — it cannot run the async live-price enrichment that LocalAdapter.getTours
- * does server-side (that path lives in next/cache and can't ship to the
- * browser). The result was a desync: the home reservation form showed the
- * snapshot price while the checkout charged the live Bokun price.
- *
- * These pure helpers let a client component (HomeBookingForm) close that gap:
- * it fetches live "starting from" prices via /api/bokun/starting-price and
- * folds them onto the snapshot-enriched tours here. Same decision rule as the
- * server (live wins over snapshot; null → keep snapshot) so every surface —
- * home form, tour detail, checkout — shows ONE number.
+ * Client components read tours via toursForHourly(), which applies the same
+ * KV quote as the server. These helpers are not on that path. They fold an
+ * optional per-product map onto a tour list, and a missing live number keeps
+ * the number already on the tour.
  *
  * Pure + framework-free so lib/bokun/display-price.test.ts runs under
  * `node --test` without a DOM or next runtime.
@@ -56,11 +48,8 @@ export function withResolvedSeoPrice<
 }
 
 /**
- * Pick the price a surface should display: the live value when it is a real
- * positive number, otherwise the snapshot fallback. Mirrors the null-tolerant
- * contract of computeMinStartingPrice (lib/bokun/live-prices.ts) — 0, negative,
- * NaN and Infinity are all treated as "no live price" so a Bokun shape drift
- * can never blank out or zero a headline price.
+ * Pick a positive live amount. 0, negative, NaN, and Infinity are ignored,
+ * and the number already on the tour is kept.
  */
 export function resolveDisplayPrice(
   live: number | null | undefined,

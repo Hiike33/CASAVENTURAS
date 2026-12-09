@@ -106,8 +106,10 @@ jobs:
       # and with NEXT_LOCALE=fr. Redirects are followed: the cookie sends
       # unprefixed English URLs to /es or /fr, and the page those land on
       # has to be 200. The same step compares Offer.price in each tour
-      # page's JSON-LD with the price in that page's stat row. A 404 or a
-      # price mismatch fails this deploy and rolls the worker back.
+      # page's JSON-LD with the price in that page's stat row. A 404, a
+      # price mismatch, the El Yunque snapshot amount, or a locale drift
+      # fails this deploy and rolls the worker back. An empty KV price
+      # fails the job and leaves the new worker in place.
       - name: Fail deploy if a sitemap URL is not 200
         id: sitemap-check
         env:
@@ -118,7 +120,7 @@ jobs:
       # not roll back R2. --message supplies the prompt default so CI does
       # not wait. The check step already failed, so this job stays red.
       - name: Roll back the worker if a sitemap URL is not 200
-        if: failure() && steps.sitemap-check.outcome == 'failure'
+        if: failure() && steps.sitemap-check.outcome == 'failure' && steps.sitemap-check.outputs.rollback != 'false'
         run: npx wrangler rollback --yes --message "sitemap check failed"
 
       # Request every sitemap URL once so the HTML edge cache is warm.

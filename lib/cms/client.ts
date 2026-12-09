@@ -49,9 +49,9 @@ export function toursFor(locale: Locale): Tour[] {
 }
 
 /**
- * Snapshot tours with the fresh KV price applied. Hourly wins, then a
- * last-known document inside 7 days. When neither is fresh the amount is
- * suppressed and meta drops "From $X".
+ * Snapshot tours with the KV price applied. Hourly wins, then last-known
+ * of any age. When neither has the slug the amount is suppressed and meta
+ * drops "From $X".
  */
 export function toursForHourly(
   locale: Locale,

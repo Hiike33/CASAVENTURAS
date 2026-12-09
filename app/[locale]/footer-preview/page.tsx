@@ -1,6 +1,10 @@
 import Link from 'next/link'
 import { siteConfig, tours } from '@/lib/tours'
+import { applyPublicPrices } from '@/lib/bokun/hourly-prices'
+import { displayedAmount } from '@/lib/bokun/public-price'
+import { getRequestPriceSources } from '@/lib/bokun/request-hourly-prices'
 import { localeStaticParams } from '@/lib/seo/static-params'
+import type { Tour } from '@/lib/types/cms'
 
 export const dynamic = 'force-static'
 
@@ -12,7 +16,9 @@ export function generateStaticParams() {
 // Casa Venturas data. NOT linked from the site nav. Remove once a variant
 // is chosen and ported into `components/Footer.tsx`.
 
-export default function FooterPreview() {
+export default async function FooterPreview() {
+  const sources = await getRequestPriceSources()
+  const priced = applyPublicPrices(tours, sources.hourly, sources.lastKnown)
   return (
     <main className="bg-white">
       {/* TOC */}
@@ -70,7 +76,7 @@ export default function FooterPreview() {
         pros="4 columns of dense, scannable info + newsletter inline. Best for SEO (lots of deep links), best for discovery. Mr & Mrs Smith style."
         cons="Busiest of the three. Can feel corporate if typography isn't light enough."
       >
-        <FooterB />
+        <FooterB tours={priced} />
       </PreviewFrame>
 
       {/* ========== VARIANT C — LARGE BRAND + RICH ========== */}
@@ -81,7 +87,7 @@ export default function FooterPreview() {
         pros="Big brand statement on top, detailed experience list with prices below. Converts stragglers into bookings from the footer itself. Aman / Canopy & Stars hybrid."
         cons="Tallest footer of the three (adds ~200px scroll)."
       >
-        <FooterC />
+        <FooterC tours={priced} />
       </PreviewFrame>
 
       {/* FOOT */}
@@ -212,7 +218,7 @@ function FooterA() {
 // ─────────────────────────────────────────────────────────
 // Variant B — Magazine Columns (4-col classic)
 // ─────────────────────────────────────────────────────────
-function FooterB() {
+function FooterB({ tours }: { tours: Tour[] }) {
   return (
     <footer className="bg-white">
       <div className="px-6 md:px-12 py-16 md:py-20">
@@ -240,7 +246,7 @@ function FooterB() {
                     href={`/tours/${t.slug}`}
                     className="text-[12px] font-light text-[#4F4F4E] hover:text-[#248D6C] transition-colors"
                   >
-                    {t.shortName} · ${t.price}
+                    {t.shortName} · {displayedAmount(t, 'en')}
                   </Link>
                 </li>
               ))}
@@ -322,7 +328,7 @@ function FooterB() {
 // ─────────────────────────────────────────────────────────
 // Variant C — Large Brand + Rich Nav (Aman-like)
 // ─────────────────────────────────────────────────────────
-function FooterC() {
+function FooterC({ tours }: { tours: Tour[] }) {
   return (
     <footer className="bg-white">
       {/* Top — massive brand */}
@@ -349,7 +355,7 @@ function FooterC() {
                       <p className="text-[16px] font-light text-[#111] group-hover:text-[#248D6C] transition-colors leading-tight">{t.name}</p>
                       <p className="text-[10px] tracking-[0.16em] uppercase text-[#888] mt-1">{t.category}</p>
                     </div>
-                    <p className="text-[14px] font-medium text-[#1C6E54] whitespace-nowrap">${t.price}</p>
+                    <p className="text-[14px] font-medium text-[#1C6E54] whitespace-nowrap">{displayedAmount(t, 'en')}</p>
                   </Link>
                 </li>
               ))}

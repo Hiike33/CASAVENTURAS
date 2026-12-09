@@ -41,7 +41,7 @@ export type Tour = {
    */
   pricedPerPerson?: boolean
   /**
-   * True when hourly and last-known prices are missing or older than 7 days.
+   * True when hourly and last-known prices are both missing for this tour.
    * Public surfaces hide the amount. Checkout still reads `price`.
    */
   priceSuppressed?: boolean

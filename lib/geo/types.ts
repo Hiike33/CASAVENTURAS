@@ -35,8 +35,9 @@ export type GeoLocaleBundle = {
 }
 
 export type GeoVars = {
-  /** Live El Yunque amount. Omitted or invalid leaves the {price} token in place. */
+  /** Live El Yunque amount. Omitted or invalid becomes "see live prices", never a snapshot number. */
   price?: number
   email: string
   phone: string
+  locale?: string
 }

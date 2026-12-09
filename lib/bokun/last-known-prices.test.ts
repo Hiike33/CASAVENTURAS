@@ -176,18 +176,22 @@ test('read order is hourly, then last-known, then a hidden snapshot', () => {
   )
 })
 
-test('snapshot-only and a last-known price older than 7 days hide the price', () => {
+test('snapshot-only hides the price, and a last-known price older than 7 days is still shown', () => {
   const stale = doc(new Date(NOW.getTime() - WEEK - 1).toISOString(), {
     'el-yunque': entry(91, 448405),
   })
   assert.equal(resolveDisplayAmount('el-yunque', null, snapshot, { price: 89 }, { now: NOW }), null)
   assert.equal(
-    resolveDisplayAmount('el-yunque', null, snapshot, { price: 89 }, { lastKnown: stale, now: NOW }),
-    null,
+    resolveDisplayAmount('el-yunque', null, snapshot, { price: 89 }, { lastKnown: stale, now: NOW })?.price,
+    91,
   )
   assert.equal(
-    resolveDisplayAmount('el-yunque', stale, snapshot, undefined, { lastKnown: stale, now: NOW }),
-    null,
+    resolveDisplayAmount('el-yunque', stale, snapshot, undefined, { lastKnown: stale, now: NOW })?.price,
+    91,
+  )
+  assert.notEqual(
+    resolveDisplayAmount('el-yunque', null, snapshot, { price: 77 }, { lastKnown: stale, now: NOW })?.price,
+    77,
   )
 
   const until = priceValidUntil(undefined, NOW)
