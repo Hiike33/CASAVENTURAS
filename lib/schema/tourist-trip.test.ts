@@ -54,6 +54,18 @@ function prop(node: TripNode, name: string) {
   return found[0]
 }
 
+const VIATOR_TITLE = 'Small-Group El Yunque Tour with Pickup: Waterfalls & Waterslides'
+
+test('El Yunque alternateName is the English Viator title in every locale', () => {
+  for (const [locale, list] of LOCALES) {
+    const ey = list.find(tour => tour.slug === 'el-yunque')
+    assert.ok(ey, locale)
+    const node = buildTouristTrip(ey, locale)
+    assert.equal(node.alternateName, VIATOR_TITLE, locale)
+    assert.equal(node.name, ey.name, `${locale} page title stays the CMS name`)
+  }
+})
+
 test('TouristTrip node omits inLanguage, availableLanguage, maximumAttendeeCapacity, and duration', () => {
   for (const [locale, list] of LOCALES) {
     for (const tour of list) {

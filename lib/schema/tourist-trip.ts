@@ -86,7 +86,7 @@ export function buildTouristTrip(tour: Tour, locale: Locale, options?: TripOptio
     '@id': `${siteConfig.url}/tours/${tour.slug}#tour`,
     name: tour.name,
     ...(tour.slug === 'el-yunque' && {
-      alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport',
+      alternateName: 'Small-Group El Yunque Tour with Pickup: Waterfalls & Waterslides',
     }),
     description: tour.slug === 'el-yunque'
       ? `${tour.description} Door-to-door pickup at your hotel or rental in the San Juan area.`

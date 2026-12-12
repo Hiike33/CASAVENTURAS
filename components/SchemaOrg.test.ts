@@ -47,7 +47,7 @@ const touristTripBlock = (() => {
 test('El Yunque TouristTrip emits the Viator alternateName only', () => {
   assert.match(
     touristTripBlock,
-    /tour\.slug === 'el-yunque'[\s\S]*alternateName: 'Small-Group El Yunque Rainforest Vivid Day Tour with Transport'/,
+    /tour\.slug === 'el-yunque'[\s\S]*alternateName: 'Small-Group El Yunque Tour with Pickup: Waterfalls & Waterslides'/,
   )
 })
 
