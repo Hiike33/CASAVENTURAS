@@ -31,7 +31,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-cancellation',
     question: 'What is your cancellation policy?',
-    answer: 'Free cancellation up to 24 hours before your tour. Booking is direct through our website, no OTA commission fees.',
+    answer: 'Free cancellation up to 24 hours before your tour. Booking is direct through our website.',
   },
   {
     id: 'gen-tripadvisor',
@@ -41,7 +41,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-how-to-book',
     question: 'How do I book?',
-    answer: 'Book directly on casaventuras.com, fill the reservation form on the page of the tour you want. You can also email micasaventuras@gmail.com or WhatsApp +1 787 417 8721. Direct bookings save you up to 25% versus OTAs like Viator.',
+    answer: 'Book directly on casaventuras.com, fill the reservation form on the page of the tour you want. You can also email micasaventuras@gmail.com or WhatsApp +1 787 417 8721. Book direct with code VENTURAS15G for 15% off our website price (until 31 January 2027).',
   },
   {
     id: 'gen-passport',

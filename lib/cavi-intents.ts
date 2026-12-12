@@ -578,9 +578,9 @@ function makePriceOverview(locale: Locale, prices: CaviPriceContext | null = nul
     fr: 'Voici nos tarifs :',
   }[locale]
   const footer = {
-    en: 'Free cancellation up to 24 hours before. Booking direct saves you up to 25% versus Viator.',
-    es: 'Cancelación gratis hasta 24 horas antes. Reservar directo le ahorra hasta un 25 % frente a Viator.',
-    fr: "Annulation gratuite jusqu'à 24h avant. Réserver direct vous économise jusqu'à 25 % par rapport à Viator.",
+    en: 'Free cancellation up to 24 hours before. Use code VENTURAS15G for 15% off when you book on our website (until 31 January 2027).',
+    es: 'Cancelación gratis hasta 24 horas antes. Use el código VENTURAS15G para 15 % de descuento al reservar en nuestra web (hasta el 31 de enero de 2027).',
+    fr: "Annulation gratuite jusqu'à 24h avant. Utilisez le code VENTURAS15G pour 15 % de réduction en réservant sur notre site (jusqu'au 31 janvier 2027).",
   }[locale]
   const suggestions = {
     en: ['What is included in El Yunque?', 'How long is the catamaran?'],
