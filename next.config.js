@@ -71,6 +71,14 @@ const nextConfig = {
     return [
       { source: '/', has, headers: cache },
       { source: '/:path*', has, headers: cache },
+      // public/llms.txt is a static file. Without an explicit charset,
+      // clients decode the UTF-8 accents and dashes as Latin-1.
+      // Cloudflare serves that file from static assets (run_worker_first
+      // is off), so public/_headers sets the same type in production.
+      {
+        source: '/llms.txt',
+        headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }],
+      },
     ]
   },
 }

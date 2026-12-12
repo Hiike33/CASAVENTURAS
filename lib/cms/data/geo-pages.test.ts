@@ -167,6 +167,29 @@ test('geo pages: partners use elie@ and WhatsApp stays on siteConfig', () => {
   }
 })
 
+test('geo pages: cruise page names a cruise pickup spot and never a meeting point', () => {
+  const forbidden = {
+    en: /meeting point/i,
+    es: /punto de encuentro/i,
+    fr: /point de rendez-vous/i,
+  }
+  const label = {
+    en: 'Cruise pickup spot',
+    es: 'Punto de recogida del crucero',
+    fr: 'Point de prise en charge croisière',
+  }
+  for (const locale of LOCALES) {
+    const cruise = bundles[locale].pages.find(page => page.slug === 'el-yunque-tour-for-cruise-passengers')
+    assert.ok(cruise)
+    const copy = JSON.stringify(cruise)
+    assert.doesNotMatch(copy, forbidden[locale], `${locale} cruise page still says meeting point`)
+    assert.match(copy, new RegExp(label[locale].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    assert.match(copy, /Walgreens/)
+    assert.match(copy, /100 Calle Brumbaugh/)
+    assert.match(copy, /Pier 3/)
+  }
+})
+
 test('geo pages: door-to-door wording on the hotel pickup page', () => {
   const phrase = {
     en: /door-to-door/,

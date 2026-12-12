@@ -22,7 +22,7 @@ export const fr: GeoLocaleBundle = {
           heading: 'Comment se passe la journée',
           items: [
             'Indiquez le nom du navire et la date d\'arrivée au moment de réserver.',
-            'Nous fixons l\'heure de prise en charge selon l\'accostage. Point de rendez-vous : devant le Walgreens au 100 Calle Brumbaugh, San Juan, PR 00901, juste en face du Pier 3, au rez-de-chaussée de l\'Hotel Rumbao, à quelques pas des quais de croisière du Vieux San Juan. Si le navire accoste au Pan American Pier, nous vous prenons sur le quai et votre guide vous envoie l\'endroit exact.',
+            'Nous fixons l\'heure de prise en charge selon l\'accostage. Point de prise en charge croisière : devant le Walgreens au 100 Calle Brumbaugh, San Juan, PR 00901, juste en face du Pier 3, au rez-de-chaussée de l\'Hotel Rumbao, à quelques pas des quais de croisière du Vieux San Juan. Si le navire accoste au Pan American Pier, nous vous prenons sur le quai et votre guide vous envoie l\'endroit exact.',
             'Randonnée guidée dans la forêt nationale d\'El Yunque jusqu\'aux vasques, un toboggan naturel et une liane (4–5 heures au total).',
             'Retour au port de croisière vers 13 h.',
           ],

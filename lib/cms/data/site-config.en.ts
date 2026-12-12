@@ -46,14 +46,10 @@ export const siteConfig: SiteConfig = {
   tripAdvisor: {
     rating: 5.0,
     reviews: 1458,
-    rankings: [
-      '#10 of 152 Tours in San Juan',
-      '#1 of 99 Transportation Services in San Juan',
-    ],
     url: 'https://www.tripadvisor.com/Attraction_Review-g147320-d21156167-Reviews-Casa_Venturas-San_Juan_Puerto_Rico.html',
   },
   social: {
-    youtube: 'https://www.youtube.com/watch?v=_qz8fcMaor8',
+    youtube: 'https://www.youtube.com/@casa_venturas',
     // Elie supplied these two URLs on 2026-12-04. No other social profiles.
     viator: 'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
     instagram: 'https://www.instagram.com/casa_venturas/',
@@ -64,6 +60,6 @@ export const siteConfig: SiteConfig = {
   featured: [
     { name: 'KAYAK Travel Guides', url: 'https://www.kayak.com/San-Juan.12552.guide' },
     { name: 'Viator', note: 'Likely to sell out' },
-    { name: 'TripAdvisor', note: '#10 of 152 Tours · #1 of 99 Transportation · 5.0★ · 1,458 reviews' },
+    { name: 'TripAdvisor', note: '5.0★ · 1,458 reviews' },
   ],
 }

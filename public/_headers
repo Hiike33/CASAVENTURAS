@@ -1,0 +1,6 @@
+# Cloudflare static assets. /llms.txt is served from this directory
+# before the Worker (assets.run_worker_first is unset), so the charset
+# has to be set here. next.config.js sets the same type for next dev.
+# https://developers.cloudflare.com/workers/static-assets/headers
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

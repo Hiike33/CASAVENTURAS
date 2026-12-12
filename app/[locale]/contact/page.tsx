@@ -121,14 +121,28 @@ export default async function ContactPage({ params }: Props) {
                   <p className="text-[32px] font-light text-[#111] leading-none">{siteConfig.tripAdvisor.rating.toFixed(1)}</p>
                   <p className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#248D6C] mt-1">TripAdvisor</p>
                 </div>
-                <div>
-                  <p className="text-[13px] text-[#111] font-medium mb-1">{siteConfig.tripAdvisor.rankings[0]}</p>
-                  <p className="text-[12px] font-light text-[#888]">
-                    {t('reviewsSuffix', { count: siteConfig.tripAdvisor.reviews.toLocaleString(locale === 'en' ? 'en-US' : locale === 'es' ? 'es-PR' : 'fr-FR') })}{' '}
-                    <a href={siteConfig.tripAdvisor.url} target="_blank" rel="noopener noreferrer" className="text-[#248D6C] hover:underline">
-                      {t('seeAll')}
+                <div className="flex flex-col gap-1">
+                  <a
+                    href={siteConfig.tripAdvisor.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[13px] text-[#111] font-medium hover:text-[#248D6C]"
+                  >
+                    {t('tripadvisorLine', {
+                      rating: siteConfig.tripAdvisor.rating.toFixed(1),
+                      count: siteConfig.tripAdvisor.reviews.toLocaleString(locale === 'en' ? 'en-US' : locale === 'es' ? 'es-PR' : 'fr-FR'),
+                    })}
+                  </a>
+                  {siteConfig.social.viator && (
+                    <a
+                      href={siteConfig.social.viator}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[13px] text-[#111] font-medium hover:text-[#248D6C]"
+                    >
+                      {t('viatorProof')}
                     </a>
-                  </p>
+                  )}
                 </div>
               </div>
 

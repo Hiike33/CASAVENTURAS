@@ -36,7 +36,7 @@ const COPY = {
     statPerGroup: 'per group',
     statPickup: 'door-to-door pickup',
     reviewsLabel: 'reviews',
-    statOf152: 'of 152 in San Juan',
+    statOnViator: 'on Viator',
     ourExperiences: 'Our experiences',
     chooseYourAdventure: 'Choose your adventure',
     reserveAnyTour: 'Reserve any tour ↓',
@@ -57,7 +57,7 @@ const COPY = {
     statPerGroup: 'por grupo',
     statPickup: 'recogida puerta a puerta',
     reviewsLabel: 'reseñas',
-    statOf152: 'de 152 en San Juan',
+    statOnViator: 'en Viator',
     ourExperiences: 'Nuestras experiencias',
     chooseYourAdventure: 'Elija su aventura',
     reserveAnyTour: 'Reserve cualquier tour ↓',
@@ -78,7 +78,7 @@ const COPY = {
     statPerGroup: 'par groupe',
     statPickup: 'à votre porte',
     reviewsLabel: 'avis',
-    statOf152: 'sur 152 à San Juan',
+    statOnViator: 'sur Viator',
     ourExperiences: 'Nos expériences',
     chooseYourAdventure: 'Choisissez votre aventure',
     reserveAnyTour: 'Réservez un tour ↓',
@@ -140,7 +140,7 @@ export default async function Home({ params }: Props) {
         <div className="grid grid-cols-2 md:grid-cols-4 border-t border-[#e8e8e8] pt-6">
           {[
             { n: `${siteConfig.tripAdvisor.rating}★`, l: `${siteConfig.tripAdvisor.reviews.toLocaleString(locale === 'en' ? 'en-US' : locale)} ${t.reviewsLabel}` },
-            { n: siteConfig.tripAdvisor.rankings[0].split(' ')[0], l: t.statOf152 },
+            { n: siteConfig.viator?.rating.toFixed(1) ?? '4.8', l: t.statOnViator },
             { n: '≤ 13', l: t.statPerGroup },
             { n: '100%', l: t.statPickup },
           ].map((s, i) => (
