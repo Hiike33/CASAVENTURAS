@@ -24,7 +24,7 @@ export const en: GeoLocaleBundle = {
           heading: 'How the day works',
           items: [
             'Tell us your ship name and arrival date when you book.',
-            'We set your pickup time around your ship\'s docking time. Meeting point: in front of the Walgreens at 100 Calle Brumbaugh, San Juan, PR 00901 — right across from Pier 3, on the ground floor of Hotel Rumbao, a few steps from the Old San Juan cruise piers. If your ship docks at the Pan American Pier, we pick you up right off the dock and your guide sends you the exact spot.',
+            'We set your pickup time around your ship\'s docking time. Cruise pickup spot: in front of the Walgreens at 100 Calle Brumbaugh, San Juan, PR 00901 — right across from Pier 3, on the ground floor of Hotel Rumbao, a few steps from the Old San Juan cruise piers. If your ship docks at the Pan American Pier, we pick you up right off the dock and your guide sends you the exact spot.',
             'Guided hike in El Yunque National Forest to river pools, a natural waterslide and a rope swing (4–5 hours in total).',
             'Drop-off back at the cruise port by about 1 PM.',
           ],

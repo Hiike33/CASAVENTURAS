@@ -30,12 +30,39 @@ test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.doesNotMatch(text, /4\.9\/5 on Viator/)
   assert.doesNotMatch(text, /2\u20133 hour/)
   assert.doesNotMatch(text, /tourist ground transportation/)
-  assert.match(text, /Pickup: door-to-door at your hotel, Airbnb or rental anywhere in San Juan, plus Carolina, Río Grande and Luquillo — no meeting point \(cruise passengers: port pickup\)\./)
+  assert.match(text, /Pickup: door-to-door at your hotel, Airbnb or rental anywhere in San Juan, plus Carolina, Río Grande and Luquillo — no meeting point \(cruise passengers: picked up at the pier, by the Walgreens across from Pier 3, Old San Juan\)\./)
   assert.doesNotMatch(text, /pickup point/i)
   assert.equal(
     /piña|piña colada|pina colada|alcohol|\brum\b|cocktail|\bsip\b|\bdrinks?\b/i.test(text),
     false,
   )
+})
+
+function assetContentType(source: string, pathname: string): string | undefined {
+  const lines = source.split('\n').filter(line => {
+    const trimmed = line.trim()
+    return trimmed.length > 0 && !trimmed.startsWith('#')
+  })
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim() !== pathname) continue
+    for (let j = i + 1; j < lines.length; j++) {
+      if (!/^\s/.test(lines[j])) break
+      const header = lines[j].match(/^\s+Content-Type:\s*(.+?)\s*$/i)
+      if (header) return header[1]
+    }
+  }
+  return undefined
+}
+
+test('llms.txt returns charset=utf-8', () => {
+  const headersFile = readFileSync(resolve(root, 'public/_headers'), 'utf8')
+  const type = assetContentType(headersFile, '/llms.txt')
+  assert.equal(type, 'text/plain; charset=utf-8')
+  const response = new Response(text, { headers: { 'Content-Type': type } })
+  assert.equal(response.headers.get('content-type'), 'text/plain; charset=utf-8')
+  assert.match(response.headers.get('content-type') ?? '', /charset=utf-8/)
+  const config = readFileSync(resolve(root, 'next.config.js'), 'utf8')
+  assert.match(config, /source: '\/llms\.txt'[\s\S]*text\/plain; charset=utf-8/)
 })
 
 test('middleware matcher skips /llms.txt the same way as robots.txt', () => {

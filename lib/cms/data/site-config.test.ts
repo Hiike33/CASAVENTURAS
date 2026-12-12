@@ -9,6 +9,9 @@ import { siteConfig as fr } from './site-config.fr.ts'
 import { tours as toursEn } from './tours.en.ts'
 import { tours as toursEs } from './tours.es.ts'
 import { tours as toursFr } from './tours.fr.ts'
+import { generalFaqs as faqsEn } from './faqs.en.ts'
+import { generalFaqs as faqsEs } from './faqs.es.ts'
+import { generalFaqs as faqsFr } from './faqs.fr.ts'
 
 // Office facts confirmed by Elie Belkheir. The street is the office only.
 // Coordinates are the OpenStreetMap Nominatim hit for the building
@@ -50,6 +53,8 @@ function assertOfficeFacts(config: typeof en, label: string) {
     `${label} Viator sameAs`,
   )
   assert.equal(config.social.instagram, 'https://www.instagram.com/casa_venturas/', `${label} Instagram sameAs`)
+  assert.equal(config.social.youtube, 'https://www.youtube.com/@casa_venturas', `${label} YouTube channel`)
+  assert.equal(config.social.youtube.includes('watch?v='), false, `${label} YouTube is not a video URL`)
   assert.equal(config.social.getYourGuide, undefined, `${label} has no extra social placeholder`)
   assert.equal(config.social.facebook, undefined, `${label} has no Facebook placeholder`)
   assert.equal(config.social.wikidata, undefined, `${label} has no Wikidata placeholder`)
@@ -116,6 +121,29 @@ test('Organization sameAs reads the two supplied profiles and no others are set'
       'https://opencorporates.com/companies/pr/460115-1511',
       'https://www.instagram.com/casa_venturas/',
     ])
+  }
+})
+
+test('contact page has no #10 of and shows the Viator proof used on cruise and partners', () => {
+  const page = readFileSync(resolve(here, '../../../app/[locale]/contact/page.tsx'), 'utf-8')
+  assert.doesNotMatch(page, /#10 of/)
+  assert.doesNotMatch(page, /rankings\[0\]/)
+  assert.match(page, /faq\.id !== 'gen-tripadvisor'/)
+  assert.match(page, /t\('viatorProof'\)/)
+  const expected = {
+    en: '4.8 on Viator · 3,081 reviews',
+    es: '4.8 en Viator · 3,081 reseñas',
+    fr: '4.8 sur Viator · 3 081 avis',
+  } as const
+  for (const locale of ['en', 'es', 'fr'] as const) {
+    const messages = JSON.parse(readFileSync(resolve(messagesDir, `${locale}.json`), 'utf-8'))
+    assert.equal(messages.ContactPage.viatorProof, expected[locale])
+    assert.doesNotMatch(JSON.stringify(messages.ContactPage), /#10 of/)
+  }
+  for (const faqs of [faqsEn, faqsEs, faqsFr]) {
+    const shown = faqs.filter(faq => faq.id !== 'gen-tripadvisor')
+    assert.equal(shown.some(faq => faq.answer.includes('#10 of')), false)
+    assert.equal(faqs.some(faq => faq.id === 'gen-tripadvisor'), true)
   }
 })
 

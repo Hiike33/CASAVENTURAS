@@ -22,7 +22,7 @@ export const es: GeoLocaleBundle = {
           heading: 'Cómo es el día',
           items: [
             'Díganos el nombre de su barco y la fecha de llegada al reservar.',
-            'Fijamos la hora de recogida según el atraque de su barco. Punto de encuentro: frente al Walgreens de 100 Calle Brumbaugh, San Juan, PR 00901, justo frente al Pier 3, en la planta baja del Hotel Rumbao, a unos pasos de los muelles de cruceros del Viejo San Juan. Si su barco atraca en el Pan American Pier, lo recogemos en el muelle y su guía le envía el punto exacto.',
+            'Fijamos la hora de recogida según el atraque de su barco. Punto de recogida del crucero: frente al Walgreens de 100 Calle Brumbaugh, San Juan, PR 00901, justo frente al Pier 3, en la planta baja del Hotel Rumbao, a unos pasos de los muelles de cruceros del Viejo San Juan. Si su barco atraca en el Pan American Pier, lo recogemos en el muelle y su guía le envía el punto exacto.',
             'Caminata guiada en el Bosque Nacional El Yunque hasta las pozas, un tobogán natural y una liana (4–5 horas en total).',
             'Regreso al puerto de cruceros alrededor de la 1:00 p. m.',
           ],

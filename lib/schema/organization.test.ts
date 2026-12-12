@@ -164,6 +164,20 @@ test('non-homepage organization graph stays the previous shape', () => {
   }
 })
 
+test('Organization sameAs uses the YouTube channel and keeps the other profiles', () => {
+  const sameAs = buildOrganization().sameAs
+  assert.match(sameAs.join('\n'), /youtube\.com\/@casa_venturas/)
+  assert.equal(sameAs.includes('https://www.youtube.com/@casa_venturas'), true)
+  assert.equal(sameAs.some(url => url.includes('watch?v=')), false)
+  assert.deepEqual(sameAs, [
+    siteConfig.tripAdvisor.url,
+    'https://www.youtube.com/@casa_venturas',
+    'https://www.viator.com/tours/San-Juan/Rainforest-Waterfall-experience-Heart-of-El-Yunque/d903-275911P1',
+    'https://opencorporates.com/companies/pr/460115-1511',
+    'https://www.instagram.com/casa_venturas/',
+  ])
+})
+
 test('only the locale homepage passes the homepage organization flag', () => {
   const home = readFileSync(resolve(root, 'app/[locale]/page.tsx'), 'utf-8')
   assert.match(home, /<SchemaOrg\s+website faqs=\{generalFaqs\} itemList=\{tours\} locale=\{locale\} homepage/)

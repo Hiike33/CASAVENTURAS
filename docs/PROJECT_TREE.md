@@ -405,6 +405,7 @@
 │   │   ├── hero-salsa.av1.mp4
 │   │   └── hero-salsa.mp4
 │   ├── 59d5e9162ac76bc42cb575a6356a6e61.txt
+│   ├── _headers
 │   ├── favicon.ico
 │   └── llms.txt
 ├── scripts
