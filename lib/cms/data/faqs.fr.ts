@@ -32,7 +32,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-cancellation',
     question: "Quelle est votre politique d'annulation ?",
-    answer: "Annulation gratuite jusqu'à 24h avant le tour. La réservation est directe depuis notre site, sans commission d'agence de voyage en ligne.",
+    answer: "Annulation gratuite jusqu'à 24h avant le tour. La réservation est directe depuis notre site.",
   },
   {
     id: 'gen-tripadvisor',
@@ -42,7 +42,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-how-to-book',
     question: 'Comment réserver ?',
-    answer: "Réservez directement sur casaventuras.com, remplissez le formulaire de réservation sur la page du tour qui vous intéresse. Vous pouvez aussi écrire à micasaventuras@gmail.com ou WhatsApp au +1 787 417 8721. Les réservations directes vous économisent jusqu'à 25 % par rapport à Viator et autres agences.",
+    answer: "Réservez directement sur casaventuras.com, remplissez le formulaire de réservation sur la page du tour qui vous intéresse. Vous pouvez aussi écrire à micasaventuras@gmail.com ou WhatsApp au +1 787 417 8721. Réservez en direct avec le code VENTURAS15G pour 15 % de réduction sur le prix de notre site (jusqu'au 31 janvier 2027).",
   },
   {
     id: 'gen-passport',

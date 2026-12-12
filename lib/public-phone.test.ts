@@ -44,7 +44,7 @@ test('llms.txt contact line names the current phone and WhatsApp', () => {
   const text = readFileSync(resolve(root, 'public/llms.txt'), 'utf8')
   assert.ok(
     text.includes(
-      'Book direct: https://casaventuras.com (no OTA fees), email micasaventuras@gmail.com, phone & WhatsApp +1 787 417 8721',
+      'Book direct: https://casaventuras.com (pickup time set with our team, direct WhatsApp contact), email micasaventuras@gmail.com, phone & WhatsApp +1 787 417 8721',
     ),
   )
 })
