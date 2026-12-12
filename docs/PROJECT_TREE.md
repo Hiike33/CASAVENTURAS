@@ -343,7 +343,6 @@
 │   ├── cavi-intents.ts
 │   ├── csp-report.test.ts
 │   ├── csp-report.ts
-│   ├── direct-offer.test.ts
 │   ├── indexnow.test.ts
 │   ├── indexnow.ts
 │   ├── llms-txt.test.ts
