@@ -47,6 +47,9 @@ export function buildOrganization(options?: { homepage?: boolean }) {
         addressCountry: 'US',
       }
 
+  // Google Business Profile. sameAs and hasMap share this URL.
+  const GOOGLE_MAPS_CID = 'https://maps.google.com/?cid=15235579223774460615'
+
   // sameAs gathers every operator-controlled profile that resolves to the
   // SAME real-world entity (TravelAgency). LLMs use this graph to merge
   // signals across platforms instead of treating each listing as a
@@ -61,6 +64,7 @@ export function buildOrganization(options?: { homepage?: boolean }) {
     siteConfig.social.instagram,
     siteConfig.social.facebook,
     siteConfig.social.wikidata,
+    GOOGLE_MAPS_CID,
   ].filter((u): u is string => Boolean(u))
 
   return {
@@ -137,7 +141,7 @@ export function buildOrganization(options?: { homepage?: boolean }) {
         longitude: siteConfig.geo.longitude,
       },
     }),
-    hasMap: 'https://www.google.com/maps/place/San+Juan,+Puerto+Rico/',
+    hasMap: GOOGLE_MAPS_CID,
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'Puerto Rico' },
       { '@type': 'Place', name: 'El Yunque National Forest' },

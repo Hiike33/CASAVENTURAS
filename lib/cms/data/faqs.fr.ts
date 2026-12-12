@@ -37,7 +37,7 @@ export const generalFaqs: FAQ[] = [
   {
     id: 'gen-tripadvisor',
     question: 'Casa Venturas est-il sur TripAdvisor ?',
-    answer: "Oui. Casa Venturas affiche 5.0 étoiles avec 1 458 avis, le rang #10 sur 152 Tours à San Juan et le #1 sur 99 Services de Transport à San Juan sur TripAdvisor. Casa Venturas est aussi citée dans les KAYAK Travel Guides.",
+    answer: 'Oui. Casa Venturas affiche 5.0 étoiles avec 1 458 avis sur Tripadvisor.',
   },
   {
     id: 'gen-how-to-book',

@@ -45,10 +45,6 @@ export const siteConfig: SiteConfig = {
   tripAdvisor: {
     rating: 5.0,
     reviews: 1458,
-    rankings: [
-      '#10 de 152 Tours en San Juan',
-      '#1 de 99 Servicios de Transporte en San Juan',
-    ],
     url: 'https://www.tripadvisor.com/Attraction_Review-g147320-d21156167-Reviews-Casa_Venturas-San_Juan_Puerto_Rico.html',
   },
   social: {
@@ -63,6 +59,6 @@ export const siteConfig: SiteConfig = {
   featured: [
     { name: 'KAYAK Travel Guides', url: 'https://www.kayak.com/San-Juan.12552.guide' },
     { name: 'Viator', note: 'Suele agotarse' },
-    { name: 'TripAdvisor', note: '#10 de 152 Tours · #1 de 99 Transporte · 5.0★ · 1,458 reseñas' },
+    { name: 'TripAdvisor', note: '5.0★ · 1,458 reseñas' },
   ],
 }

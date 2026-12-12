@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { siteConfig as en } from './site-config.en.ts'
@@ -124,26 +124,67 @@ test('Organization sameAs reads the two supplied profiles and no others are set'
   }
 })
 
-test('contact page has no #10 of and shows the Viator proof used on cruise and partners', () => {
+function fill(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
+}
+
+test('contact review box puts Tripadvisor and Viator on separate lines', () => {
   const page = readFileSync(resolve(here, '../../../app/[locale]/contact/page.tsx'), 'utf-8')
-  assert.doesNotMatch(page, /#10 of/)
-  assert.doesNotMatch(page, /rankings\[0\]/)
-  assert.match(page, /faq\.id !== 'gen-tripadvisor'/)
+  assert.match(page, /href=\{siteConfig\.tripAdvisor\.url\}/)
+  assert.match(page, /href=\{siteConfig\.social\.viator\}/)
+  assert.match(page, /t\('tripadvisorLine'/)
   assert.match(page, /t\('viatorProof'\)/)
-  const expected = {
+  assert.doesNotMatch(page, /faq\.id !== 'gen-tripadvisor'/)
+  assert.doesNotMatch(page, /reviewsSuffix|Likely to sell out|rankings/)
+  const viator = {
     en: '4.8 on Viator · 3,081 reviews',
     es: '4.8 en Viator · 3,081 reseñas',
     fr: '4.8 sur Viator · 3 081 avis',
   } as const
+  const countFor = { en: 'en-US', es: 'es-PR', fr: 'fr-FR' } as const
   for (const locale of ['en', 'es', 'fr'] as const) {
     const messages = JSON.parse(readFileSync(resolve(messagesDir, `${locale}.json`), 'utf-8'))
-    assert.equal(messages.ContactPage.viatorProof, expected[locale])
-    assert.doesNotMatch(JSON.stringify(messages.ContactPage), /#10 of/)
+    const count = (1458).toLocaleString(countFor[locale])
+    const line = fill(messages.ContactPage.tripadvisorLine, { rating: '5.0', count })
+    assert.equal(messages.ContactPage.viatorProof, viator[locale])
+    assert.match(line, /5\.0/)
+    assert.match(line, /See all →|Ver todas →|Voir tout →/)
+    assert.doesNotMatch(line, /Viator|Likely to sell out|Suele agotarse|Souvent complet/)
+    if (locale === 'en') assert.equal(line, '5.0 on Tripadvisor · 1,458 reviews · See all →')
   }
-  for (const faqs of [faqsEn, faqsEs, faqsFr]) {
-    const shown = faqs.filter(faq => faq.id !== 'gen-tripadvisor')
-    assert.equal(shown.some(faq => faq.answer.includes('#10 of')), false)
-    assert.equal(faqs.some(faq => faq.id === 'gen-tripadvisor'), true)
+  const answers = {
+    en: 'Yes. Casa Venturas is rated 5.0 stars with 1,458 reviews on Tripadvisor.',
+    es: 'Sí. Casa Venturas tiene 5.0 estrellas con 1,458 reseñas en Tripadvisor.',
+    fr: 'Oui. Casa Venturas affiche 5.0 étoiles avec 1 458 avis sur Tripadvisor.',
+  } as const
+  assert.equal(faqsEn.find(faq => faq.id === 'gen-tripadvisor')?.answer, answers.en)
+  assert.equal(faqsEs.find(faq => faq.id === 'gen-tripadvisor')?.answer, answers.es)
+  assert.equal(faqsFr.find(faq => faq.id === 'gen-tripadvisor')?.answer, answers.fr)
+})
+
+function sourceFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const name of readdirSync(dir)) {
+    const path = resolve(dir, name)
+    if (statSync(path).isDirectory()) out.push(...sourceFiles(path))
+    else if (/\.(tsx|ts|json|txt)$/.test(name) && !name.endsWith('.test.ts')) out.push(path)
+  }
+  return out
+}
+
+test('rendered copy and messages do not hard-code the Tripadvisor rank', () => {
+  const project = resolve(here, '../../..')
+  const files = [
+    ...sourceFiles(resolve(project, 'messages')),
+    ...sourceFiles(resolve(project, 'app')),
+    ...sourceFiles(resolve(project, 'components')),
+    ...sourceFiles(resolve(project, 'lib/cms/data')),
+    resolve(project, 'public/llms.txt'),
+  ]
+  for (const file of files) {
+    const src = readFileSync(file, 'utf-8')
+    assert.doesNotMatch(src, /#10 of/, file)
+    assert.doesNotMatch(src, /#1 of 99/, file)
   }
 })
 

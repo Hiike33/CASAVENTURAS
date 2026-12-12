@@ -56,7 +56,7 @@ export default async function ContactPage({ params }: Props) {
   const siteConfig = siteConfigFor(locale)
   const t = await getTranslations({ locale, namespace: 'ContactPage' })
   const snapshot = bokunSnapshot as BokunSnapshotMap
-  const faqs = FAQS_BY_LOCALE[locale].filter(faq => faq.id !== 'gen-tripadvisor').map(faq => ({
+  const faqs = FAQS_BY_LOCALE[locale].map(faq => ({
     ...faq,
     question: resolvePriceTokens(faq.question, priceSources.hourly, snapshot, {
       lastKnown: priceSources.lastKnown,
@@ -121,14 +121,28 @@ export default async function ContactPage({ params }: Props) {
                   <p className="text-[32px] font-light text-[#111] leading-none">{siteConfig.tripAdvisor.rating.toFixed(1)}</p>
                   <p className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#248D6C] mt-1">TripAdvisor</p>
                 </div>
-                <div>
-                  <p className="text-[13px] text-[#111] font-medium mb-1">{t('viatorProof')}</p>
-                  <p className="text-[12px] font-light text-[#888]">
-                    {t('reviewsSuffix', { count: siteConfig.tripAdvisor.reviews.toLocaleString(locale === 'en' ? 'en-US' : locale === 'es' ? 'es-PR' : 'fr-FR') })}{' '}
-                    <a href={siteConfig.tripAdvisor.url} target="_blank" rel="noopener noreferrer" className="text-[#248D6C] hover:underline">
-                      {t('seeAll')}
+                <div className="flex flex-col gap-1">
+                  <a
+                    href={siteConfig.tripAdvisor.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[13px] text-[#111] font-medium hover:text-[#248D6C]"
+                  >
+                    {t('tripadvisorLine', {
+                      rating: siteConfig.tripAdvisor.rating.toFixed(1),
+                      count: siteConfig.tripAdvisor.reviews.toLocaleString(locale === 'en' ? 'en-US' : locale === 'es' ? 'es-PR' : 'fr-FR'),
+                    })}
+                  </a>
+                  {siteConfig.social.viator && (
+                    <a
+                      href={siteConfig.social.viator}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[13px] text-[#111] font-medium hover:text-[#248D6C]"
+                    >
+                      {t('viatorProof')}
                     </a>
-                  </p>
+                  )}
                 </div>
               </div>
 

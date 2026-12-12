@@ -312,7 +312,7 @@ export default async function SalsaPage({ params }: Props) {
               </span>
             </span>
             <span className="text-[10px] font-medium tracking-[0.12em] uppercase text-[#248D6C]">
-              {siteConfig.tripAdvisor.rankings[0]} · {t.tripAdvisorCta} →
+              {t.tripAdvisorCta} →
             </span>
           </a>
         </div>
