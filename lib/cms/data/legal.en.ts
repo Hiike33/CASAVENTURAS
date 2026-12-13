@@ -14,7 +14,7 @@ export const privacy: LegalPage = {
       n: '1',
       title: 'Who we are',
       blocks: [
-        { kind: 'p', html: `Casa Venturas, San Juan, Puerto Rico. ${email}, ${phone}. We are the data controller for information collected through this website.` },
+        { kind: 'p', html: `Casa Venturas, San Juan, Puerto Rico. Registered and mailing address: 1118 Calle Piccioni, San Juan, PR 00907. ${email}, ${phone}. We are the data controller for information collected through this website.` },
       ],
     },
     {
@@ -168,7 +168,7 @@ export const terms: LegalPage = {
       n: '2',
       title: 'The operator',
       blocks: [
-        { kind: 'p', html: `The tours are operated by Casa Venturas, based in San Juan, Puerto Rico. Contact: <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}.` },
+        { kind: 'p', html: `The tours are operated by Casa Venturas, based in San Juan, Puerto Rico. Registered and mailing address: 1118 Calle Piccioni, San Juan, PR 00907. Contact: <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}.` },
       ],
     },
     {

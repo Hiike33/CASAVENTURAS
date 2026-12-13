@@ -181,6 +181,31 @@ test('AUDIT-2026-05-29: privacy §4 lists all 4 newly-declared processors', () =
   }
 })
 
+test('registered mailing address is terms and privacy copy, not the operating base', () => {
+  const street = '1118 Calle Piccioni, San Juan, PR 00907'
+  const label = {
+    en: 'Registered and mailing address:',
+    es: 'Dirección registrada y postal:',
+    fr: 'Adresse enregistrée et postale :',
+  } as const
+  for (const loc of LOCALES) {
+    const src = load(loc)
+    const privacyAt = src.indexOf('export const privacy')
+    const termsAt = src.indexOf('export const terms')
+    const cookiesAt = src.indexOf('export const cookies')
+    assert.ok(privacyAt !== -1 && termsAt > privacyAt && cookiesAt > termsAt, loc)
+    const privacy = src.slice(privacyAt, termsAt)
+    const terms = src.slice(termsAt, cookiesAt)
+    const cookies = src.slice(cookiesAt)
+    for (const page of [privacy, terms]) {
+      assert.equal(page.includes(street), true, `${loc} page text keeps the registered street`)
+      assert.equal(page.includes(label[loc]), true, `${loc} labels it as the registered mailing address`)
+      assert.equal(page.includes('613 Calle Ernesto Cerra'), false, `${loc} legal page is not the operating base`)
+    }
+    assert.equal(cookies.includes(street), false, `${loc} cookies page does not print the registered street`)
+  }
+})
+
 test('D-054: privacy §4 must NOT list retired n8n processor', () => {
   // n8n integration was retired (D-054, 2026-05-29). Listing it as a
   // processor when the code path is deleted = new promise-vs-reality gap.

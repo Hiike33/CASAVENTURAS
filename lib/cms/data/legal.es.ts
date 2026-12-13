@@ -14,7 +14,7 @@ export const privacy: LegalPage = {
       n: '1',
       title: 'Quiénes somos',
       blocks: [
-        { kind: 'p', html: `Casa Venturas, San Juan, Puerto Rico. ${email}, ${phone}. Somos el responsable del tratamiento de los datos recogidos en este sitio.` },
+        { kind: 'p', html: `Casa Venturas, San Juan, Puerto Rico. Dirección registrada y postal: 1118 Calle Piccioni, San Juan, PR 00907. ${email}, ${phone}. Somos el responsable del tratamiento de los datos recogidos en este sitio.` },
       ],
     },
     {
@@ -168,7 +168,7 @@ export const terms: LegalPage = {
       n: '2',
       title: 'El operador',
       blocks: [
-        { kind: 'p', html: `Los tours son operados por Casa Venturas, con base en San Juan, Puerto Rico. Contacto: <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}.` },
+        { kind: 'p', html: `Los tours son operados por Casa Venturas, con base en San Juan, Puerto Rico. Dirección registrada y postal: 1118 Calle Piccioni, San Juan, PR 00907. Contacto: <a href="mailto:${email}" class="text-[#248D6C] hover:underline">${email}</a>, ${phone}.` },
       ],
     },
     {

@@ -220,10 +220,10 @@ export type SiteConfig = {
    */
   legalName?: string
   /**
-   * Office postal address. Emitted as PostalAddress on the Organization
-   * node. This is the office only: customers do not go there, and it is
-   * not a tour meeting point, pickup point, or a place guests should visit.
-   * Tour meeting points stay on each tour's own `address`.
+   * Registered mailing address. Shown in the terms and privacy page text.
+   * Not emitted as PostalAddress on the Organization node (that node uses
+   * the operating base). Not a tour meeting point. Tour meeting points
+   * stay on each tour's own `address`.
    */
   registeredAddress?: {
     streetAddress: string

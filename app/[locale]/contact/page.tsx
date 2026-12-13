@@ -105,7 +105,8 @@ export default async function ContactPage({ params }: Props) {
             <div>
               <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#248D6C] mb-2">{t('reachUsEyebrow')}</p>
               <h2 className="text-[#111] text-[32px] font-light tracking-tight mb-5">{t('reachUsHeadline')}</h2>
-              <p className="text-[14px] font-light text-[#888] leading-[1.75] mb-7">{t('reachUsIntro')}</p>
+              <p className="text-[14px] font-light text-[#888] leading-[1.75] mb-4">{t('reachUsIntro')}</p>
+              <p className="text-[14px] font-light text-[#4F4F4E] leading-[1.75] mb-7">{t('baseLine')}</p>
 
               <dl className="border-t border-[#e8e8e8]">
                 {info.map(({ k, v }) => (

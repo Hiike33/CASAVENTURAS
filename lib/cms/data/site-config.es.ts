@@ -17,8 +17,8 @@ export const siteConfig: SiteConfig = {
   ogImage: '/images/og/casa-ventura-adventures.png',
   // Razón social del registro de Puerto Rico (OpenCorporates PR/460115-1511).
   legalName: 'Casa Venturas LLC',
-  // Solo la oficina. Los clientes no van allí. No es punto de encuentro,
-  // punto de recogida ni un lugar que los huéspedes deban visitar.
+  // Dirección registrada y postal, solo en los textos de términos y privacidad.
+  // No es la dirección del schema Organization ni un punto de encuentro.
   // Coordenadas: OpenStreetMap Nominatim, edificio "1118, Calle Piccioni",
   // citadas el 2026-12-04. Ver decisions.md.
   registeredAddress: {

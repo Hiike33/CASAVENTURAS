@@ -128,6 +128,24 @@ function fill(template: string, values: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
 }
 
+test('contact page states the operating base once per language and keeps the salsa venue', () => {
+  const page = readFileSync(resolve(here, '../../../app/[locale]/contact/page.tsx'), 'utf-8')
+  assert.match(page, /t\('baseLine'\)/)
+  const lines = {
+    en: 'Our base: 613 Calle Ernesto Cerra, Santurce, 00907 San Juan. We pick you up at your door; guests staying nearby can also meet us here.',
+    es: 'Nuestra base: 613 Calle Ernesto Cerra, Santurce, 00907 San Juan. Le recogemos en su puerta; si se aloja cerca, también puede encontrarnos aquí.',
+    fr: 'Notre base : 613 Calle Ernesto Cerra, Santurce, 00907 San Juan. Nous venons vous chercher à votre porte ; si vous logez à proximité, vous pouvez aussi nous retrouver ici.',
+  } as const
+  const salsa = '1050 Calle Marianna, Casa Santurce Rooftop, 00907 San Juan'
+  for (const locale of ['en', 'es', 'fr'] as const) {
+    const messages = JSON.parse(readFileSync(resolve(messagesDir, `${locale}.json`), 'utf-8'))
+    assert.equal(messages.ContactPage.baseLine, lines[locale])
+    assert.equal(messages.ContactPage.salsaAddress, salsa)
+    assert.equal((messages.ContactPage.baseLine as string).includes('1118'), false)
+    assert.equal((messages.ContactPage.baseLine as string).includes('Piccioni'), false)
+  }
+})
+
 test('contact review box puts Tripadvisor and Viator on separate lines', () => {
   const page = readFileSync(resolve(here, '../../../app/[locale]/contact/page.tsx'), 'utf-8')
   assert.match(page, /href=\{siteConfig\.tripAdvisor\.url\}/)

@@ -27,25 +27,18 @@ export function recognizedByOrganization(name: string) {
 export function buildOrganization(options?: { homepage?: boolean }) {
   const homepage = options?.homepage === true
 
-  // PostalAddress is the office (siteConfig.registeredAddress). Guests do
-  // not go there. Tour meeting points stay on each TouristTrip itinerary
-  // (`tour.address`), never this street. The literal fallback covers a
-  // config that omits the field.
-  const address = siteConfig.registeredAddress
-    ? {
-        '@type': 'PostalAddress' as const,
-        streetAddress: siteConfig.registeredAddress.streetAddress,
-        postalCode: siteConfig.registeredAddress.postalCode,
-        addressLocality: siteConfig.registeredAddress.addressLocality,
-        addressRegion: siteConfig.registeredAddress.addressRegion,
-        addressCountry: siteConfig.registeredAddress.addressCountry,
-      }
-    : {
-        '@type': 'PostalAddress' as const,
-        addressLocality: 'San Juan',
-        addressRegion: 'PR',
-        addressCountry: 'US',
-      }
+  // Operating base, where the buses are kept. Guests staying nearby can
+  // meet us here; door-to-door pickup stays the default. The registered
+  // mailing address is terms and privacy copy only and is not emitted.
+  // Tour meeting points stay on each TouristTrip itinerary (`tour.address`).
+  const address = {
+    '@type': 'PostalAddress' as const,
+    streetAddress: '613 Calle Ernesto Cerra',
+    addressLocality: 'San Juan',
+    addressRegion: 'PR',
+    postalCode: '00907',
+    addressCountry: 'US',
+  }
 
   // Google Business Profile. sameAs and hasMap share this URL.
   const GOOGLE_MAPS_CID = 'https://maps.google.com/?cid=15235579223774460615'
@@ -130,10 +123,10 @@ export function buildOrganization(options?: { homepage?: boolean }) {
           worksFor: { '@id': ORG_ID },
         })),
       }),
-    // Office pin only (siteConfig.geo). OpenStreetMap Nominatim coordinates
-    // for the building "1118, Calle Piccioni", cited 2026-12-04. Not a tour
-    // meeting point, pickup point, or a place guests should visit. Tour
-    // itineraries keep their own tour.geo.
+    // Pin for the registered building (siteConfig.geo), not the operating
+    // base street above. OpenStreetMap Nominatim coordinates for
+    // 1118 Calle Piccioni, cited 2026-12-04. Not a tour meeting point.
+    // Tour itineraries keep their own tour.geo.
     ...(siteConfig.geo && {
       geo: {
         '@type': 'GeoCoordinates' as const,
