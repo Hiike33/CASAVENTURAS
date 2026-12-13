@@ -123,17 +123,15 @@ export function buildOrganization(options?: { homepage?: boolean }) {
           worksFor: { '@id': ORG_ID },
         })),
       }),
-    // Pin for the registered building (siteConfig.geo), not the operating
-    // base street above. OpenStreetMap Nominatim coordinates for
-    // 1118 Calle Piccioni, cited 2026-12-04. Not a tour meeting point.
-    // Tour itineraries keep their own tour.geo.
-    ...(siteConfig.geo && {
-      geo: {
-        '@type': 'GeoCoordinates' as const,
-        latitude: siteConfig.geo.latitude,
-        longitude: siteConfig.geo.longitude,
-      },
-    }),
+    // Operating-base pin (Google Business Profile). Source: the Google Maps
+    // URL for cid 15235579223774460615, read 2026-12-13. Registered-building
+    // coordinates stay in siteConfig and are not emitted. Tour itineraries
+    // keep their own tour.geo.
+    geo: {
+      '@type': 'GeoCoordinates' as const,
+      latitude: 18.4524583,
+      longitude: -66.0788478,
+    },
     hasMap: GOOGLE_MAPS_CID,
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'Puerto Rico' },

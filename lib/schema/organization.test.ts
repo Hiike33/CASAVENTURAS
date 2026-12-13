@@ -90,9 +90,16 @@ test('Organization address is the operating base and areaServed stays the same',
       addressCountry: 'US',
     })
     assert.deepEqual(org.areaServed, expectedArea)
+    assert.deepEqual(org.geo, {
+      '@type': 'GeoCoordinates',
+      latitude: 18.4524583,
+      longitude: -66.0788478,
+    })
     const published = JSON.stringify(org)
     assert.equal(published.includes('Piccioni'), false)
     assert.equal(published.includes('1118'), false)
+    assert.equal(published.includes('18.4549408'), false)
+    assert.equal(published.includes('-66.0741193'), false)
     assert.equal(published.includes('1050 Calle Marianna'), false)
   }
 })

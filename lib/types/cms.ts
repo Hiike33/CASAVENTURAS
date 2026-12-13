@@ -234,8 +234,9 @@ export type SiteConfig = {
     addressCountry: string
   }
   /**
-   * Office coordinates for Organization.geo. Not a guest meeting pin.
-   * Tour coordinates stay on `Tour.geo`. Source is recorded in decisions.md.
+   * Registered-building coordinates. Not emitted on Organization.geo
+   * (that pin is the operating base). Tour coordinates stay on `Tour.geo`.
+   * Source is recorded in decisions.md.
    */
   geo?: { latitude: number; longitude: number }
   /**
