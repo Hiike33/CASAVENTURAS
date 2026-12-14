@@ -51,6 +51,8 @@ const COPY = {
     aboutP3: 'The trail involves a moderate hike through muddy, beautiful jungle paths to reach the river. Come prepared: water shoes, a change of clothes, sunscreen. The river has options for every confidence level, no pressure to jump from anywhere you are not comfortable.',
     experienceHeader: "What you will experience",
     whatToBringHeader: 'What to bring',
+    passportGuide: 'Do I need a passport? See our guide',
+    passportHref: '/guides/puerto-rico-tour-passport-requirements',
     watchTour: 'Watch the tour',
     askCaviEyebrow: 'Questions? Ask Cavi',
     askCaviBody: 'Our instant guide answers 24/7 about fitness level, what to bring, pickup, family fit.',
@@ -79,6 +81,8 @@ const COPY = {
     aboutP3: 'La caminata es moderada por senderos embarrados y hermosos hasta llegar al río. Venga preparado: zapatos de agua, ropa de cambio, protector solar. El río tiene opciones para cada nivel de confianza, sin presión de saltar desde donde no se sienta cómodo.',
     experienceHeader: 'Qué va a vivir',
     whatToBringHeader: 'Qué llevar',
+    passportGuide: '¿Necesita un pasaporte? Vea nuestra guía',
+    passportHref: '/es/guides/puerto-rico-tour-passport-requirements',
     watchTour: 'Vea el tour',
     askCaviEyebrow: '¿Preguntas? Hable con Cavi',
     askCaviBody: 'Nuestra guía instantánea responde 24/7 sobre nivel físico, qué llevar, recogida y si el tour es apto para familias.',
@@ -107,6 +111,8 @@ const COPY = {
     aboutP3: "La randonnée est modérée, par des sentiers boueux et magnifiques jusqu'à la rivière. Venez préparé : chaussures d'eau, change, crème solaire. La rivière a des options pour chaque niveau de confiance, zéro pression pour sauter d'où vous n'êtes pas à l'aise.",
     experienceHeader: 'Ce que vous allez vivre',
     whatToBringHeader: "Ce qu'il faut apporter",
+    passportGuide: "Avez-vous besoin d'un passeport ? Consultez notre guide",
+    passportHref: '/fr/guides/puerto-rico-tour-passport-requirements',
     watchTour: 'Regarder le tour',
     askCaviEyebrow: 'Des questions ? Parlez à Cavi',
     askCaviBody: "Notre guide instantané répond 24/7 sur le niveau physique, ce qu'il faut apporter, le ramassage et si le tour convient aux familles.",
@@ -261,6 +267,11 @@ export default async function ElYunquePage({ params }: Props) {
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-[13.5px] font-light leading-[1.65]">
+            <a href={t.passportHref} className="text-[#248D6C] hover:text-[#1C6E54] transition-colors">
+              {t.passportGuide}
+            </a>
+          </p>
         </div>
       </section>
 

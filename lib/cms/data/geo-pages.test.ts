@@ -280,6 +280,60 @@ test('footer: Plan your trip links the five geo pages', () => {
   assert.notEqual(frMessages.Footer.planYourTrip, enMessages.Footer.planYourTrip)
 })
 
+test('cruise and El Yunque pages link the same-language passport guide', () => {
+  const expected = {
+    en: {
+      heading: 'What to bring',
+      href: '/guides/puerto-rico-tour-passport-requirements',
+      label: 'Do I need a passport? See our guide',
+    },
+    es: {
+      heading: 'Qué llevar',
+      href: '/es/guides/puerto-rico-tour-passport-requirements',
+      label: '¿Necesita un pasaporte? Vea nuestra guía',
+    },
+    fr: {
+      heading: 'Quoi apporter',
+      href: '/fr/guides/puerto-rico-tour-passport-requirements',
+      label: "Avez-vous besoin d'un passeport ? Consultez notre guide",
+    },
+  }
+  for (const locale of LOCALES) {
+    const want = expected[locale]
+    const cruise = bundles[locale].pages.find(page => page.slug === 'el-yunque-tour-for-cruise-passengers')
+    assert.ok(cruise)
+    const bring = cruise.sections.find(section => section.kind === 'prose' && section.heading === want.heading)
+    assert.ok(bring && bring.kind === 'prose')
+    assert.deepEqual(bring.link, { href: want.href, label: want.label })
+    for (const page of bundles[locale].pages) {
+      for (const section of page.sections) {
+        if (page.slug === cruise.slug && section.kind === 'prose' && section.heading === want.heading) continue
+        assert.equal('link' in section && section.link != null, false, `${locale} ${page.slug} should not link the passport guide`)
+      }
+    }
+    assert.equal(want.href.includes('/es/'), locale === 'es')
+    assert.equal(want.href.includes('/fr/'), locale === 'fr')
+    assert.equal(want.href.startsWith('/en/'), false)
+  }
+
+  const landing = read('components/GeoLanding.tsx')
+  assert.match(landing, /section\.link\.href/)
+  assert.match(landing, /section\.link\.label/)
+
+  const tour = read('app/[locale]/tours/el-yunque/page.tsx')
+  assert.match(
+    tour,
+    /whatToBringHeader\}<\/h3>[\s\S]*?tour\.whatToBring\?\.map[\s\S]*?<\/ul>\s*<p[\s\S]*?href=\{t\.passportHref\}[\s\S]*?\{t\.passportGuide\}/,
+  )
+  for (const locale of LOCALES) {
+    assert.match(tour, new RegExp(expected[locale].href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    assert.match(tour, new RegExp(expected[locale].label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  }
+  for (const slug of ['catamaran', 'salsa']) {
+    assert.doesNotMatch(read(`app/[locale]/tours/${slug}/page.tsx`), /puerto-rico-tour-passport-requirements/)
+  }
+})
+
 test('geo routes: each slug has a page that mounts the landing', () => {
   for (const slug of GEO_SLUGS) {
     const src = read(`app/[locale]/${slug}/page.tsx`)

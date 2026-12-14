@@ -194,7 +194,19 @@ function Section({ section, caption }: { section: GeoSection; caption: string })
         </ul>
       )}
       {section.kind === 'prose' && (
-        <p className="text-[14px] font-light text-[#4F4F4E] leading-[1.75]">{section.body}</p>
+        <>
+          <p className="text-[14px] font-light text-[#4F4F4E] leading-[1.75]">{section.body}</p>
+          {section.link && (
+            <p className="mt-4 text-[14px] font-light leading-[1.75]">
+              <a
+                href={section.link.href}
+                className="text-[#248D6C] hover:text-[#1C6E54] transition-colors"
+              >
+                {section.link.label}
+              </a>
+            </p>
+          )}
+        </>
       )}
       {section.kind === 'table' && (
         <div className="overflow-x-auto border border-[#E5E5E5]">

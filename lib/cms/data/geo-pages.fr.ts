@@ -41,6 +41,10 @@ export const fr: GeoLocaleBundle = {
           kind: 'prose',
           heading: 'Quoi apporter',
           body: 'Maillot sous les vêtements, chaussures d\'eau ou baskets qui peuvent être mouillées, serviette, crème solaire, un sac étanche pour le téléphone, et votre carte de croisière ou pièce d\'identité.',
+          link: {
+            href: '/fr/guides/puerto-rico-tour-passport-requirements',
+            label: 'Avez-vous besoin d\'un passeport ? Consultez notre guide',
+          },
         },
       ],
       faqs: [

@@ -24,7 +24,7 @@ type Props = {
   faqs?: FAQ[]
   /** Emit ItemList wrapping the provided tours (home page catalog view). */
   itemList?: Tour[]
-  /** Emit WebSite + SearchAction schema; use ONCE at root (layout or home). */
+  /** Emit the WebSite node; use ONCE at root (layout or home). */
   website?: boolean
   /** Emit a generic WebPage node for legal/informational pages. */
   webPage?: { path: string; name: string; dateModified?: string }
@@ -102,14 +102,6 @@ function buildWebSite(locale: Locale) {
     description: siteConfig.tagline,
     inLanguage: SCHEMA_LANG[locale],
     publisher: { '@id': ORG_ID },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteConfig.url}/?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   }
 }
 

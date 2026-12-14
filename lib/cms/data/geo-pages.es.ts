@@ -41,6 +41,10 @@ export const es: GeoLocaleBundle = {
           kind: 'prose',
           heading: 'Qué llevar',
           body: 'Traje de baño debajo de la ropa, zapatos de agua o tenis que se puedan mojar, toalla, protector solar, una bolsa seca para el teléfono y su tarjeta de crucero o identificación.',
+          link: {
+            href: '/es/guides/puerto-rico-tour-passport-requirements',
+            label: '¿Necesita un pasaporte? Vea nuestra guía',
+          },
         },
       ],
       faqs: [
