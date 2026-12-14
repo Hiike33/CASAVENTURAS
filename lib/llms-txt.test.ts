@@ -20,8 +20,10 @@ test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.match(text, /1 hour beginner salsa class/)
   assert.match(text, /5\.0\/5 on Tripadvisor \(1,458 reviews\); 4\.8\/5 on Viator \(3,081 reviews\)/)
   assert.match(text, /certified by the Puerto Rico Tourism Company/)
-  assert.match(text, /1118 Calle Piccioni, San Juan, PR 00907/)
-  assert.match(text, /Customers do not go to this address/)
+  assert.match(text, /Base: 613 Calle Ernesto Cerra, Santurce, San Juan, PR 00907 \(where our buses are based; guests staying nearby can meet us there\)/)
+  assert.doesNotMatch(text, /1118 Calle Piccioni/)
+  assert.doesNotMatch(text, /Customers do not go to this address/)
+  assert.match(text, /1050 Calle Marianna/)
   assert.match(text, /Founded: 2021/)
   assert.match(text, /\$2,000 per booking/)
   assert.match(text, /Live price is on the tour page/)
@@ -30,7 +32,8 @@ test('llms.txt is valid UTF-8 and keeps the checked facts', () => {
   assert.doesNotMatch(text, /4\.9\/5 on Viator/)
   assert.doesNotMatch(text, /2\u20133 hour/)
   assert.doesNotMatch(text, /tourist ground transportation/)
-  assert.match(text, /Pickup: door-to-door at your hotel, Airbnb or rental anywhere in San Juan, plus Carolina, Río Grande and Luquillo — no meeting point \(cruise passengers: picked up at the pier, by the Walgreens across from Pier 3, Old San Juan\)\./)
+  assert.match(text, /Pickup: door-to-door at your hotel, Airbnb or rental anywhere in San Juan, plus Carolina, Río Grande and Luquillo — pickup at your door is the default \(cruise passengers: picked up at the pier, by the Walgreens across from Pier 3, Old San Juan\)\./)
+  assert.doesNotMatch(text, /no meeting point/)
   assert.doesNotMatch(text, /pickup point/i)
   assert.equal(
     /piña|piña colada|pina colada|alcohol|\brum\b|cocktail|\bsip\b|\bdrinks?\b/i.test(text),

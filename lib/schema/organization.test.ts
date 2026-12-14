@@ -72,6 +72,38 @@ test('every Organization or GovernmentOrganization node in homepage JSON-LD has 
   assert.equal(recognizedBy.url, 'https://www.prtourism.com')
 })
 
+test('Organization address is the operating base and areaServed stays the same', () => {
+  const expectedArea = [
+    { '@type': 'AdministrativeArea', name: 'Puerto Rico' },
+    { '@type': 'Place', name: 'El Yunque National Forest' },
+    { '@type': 'Place', name: 'Vieques' },
+    { '@type': 'Place', name: 'San Juan' },
+  ]
+  for (const homepage of [false, true]) {
+    const org = buildOrganization(homepage ? { homepage: true } : undefined)
+    assert.deepEqual(org.address, {
+      '@type': 'PostalAddress',
+      streetAddress: '613 Calle Ernesto Cerra',
+      addressLocality: 'San Juan',
+      addressRegion: 'PR',
+      postalCode: '00907',
+      addressCountry: 'US',
+    })
+    assert.deepEqual(org.areaServed, expectedArea)
+    assert.deepEqual(org.geo, {
+      '@type': 'GeoCoordinates',
+      latitude: 18.4524583,
+      longitude: -66.0788478,
+    })
+    const published = JSON.stringify(org)
+    assert.equal(published.includes('Piccioni'), false)
+    assert.equal(published.includes('1118'), false)
+    assert.equal(published.includes('18.4549408'), false)
+    assert.equal(published.includes('-66.0741193'), false)
+    assert.equal(published.includes('1050 Calle Marianna'), false)
+  }
+})
+
 test('homepage organization keeps its id and adds the contact channel and credential name', () => {
   const org = buildOrganization({ homepage: true })
   assert.equal(org['@id'], 'https://casaventuras.com/#organization')

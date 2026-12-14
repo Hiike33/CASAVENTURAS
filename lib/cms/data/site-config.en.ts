@@ -18,8 +18,8 @@ export const siteConfig: SiteConfig = {
   // Registered legal name from the Puerto Rico LLC filing
   // (OpenCorporates PR/460115-1511).
   legalName: 'Casa Venturas LLC',
-  // Office only. Customers do not go here. Not a tour meeting point,
-  // pickup point, or a place guests should visit.
+  // Registered mailing address for the terms and privacy pages.
+  // Not the Organization schema address and not a guest meeting point.
   // Coordinates: OpenStreetMap Nominatim for the building
   // "1118, Calle Piccioni", cited 2026-12-04. See decisions.md.
   registeredAddress: {

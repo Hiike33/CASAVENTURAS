@@ -129,9 +129,11 @@ test('TravelAgency emits foundingDate 2021', () => {
   )
 })
 
-test('Organization geo is the office pin from siteConfig, not a hardcoded meeting point', () => {
-  assert.match(orgSource, /latitude:\s*siteConfig\.geo\.latitude/)
-  assert.match(orgSource, /longitude:\s*siteConfig\.geo\.longitude/)
+test('Organization geo is the operating-base pin, not the registered building or the salsa rooftop', () => {
+  assert.match(orgSource, /latitude:\s*18\.4524583/)
+  assert.match(orgSource, /longitude:\s*-66\.0788478/)
+  assert.doesNotMatch(orgSource, /siteConfig\.geo/)
+  assert.doesNotMatch(orgSource, /18\.4549408|-66\.0741193/)
   assert.doesNotMatch(orgSource, /18\.4527|-66\.0723/)
   assert.doesNotMatch(source, /18\.4527|-66\.0723/)
 })
