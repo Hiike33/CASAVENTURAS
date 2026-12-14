@@ -12,14 +12,15 @@ function source(path: string): string {
   return readFileSync(resolve(root, path), 'utf8')
 }
 
-test('/person, /persona, and /personne 301 to /tours', () => {
+test('/person, /persona, and /personne 301 to /', () => {
   const config = source('next.config.js')
   for (const path of ['/person', '/persona', '/personne']) {
     assert.match(
       config,
-      new RegExp(`source: '${path}', destination: '/tours', statusCode: 301`),
+      new RegExp(`source: '${path}', destination: '/', statusCode: 301`),
       path,
     )
+    assert.doesNotMatch(config, new RegExp(`source: '${path}', destination: '/tours'`), path)
   }
   assert.match(config, /return \[\.\.\.toursRedirects, \.\.\.legacyRedirects\]/)
 })

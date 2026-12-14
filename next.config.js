@@ -39,11 +39,12 @@ const legacyRedirects = [
   { source: '/:path*', has: [{ type: 'host', value: LEGACY_HOST }], destination: `${NEW_SITE}/`, permanent: true },
 ]
 
-// Paths that are not pages. statusCode 301 (permanent: true would be 308).
+// /tours is not a route. Home lists the tours. statusCode 301
+// (permanent: true would be 308).
 const toursRedirects = [
-  { source: '/person', destination: '/tours', statusCode: 301 },
-  { source: '/persona', destination: '/tours', statusCode: 301 },
-  { source: '/personne', destination: '/tours', statusCode: 301 },
+  { source: '/person', destination: '/', statusCode: 301 },
+  { source: '/persona', destination: '/', statusCode: 301 },
+  { source: '/personne', destination: '/', statusCode: 301 },
 ]
 
 /** @type {import('next').NextConfig} */
