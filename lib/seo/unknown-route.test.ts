@@ -12,6 +12,18 @@ function source(path: string): string {
   return readFileSync(resolve(root, path), 'utf8')
 }
 
+test('/person, /persona, and /personne 301 to /tours', () => {
+  const config = source('next.config.js')
+  for (const path of ['/person', '/persona', '/personne']) {
+    assert.match(
+      config,
+      new RegExp(`source: '${path}', destination: '/tours', statusCode: 301`),
+      path,
+    )
+  }
+  assert.match(config, /return \[\.\.\.toursRedirects, \.\.\.legacyRedirects\]/)
+})
+
 test('/es/guides/does-not-exist and /de call notFound() instead of rendering', () => {
   const guides = source('app/[locale]/guides/[slug]/page.tsx')
   assert.match(guides, /if \(!article\) notFound\(\)/)

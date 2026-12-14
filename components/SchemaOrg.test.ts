@@ -211,6 +211,31 @@ test('SCHEMA_LANG map covers all 3 locales (en/es/fr → BCP-47)', () => {
   assert.match(source, /fr:\s*'fr-FR'/)
 })
 
+test('WebSite node keeps the site fields and omits SearchAction', () => {
+  const start = source.indexOf('function buildWebSite')
+  assert.ok(start !== -1, 'buildWebSite must stay so the homepage can emit the WebSite node')
+  const open = source.indexOf('{', start)
+  let depth = 0
+  let end = open
+  for (; end < source.length; end++) {
+    if (source[end] === '{') depth++
+    else if (source[end] === '}') {
+      depth--
+      if (depth === 0) break
+    }
+  }
+  const body = source.slice(start, end + 1)
+  assert.match(body, /'@type': 'WebSite'/)
+  assert.match(body, /'@id': `\$\{siteConfig\.url\}\/#website`/)
+  assert.match(body, /name: siteConfig\.name/)
+  assert.match(body, /url: siteConfig\.url/)
+  assert.match(body, /description: siteConfig\.tagline/)
+  assert.match(body, /inLanguage: SCHEMA_LANG\[locale\]/)
+  assert.match(body, /publisher: \{ '@id': ORG_ID \}/)
+  assert.doesNotMatch(body, /potentialAction|SearchAction|search_term_string|EntryPoint/)
+  assert.doesNotMatch(source, /SearchAction|search_term_string/)
+})
+
 test('TouristTrip node omits properties schema.org rejects', () => {
   // Product makes additionalProperty and offers valid. These four are
   // not valid on TouristTrip or Product, so they must not come back as keys.

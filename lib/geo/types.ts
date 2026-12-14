@@ -1,9 +1,11 @@
 import type { GeoSlug } from './paths.ts'
 
+export type GeoTextLink = { href: string; label: string }
+
 export type GeoSection =
   | { kind: 'steps'; heading: string; items: string[] }
   | { kind: 'bullets'; heading: string; items: string[] }
-  | { kind: 'prose'; heading: string; body: string }
+  | { kind: 'prose'; heading: string; body: string; link?: GeoTextLink }
   | { kind: 'table'; columns: string[]; rows: string[][] }
 
 export type GeoFaq = {

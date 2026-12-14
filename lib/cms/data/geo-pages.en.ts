@@ -43,6 +43,10 @@ export const en: GeoLocaleBundle = {
           kind: 'prose',
           heading: 'What to bring',
           body: 'Swimsuit under your clothes, water shoes or sneakers that can get wet, towel, sunscreen, a dry bag for your phone, and your cruise card/ID.',
+          link: {
+            href: '/guides/puerto-rico-tour-passport-requirements',
+            label: 'Do I need a passport? See our guide',
+          },
         },
       ],
       faqs: [
