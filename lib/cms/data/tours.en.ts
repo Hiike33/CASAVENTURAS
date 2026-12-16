@@ -33,7 +33,7 @@ const rawTours: Tour[] = [
     tagColor: '#72D4A0',
     thumbBg: '#111E14',
     price: 89,
-    maxOccupancy: 13,
+    maxOccupancy: 14,
     priceNote: 'per person · transport incl.',
     duration: '4–5h',
     groupSize: '≤ 13',

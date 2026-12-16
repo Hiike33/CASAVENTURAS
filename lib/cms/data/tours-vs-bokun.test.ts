@@ -201,15 +201,17 @@ test('catamaran tour declares maxOccupancy=12 (matches 40-ft Bali boat capacity)
   }
 })
 
-test('el-yunque tour declares maxOccupancy=13 (matches ≤13 group size)', () => {
+test('el-yunque tour declares maxOccupancy=14 (booking cap; advertised group stays ≤13)', () => {
   for (const [locale, list] of [['en', tours], ['es', toursEs], ['fr', toursFr]] as const) {
     const el = list.find(t => t.slug === 'el-yunque')
     assert.ok(el, `el-yunque missing in tours.${locale}.ts`)
     assert.equal(
       el.maxOccupancy,
-      13,
-      `el-yunque in tours.${locale}.ts must declare maxOccupancy=13`,
+      14,
+      `el-yunque in tours.${locale}.ts must declare maxOccupancy=14`,
     )
+    // Usual group copy stays ≤13. 14 is only the booking ceiling when Bokun opens the day to 14.
+    assert.equal(el.groupSize, '≤ 13', `el-yunque in tours.${locale}.ts advertised group size stays ≤ 13`)
   }
 })
 

@@ -18,7 +18,20 @@ test('computeMaxGuests: dynamic slot cap when slot has fewer places', () => {
 })
 
 test('computeMaxGuests: tour cap when slot has more places', () => {
+  // A tour whose own cap is 13 still stops at 13. This is not the El Yunque CMS cap.
   assert.equal(computeMaxGuests(13, 20), 13)
+})
+
+test('computeMaxGuests: El Yunque cap 14 and Bokun day 13 → 13', () => {
+  assert.equal(computeMaxGuests(14, 13), 13)
+})
+
+test('computeMaxGuests: El Yunque cap 14 and Bokun day 14 → 14', () => {
+  assert.equal(computeMaxGuests(14, 14), 14)
+})
+
+test('computeMaxGuests: El Yunque cap 14 and Bokun day 20 → 14', () => {
+  assert.equal(computeMaxGuests(14, 20), 14)
 })
 
 test('computeMaxGuests: catamaran 12 — slot 12 → 12 (no degradation)', () => {
